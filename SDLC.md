@@ -11,6 +11,24 @@ Process: Rocky Coast Labs project playbook, saved in Rick's Claude account as th
 - Case study: CASE-STUDY-LOG.md, started 2026-12-12, backfilled from 2026-11-23.
 - Not yet set up: AGENTS.md (before Build).
 
+## Design progress (paused 2026-12-12)
+
+Decided on the canvas (to be written into spec.md):
+- Workout log: Option C2 table (Exercise | Last | Today, one line per set), slim section headers with edit pencil, one + Add exercise line that asks for the section, set panel with edit/delete and a single Save set button, cardio picker (Treadmill with Walk, Walk/jog intervals, Hill intervals; Outdoor walk; Bike; Other; time and distance).
+- "Last" is the most recent time an exercise was done in any workout, not the last time the template was used.
+- Workouts tab for workout templates: Edit, Duplicate, Delete, Create New Workout Template; edit and delete prompt that recorded workouts are unchanged.
+- Exercise types: Weights, Assisted, Bodyweight, Timed, Cardio (answers open question 5).
+- Bottom bar: Home, Workouts, +, History, Progress, Menu (Profile moves under Menu).
+
+Remaining before the Design gate:
+1. Starter templates from Rick (open question 1).
+2. Confirm open questions 2 to 4: warm-up recording, template edits today only with a save option on Finish, cardio intervals.
+3. Data backup (open question 9): suggested Export my data under Menu, with a reminder.
+4. Trim the + menu for v1 to Start workout and Log weight.
+5. Screens not yet drawn: History (past workouts), past workout summary, exercise progress, Menu (goals, export), the Add exercise section picker; update the Finish screen for "save changes to template"; bodyweight rows in the log.
+6. Carry forward by name: open question 6 (Watch intent), 7 (meals intent), 8 (before App Store).
+7. Draft intent/v1/spec.md, Rick signs off (Design gate), log in CASE-STUDY-LOG.
+
 ## Deviations
 
 - 2026-11-23 to 2026-12-11: design work (wireframes, home screen directions, logging screens) ran ahead of an accepted intent. Kept as Design input.
