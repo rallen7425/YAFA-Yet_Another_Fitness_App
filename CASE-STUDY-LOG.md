@@ -1,0 +1,71 @@
+# YAFA case study log
+
+Purpose: a running, high-level record of how YAFA was built, kept so a 1 to 2 page case study can be written at the end for Rick's website or blog.
+How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a notable decision or lesson). Entries stay short: what happened, why it mattered, and the evidence (file, link, number). Rick can edit freely.
+
+## Project snapshot
+
+- Product: YAFA (Yet Another Fitness App), a simple personal log for people getting back in shape: workouts, weekly weight, later meals and how I feel.
+- Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
+- Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
+- Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
+- Status: Plan accepted 2026-12-12. Design next: spec.md for v1.
+
+## Timeline
+
+| Date | Stage | What happened | Why it mattered | Evidence |
+|---|---|---|---|---|
+| 2026-11-23 | Plan (framing) | Problem brief built through a one-question-at-a-time interview with agentic AI (about 25 questions). Facts kept separate from assumptions, each with a source. | Turned "I want a fitness app" into a sourced problem: logging fails when the log can't bend to the day. | framing/BRIEF.md |
+| 2026-11-23 | Plan | Real evidence used, not guesses: Rick's abandoned OneNote workout tables, and Apple Health data (15 workouts in 28 days). | Grounded the leading hypothesis (H1b) and replaced a sizing guess with real numbers. | framing/BRIEF.md F6 to F8, F43 |
+| 2026-11-23 | Plan | AI misread "if there was only one" as a scope cut and removed food from scope; Rick corrected it. Fix kept visible, not erased. | Showed why the human owns scope and why a visible correction trail matters. | framing/BRIEF.md Update 3 |
+| 2026-11-23 | Plan | Requested research on what clinicians want from GLP-1 and diabetes patients (protein, GI side effects, activity mix). | Shaped what the app should capture without becoming a medical app. | framing/BRIEF.md FR1 to FR5 |
+| 2026-11-23 | Plan | The medical line drawn: personal observations are in, device readings (glucose etc.) and medication are out. | A clear boundary that keeps the product simple and out of medical-device territory. | framing/BRIEF.md F32, F48 |
+| 2026-11-23 | Plan | Second-AI review (ChatGPT): 5 findings, 3 accepted, 2 rejected because they rewrote the owner's own words. | Cross-model critique added rigor; the accept/reject log shows judgment, not rubber-stamping. | framing/BRIEF.md section 16 |
+| 2026-11-23 | Design (early) | Low-fidelity wireframes and a 15-screen inventory, starting with the two riskiest flows (mid-workout logging, meal capture). | Tested the riskiest assumptions on paper first. | design/SCREENS.md, design canvas |
+| 2026-12-11 | Design | Scope narrowed to a first version: workouts and weekly weight. | Smallest useful slice; food follows. | framing/BRIEF.md F53 |
+| 2026-12-11 | Design | Screens restarted on the Family Chief of Staff design system (another Rocky Coast Labs app) instead of a new look. | Reuse across a portfolio: one visual language, faster design. | Design canvas |
+| 2026-12-11 | Design | Four home screen directions from three Dribbble references, then one combined direction chosen through critique and Q&A. Weight, meal, how I feel and record workout screens followed; three workout-logging variations. | Fast divergent then convergent design with the owner deciding each step. | Design canvas |
+| 2026-12-12 | Process | Stepped back to follow the AI-native SDLC formally: coaching guide written, intent.md drafted from the brief, early design logged as a deviation. | Recovered process discipline mid-project instead of pressing on. | SDLC.md, intent/v1/intent.md |
+| 2026-12-12 | Plan | Before accepting the intent, Rick rewrote the problem in his own words: no app category fits (philosophy apps, exercise libraries, watch-metrics apps, basic trackers), DIY sheets take longer to build than use, and needs change as fitness returns. GameChanger named as the model: brief setup, record the action, show the stats. | The coach flagged that the brief had started from a solution; the problem statement became the strongest part of the intent. | intent/v1/intent.md |
+| 2026-12-12 | Plan | Repo created at the Plan gate, not at kickoff; playbook updated to v1.1 to make that the rule for every project. | Stage 0 exploration stays cheap; only ideas that pass Plan get a repo. | SDLC.md |
+| 2026-12-12 | Plan | Success redefined by Rick as his ability to use the app (4 consecutive workouts across body parts and cardio, a workout with template changes, at least 3 feedback rounds), not his workout habits. v1 set as a web app with local data; meals, cloud (Supabase), native iOS and Watch integration each named as future intents. | Measures the product, not the person; a clear roadmap keeps v1 small without designing into a corner. | intent/v1/intent.md |
+| 2026-12-12 | Plan gate | Intent v1 accepted by Rick and committed as the repo's first commit. Future intents named: meals and how I feel, cloud data (Supabase), native iOS, Watch integration, exercise database, voice entry, workout plan. | Plan closed 19 days after the first conversation; Design can now produce spec.md against an accepted intent. | intent/v1/intent.md, first commit |
+
+## Key decisions and pivots
+
+- Rick is the first user; an App Store version comes later (2026-11-23).
+- Food stays in scope; fitness first because it is the easiest start (2026-11-23).
+- No medical device data and no medication; personal observations are fine (2026-11-23).
+- First version is workouts and weekly weight; points deferred (2026-12-11).
+- Watch stays independent in the first version; time, Active Calories and average heart rate entered after a workout (2026-12-11).
+- Workouts are built from sections (warm-up, strength, cardio) and editable strength templates (2026-12-11).
+- Reuse the Family Chief of Staff design system (2026-12-11).
+
+## Lessons so far
+
+- A brief built from one question at a time, with facts and assumptions separated, surfaced the real problem (rigid logging) faster than starting with features.
+- The owner must own scope: the one AI misread was caught because answers were logged as facts with sources.
+- A second model's critique is useful when every finding is explicitly accepted or rejected with a reason.
+- Designing before the intent was accepted produced good screens but meant stepping back to restore the process. Worth noting honestly.
+- Reusing a design system from another project removed most visual decisions.
+- Success should measure whether the product works for the user, not the user's own behavior.
+- Starting from "I want to create an app" hid the real problem; writing the problem in the owner's words, across every category of alternative, sharpened scope and constraints.
+
+## Metrics to report at the end
+
+- Time from first conversation to accepted intent: 19 days (first conversation 2026-11-23; intent accepted 2026-12-12).
+- Time from accepted intent to accepted spec: [pending].
+- Design iterations: home screen 4 directions, then 1 combined; workout logging 3 variations; [final count pending].
+- First version build time: [pending].
+- v1 success measures: 4 consecutive workouts recorded in a week (across body parts and cardio), a workout recorded with template changes, rounds of feedback and updates (target at least 3): [pending].
+
+## End-of-project summary outline (1 to 2 pages)
+
+1. The problem, in one paragraph (Rick's words).
+2. Why existing apps didn't fit.
+3. The approach: AI-native SDLC with agentic AI as analyst, designer and coach.
+4. Three or four turning points from the timeline.
+5. What shipped (screens, scope) and what was deliberately left out.
+6. Results: the metrics above.
+7. Lessons for other builders.
+8. What's next.
