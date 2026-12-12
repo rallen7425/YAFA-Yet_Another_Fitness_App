@@ -30,9 +30,11 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-12 | Plan | Repo created at the Plan gate, not at kickoff; playbook updated to v1.1 to make that the rule for every project. | Stage 0 exploration stays cheap; only ideas that pass Plan get a repo. | SDLC.md |
 | 2026-12-12 | Plan | Success redefined by Rick as his ability to use the app (4 consecutive workouts across body parts and cardio, a workout with template changes, at least 3 feedback rounds), not his workout habits. v1 set as a web app with local data; meals, cloud (Supabase), native iOS and Watch integration each named as future intents. | Measures the product, not the person; a clear roadmap keeps v1 small without designing into a corner. | intent/v1/intent.md |
 | 2026-12-12 | Plan gate | Intent v1 accepted by Rick and committed as the repo's first commit. Future intents named: meals and how I feel, cloud data (Supabase), native iOS, Watch integration, exercise database, voice entry, workout plan. | Plan closed 19 days after the first conversation; Design can now produce spec.md against an accepted intent. | intent/v1/intent.md, first commit |
+| 2026-12-12 | Design | Workout logging style chosen: a table modeled on Rick's paper workout logs (Exercise, Last, Today; one line per set), refined over five quick feedback rounds on the canvas from three generated table options. | The first Design decision; paper logs Rick already used set the pattern, and fast canvas rounds settled it in about an hour. | Design canvas, TableD1 to D3 |
 
 ## Key decisions and pivots
 
+- Workout log is a Last-vs-Today table, one line per set, tap an exercise to save sets; cardio picked from a short list (2026-12-12).
 - Rick is the first user; an App Store version comes later (2026-11-23).
 - Food stays in scope; fitness first because it is the easiest start (2026-11-23).
 - No medical device data and no medication; personal observations are fine (2026-11-23).
