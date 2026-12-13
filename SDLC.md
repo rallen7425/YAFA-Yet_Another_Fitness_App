@@ -22,13 +22,14 @@ Decided on the canvas (to be written into spec.md):
 - Starter templates: design/STARTER-TEMPLATES.md (open question 1 answered; open question 2 answered: warm-up is a list of exercises).
 - Cardio records time and distance only; interval details are not tracked (open question 4, Rick).
 - A template is a starting point; changes made while recording a workout apply to that day only and never change the template. Templates change only on the Workouts tab (open question 3, Rick).
+- No formal data export in v1. Local data covers one to three test cases and the risk of losing it is accepted; a way to move it to the cloud DB belongs to the cloud intent (open question 9, Rick).
 
 Remaining before the Design gate:
 1. Done: starter templates (open question 1).
 2. Done: open questions 2, 3 and 4 answered.
-3. Data backup (open question 9): suggested Export my data under Menu, with a reminder.
+3. Done: open question 9 answered (no export in v1; move-to-cloud in the cloud intent).
 4. Trim the + menu for v1 to Start workout and Log weight.
-5. Screens not yet drawn: History (past workouts), past workout summary, exercise progress, Menu (goals, export), the Add exercise section picker; bodyweight rows in the log.
+5. Screens not yet drawn: History (past workouts), past workout summary, exercise progress, Menu (goals, profile), the Add exercise section picker; bodyweight rows in the log.
 6. Carry forward by name: open question 6 (Watch intent), 7 (meals intent), 8 (before App Store).
 7. Draft intent/v1/spec.md, Rick signs off (Design gate), log in CASE-STUDY-LOG.
 
