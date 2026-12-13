@@ -24,6 +24,7 @@ Decided on the canvas (to be written into spec.md):
 - Past workout (tap a History row): the workout log reused, with time, Active Cal and avg heart rate on top and an Edit button to fix mistakes (Rick).
 - Menu is a pop-up from the Menu button, not its own page. Items in order: Profile, Weekly goals, Workout templates (same as the Workouts tab), Record weight, Units, About YAFA. Weight is entered any day, not on a set weigh-in day (Rick).
 - Weekly goals: workouts, minutes and Active Calories per week; the user enters each target, chooses the day the week starts and can turn a goal off (Rick).
+- + Add exercise: Section, then Body part (Chest, Shoulders, Back, Biceps, Triceps, Legs, Full body, Other) to narrow the list, then search exercises already used or type a new name and pick its type. Cardio goes to the cardio panel. Every exercise stores a body part and a type. No built-in catalog in v1 (Rick).
 - Starter templates: design/STARTER-TEMPLATES.md (open question 1 answered; open question 2 answered: warm-up is a list of exercises).
 - Cardio records time and distance only; interval details are not tracked (open question 4, Rick).
 - A template is a starting point; changes made while recording a workout apply to that day only and never change the template. Templates change only on the Workouts tab (open question 3, Rick).
@@ -35,7 +36,7 @@ Remaining before the Design gate:
 2. Done: open questions 2, 3 and 4 answered.
 3. Done: open question 9 answered (no export in v1; move-to-cloud in the cloud intent).
 4. Done: + starts a workout; weight logged from the Home weight row.
-5. Screens not yet drawn: Weekly goals, Profile and Units (simple; described in the spec only), the Add exercise section picker, bodyweight rows in the log.
+5. Screens not yet drawn: Weekly goals, Profile and Units (simple; described in the spec only), bodyweight rows in the log.
 6. Carry forward by name: open question 6 (Watch intent), 7 (meals intent), 8 (before App Store).
 7. Draft intent/v1/spec.md, Rick signs off (Design gate), log in CASE-STUDY-LOG.
 
