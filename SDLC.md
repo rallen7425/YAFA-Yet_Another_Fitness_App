@@ -21,13 +21,14 @@ Decided on the canvas (to be written into spec.md):
 - Bottom bar: Home, Workouts, +, History, Progress, Menu (Profile moves under Menu).
 - Starter templates: design/STARTER-TEMPLATES.md (open question 1 answered; open question 2 answered: warm-up is a list of exercises).
 - Cardio records time and distance only; interval details are not tracked (open question 4, Rick).
+- A template is a starting point; changes made while recording a workout apply to that day only and never change the template. Templates change only on the Workouts tab (open question 3, Rick).
 
 Remaining before the Design gate:
 1. Done: starter templates (open question 1).
-2. Confirm open question 3: template edits during a workout (open questions 2 and 4 answered).
+2. Done: open questions 2, 3 and 4 answered.
 3. Data backup (open question 9): suggested Export my data under Menu, with a reminder.
 4. Trim the + menu for v1 to Start workout and Log weight.
-5. Screens not yet drawn: History (past workouts), past workout summary, exercise progress, Menu (goals, export), the Add exercise section picker; update the Finish screen for "save changes to template"; bodyweight rows in the log.
+5. Screens not yet drawn: History (past workouts), past workout summary, exercise progress, Menu (goals, export), the Add exercise section picker; bodyweight rows in the log.
 6. Carry forward by name: open question 6 (Watch intent), 7 (meals intent), 8 (before App Store).
 7. Draft intent/v1/spec.md, Rick signs off (Design gate), log in CASE-STUDY-LOG.
 
