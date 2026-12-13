@@ -1,7 +1,7 @@
 # Spec: YAFA (Yet Another Fitness App), first version
 
 - Author: Claude (agentic AI), from design sessions with Rick Allen
-- Status: Draft for Rick's review
+- Status: Accepted 2026-12-12 by Rick Allen
 - Date: 2026-12-12
 - Implements: intent/v1/intent.md (accepted 2026-12-12)
 - Design canvas: https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd (screen names below refer to its artboards)
@@ -279,5 +279,6 @@ All by Rick unless noted.
 
 ## 8. Revision notes
 
+- 2026-12-12: Accepted by Rick. Design gate passed; Build starts with AGENTS.md and plan.md.
 - 2026-12-12: Flags F1 to F6 resolved by Rick as proposed.
 - 2026-12-12: First draft, from the design sessions, the canvas and design/STARTER-TEMPLATES.md.

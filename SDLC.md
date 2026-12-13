@@ -7,11 +7,12 @@ Process: Rocky Coast Labs project playbook, saved in Rick's Claude account as th
 - Repo: https://github.com/rallen7425/YAFA-Yet_Another_Fitness_App (private), created 2026-12-12 at the Plan gate.
 - Stage 0, Frame: complete. framing/BRIEF.md.
 - Stage 1, Plan: complete. intent/v1/intent.md accepted 2026-12-12 (first commit a8933c8).
-- Stage 2, Design: in progress from 2026-12-12. Artifact: intent/v1/spec.md. Inputs: the accepted intent, the design canvas (https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd) and design/SCREENS.md. Canvas work done before the intent was accepted is logged as a deviation and treated as input.
+- Stage 2, Design: complete. intent/v1/spec.md accepted 2026-12-12. Artifact: intent/v1/spec.md. Inputs: the accepted intent, the design canvas (https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd) and design/SCREENS.md. Canvas work done before the intent was accepted is logged as a deviation and treated as input.
 - Case study: CASE-STUDY-LOG.md, started 2026-12-12, backfilled from 2026-11-23.
+- Stage 3, Build: next. Start with AGENTS.md (and CLAUDE.md containing @AGENTS.md), then plan.md in plan mode from the accepted spec.
 - Not yet set up: AGENTS.md (before Build).
 
-## Design progress (paused 2026-12-12)
+## Design progress (complete 2026-12-12; all items below are in spec.md)
 
 Decided on the canvas (to be written into spec.md):
 - Workout log: Option C2 table (Exercise | Last | Today, one line per set), slim section headers with edit pencil, one + Add exercise line that asks for the section, set panel with edit/delete and a single Save set button, cardio picker (Treadmill with Walk, Walk/jog intervals, Hill intervals; Outdoor walk; Bike; Other; time and distance).
@@ -32,14 +33,7 @@ Decided on the canvas (to be written into spec.md):
 - No formal data export in v1. Local data covers one to three test cases and the risk of losing it is accepted; a way to move it to the cloud DB belongs to the cloud intent (open question 9, Rick).
 - The + button starts a workout directly (no menu). Weight is logged from the Weight row on Home, which opens the Weight screen.
 
-Remaining before the Design gate:
-1. Done: starter templates (open question 1).
-2. Done: open questions 2, 3 and 4 answered.
-3. Done: open question 9 answered (no export in v1; move-to-cloud in the cloud intent).
-4. Done: + starts a workout; weight logged from the Home weight row.
-5. Screens not yet drawn: Weekly goals, Profile and Units (simple; described in the spec only), bodyweight rows in the log.
-6. Carry forward by name: open question 6 (Watch intent), 7 (meals intent), 8 (before App Store).
-7. Draft intent/v1/spec.md, Rick signs off (Design gate), log in CASE-STUDY-LOG.
+Design gate passed 2026-12-12: spec.md accepted by Rick, flags F1 to F6 resolved as proposed, open questions 6 to 8 carried forward.
 
 ## Deviations
 

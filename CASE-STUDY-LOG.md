@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan accepted 2026-12-12. Design next: spec.md for v1.
+- Status: Plan and Design accepted 2026-12-12. Build next: AGENTS.md and plan.md.
 
 ## Timeline
 
@@ -31,9 +31,12 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-12 | Plan | Success redefined by Rick as his ability to use the app (4 consecutive workouts across body parts and cardio, a workout with template changes, at least 3 feedback rounds), not his workout habits. v1 set as a web app with local data; meals, cloud (Supabase), native iOS and Watch integration each named as future intents. | Measures the product, not the person; a clear roadmap keeps v1 small without designing into a corner. | intent/v1/intent.md |
 | 2026-12-12 | Plan gate | Intent v1 accepted by Rick and committed as the repo's first commit. Future intents named: meals and how I feel, cloud data (Supabase), native iOS, Watch integration, exercise database, voice entry, workout plan. | Plan closed 19 days after the first conversation; Design can now produce spec.md against an accepted intent. | intent/v1/intent.md, first commit |
 | 2026-12-12 | Design | Workout logging style chosen: a table modeled on Rick's paper workout logs (Exercise, Last, Today; one line per set), refined over five quick feedback rounds on the canvas from three generated table options. | The first Design decision; paper logs Rick already used set the pattern, and fast canvas rounds settled it in about an hour. | Design canvas, TableD1 to D3 |
+| 2026-12-12 | Design gate | spec.md accepted by Rick: 29 testable requirements, six policy flags resolved, open questions 1 to 5 and 9 answered, 6 to 8 carried forward to named intents. Templates, History, Menu pop-up, Add exercise (with body part) and a Finish pop-up for Watch numbers were designed in rapid question-and-answer rounds on the canvas. | Design closed the same day the intent was accepted; one question at a time, each answer drawn or recorded immediately, kept the spec grounded in decisions Rick actually made. | intent/v1/spec.md, design canvas |
 
 ## Key decisions and pivots
 
+- Templates are a starting point only; changes during a workout never alter them. Progress tab dropped in favor of History; + starts a workout; Menu is a pop-up (2026-12-12).
+- No data export in v1; losing local test data is accepted (2026-12-12).
 - Workout log is a Last-vs-Today table, one line per set, tap an exercise to save sets; cardio picked from a short list (2026-12-12).
 - Rick is the first user; an App Store version comes later (2026-11-23).
 - Food stays in scope; fitness first because it is the easiest start (2026-11-23).
@@ -45,6 +48,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 
 ## Lessons so far
 
+- Asking the owner one question at a time and drawing each answer right away closed Design fast; an earlier attempt to design ahead of decisions produced screens that were later replaced.
 - A brief built from one question at a time, with facts and assumptions separated, surfaced the real problem (rigid logging) faster than starting with features.
 - The owner must own scope: the one AI misread was caught because answers were logged as facts with sources.
 - A second model's critique is useful when every finding is explicitly accepted or rejected with a reason.
@@ -56,8 +60,8 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 ## Metrics to report at the end
 
 - Time from first conversation to accepted intent: 19 days (first conversation 2026-11-23; intent accepted 2026-12-12).
-- Time from accepted intent to accepted spec: [pending].
-- Design iterations: home screen 4 directions, then 1 combined; workout logging 3 variations; [final count pending].
+- Time from accepted intent to accepted spec: same day (both 2026-12-12).
+- Design iterations: home screen 4 directions, then 1 combined; workout logging 3 card variations, then 3 table options, then about 6 refinement rounds on the chosen table.
 - First version build time: [pending].
 - v1 success measures: 4 consecutive workouts recorded in a week (across body parts and cardio), a workout recorded with template changes, rounds of feedback and updates (target at least 3): [pending].
 
