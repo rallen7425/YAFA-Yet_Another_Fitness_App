@@ -19,10 +19,12 @@ Decided on the canvas (to be written into spec.md):
 - Workouts tab for workout templates: Edit, Duplicate, Delete, Create New Workout Template; edit and delete prompt that recorded workouts are unchanged.
 - Exercise types: Weights, Assisted, Bodyweight, Timed, Cardio (answers open question 5).
 - Bottom bar: Home, Workouts, +, History, Progress, Menu (Profile moves under Menu).
+- Starter templates: design/STARTER-TEMPLATES.md (open question 1 answered; open question 2 answered: warm-up is a list of exercises).
+- Cardio records time and distance only; interval details are not tracked (open question 4, Rick).
 
 Remaining before the Design gate:
-1. Starter templates from Rick (open question 1).
-2. Confirm open questions 2 to 4: warm-up recording, template edits today only with a save option on Finish, cardio intervals.
+1. Done: starter templates (open question 1).
+2. Confirm open question 3: template edits during a workout (open questions 2 and 4 answered).
 3. Data backup (open question 9): suggested Export my data under Menu, with a reminder.
 4. Trim the + menu for v1 to Start workout and Log weight.
 5. Screens not yet drawn: History (past workouts), past workout summary, exercise progress, Menu (goals, export), the Add exercise section picker; update the Finish screen for "save changes to template"; bodyweight rows in the log.
