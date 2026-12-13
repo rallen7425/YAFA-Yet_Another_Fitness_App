@@ -243,12 +243,12 @@ R29. Every list and panel works by touch at iPhone portrait width, with buttons 
 
 ## 5. Flags for Rick to resolve
 
-- **F1. Data loss.** Data lives only in the phone's browser storage. Clearing Safari data or replacing the phone loses it. You accepted this risk for v1 (open question 9). Resolve: confirm it still stands. **Proposed: accepted.**
-- **F2. Storage eviction.** As far as I know, Safari can delete a site's stored data after about 7 days without a visit unless the app was added to the Home Screen. This needs checking in Build. Resolve: make adding to the Home Screen a requirement (R26). **Proposed: yes.**
-- **F3. Privacy on a shared or unlocked phone.** There's no sign-in, so anyone using the phone can open YAFA and see weight and workouts. Resolve: accept for v1, with the phone's own lock as the protection. **Proposed: accepted.**
-- **F4. Health data line.** Average heart rate and Active Calories are typed in from the Watch's fitness summary. They are fitness numbers, not data from a medical device, which matches the intent's constraints. No glucose and no medication. Resolve: confirm. **Proposed: confirmed.**
-- **F5. No suggestions.** v1 never suggests a next weight or workout. "Same as last time" only repeats your own numbers. This matches the no-trainer constraint. Resolve: confirm. **Proposed: confirmed.**
-- **F6. Apple's rules.** Apple's health data rules apply only before an App Store release, which is not in v1. Resolve: none now. Noted for that intent.
+- **F1. Data loss.** Data lives only in the phone's browser storage. Clearing Safari data or replacing the phone loses it. You accepted this risk for v1 (open question 9). Resolve: confirm it still stands. **Resolved (Rick, 2026-12-12): accepted.**
+- **F2. Storage eviction.** As far as I know, Safari can delete a site's stored data after about 7 days without a visit unless the app was added to the Home Screen. This needs checking in Build. Resolve: make adding to the Home Screen a requirement (R26). **Resolved (Rick, 2026-12-12): yes.**
+- **F3. Privacy on a shared or unlocked phone.** There's no sign-in, so anyone using the phone can open YAFA and see weight and workouts. Resolve: accept for v1, with the phone's own lock as the protection. **Resolved (Rick, 2026-12-12): accepted.**
+- **F4. Health data line.** Average heart rate and Active Calories are typed in from the Watch's fitness summary. They are fitness numbers, not data from a medical device, which matches the intent's constraints. No glucose and no medication. Resolve: confirm. **Resolved (Rick, 2026-12-12): confirmed.**
+- **F5. No suggestions.** v1 never suggests a next weight or workout. "Same as last time" only repeats your own numbers. This matches the no-trainer constraint. Resolve: confirm. **Resolved (Rick, 2026-12-12): confirmed.**
+- **F6. Apple's rules.** Apple's health data rules apply only before an App Store release, which is not in v1. Resolve: none now. Noted for that intent. **Resolved (Rick, 2026-12-12): noted.**
 
 ## 6. Out of scope (from the intent, plus Design decisions)
 
@@ -279,4 +279,5 @@ All by Rick unless noted.
 
 ## 8. Revision notes
 
+- 2026-12-12: Flags F1 to F6 resolved by Rick as proposed.
 - 2026-12-12: First draft, from the design sessions, the canvas and design/STARTER-TEMPLATES.md.
