@@ -9,15 +9,15 @@ Exercise types: Weights (weight x reps), Assisted (assist weight x reps), Bodywe
 | Section | Exercise (Rick's wording) | Proposed type | Sets |
 |---|---|---|---|
 | Warm Up | Stretch | Timed (minutes) | 1 |
-| Warm Up | Jumping Jacks | Bodyweight (reps) | ? |
-| Warm Up | High Knees | Timed (seconds) | ? |
-| Warm Up | Push Ups | Bodyweight (reps) | ? |
-| Warm Up | Plank | Timed (seconds) | ? |
-| Warm Up | Side Plank | Timed (seconds) | ? |
-| Strength | Bend over DB Row | Weights | ? |
-| Strength | Bench Press | Weights | ? |
-| Strength | Overhead DB Press | Weights | ? |
-| Strength | Bicep Curls EZ Curl | Weights | ? |
+| Warm Up | Jumping Jacks | Bodyweight (reps) | 1 |
+| Warm Up | High Knees | Timed (seconds) | 1 |
+| Warm Up | Push Ups | Bodyweight (reps) | 1 |
+| Warm Up | Plank | Timed (seconds) | 1 |
+| Warm Up | Side Plank | Timed (seconds) | 1 |
+| Strength | Bend over DB Row | Weights | 2 |
+| Strength | Bench Press | Weights | 2 |
+| Strength | Overhead DB Press | Weights | 2 |
+| Strength | Bicep Curls EZ Curl | Weights | 2 |
 | Strength | Bench Dips - Bodyweight | Bodyweight (reps) | ? |
 | Cardio | Treadmill - Hill Intervals | Cardio | - |
 
@@ -26,14 +26,14 @@ Exercise types: Weights (weight x reps), Assisted (assist weight x reps), Bodywe
 | Section | Exercise (Rick's wording) | Proposed type | Sets |
 |---|---|---|---|
 | Warm Up | Stretch | Timed (minutes) | 1 |
-| Warm Up | Jumping Jacks | Bodyweight (reps) | ? |
-| Warm Up | Jump Squats | Bodyweight (reps) | ? |
-| Warm Up | Plank | Timed (seconds) | ? |
-| Warm Up | Side Plank | Timed (seconds) | ? |
-| Strength | Goblet Squat | Weights | ? |
+| Warm Up | Jumping Jacks | Bodyweight (reps) | 1 |
+| Warm Up | Jump Squats | Bodyweight (reps) | 1 |
+| Warm Up | Plank | Timed (seconds) | 1 |
+| Warm Up | Side Plank | Timed (seconds) | 1 |
+| Strength | Goblet Squat | Weights | 2 |
 | Strength | Lunge - Bodyweight | Bodyweight (reps) | ? |
 | Strength | Stair Step up - Bodyweight | Bodyweight (reps) | ? |
-| Strength | Romanian DB Deadlift | Weights | ? |
+| Strength | Romanian DB Deadlift | Weights | 2 |
 | Strength | Single Leg Calf Raises | Bodyweight (reps) | ? |
 | Cardio | Treadmill - Walk/jog Intervals | Cardio | - |
 
@@ -43,10 +43,14 @@ Exercise types: Weights (weight x reps), Assisted (assist weight x reps), Bodywe
 - Stretch, Jumping Jacks, Plank and Side Plank appear in both templates, so "Last" shows the most recent time from either workout.
 - Only two templates are given. Upper push, Upper pull and Full body from the earlier list are not included yet.
 
+## Decided (Rick, 2026-12-12)
+
+- Weights exercises start at 2 sets; warm-up exercises at 1 set.
+- No default starting weight: the user enters a starting weight the first time, since it varies by person.
+- Two templates only for v1: Upper Body Strength and Lower Body Strength (plus Blank workout). Upper push, Upper pull and Full body are dropped for now.
+
 ## Still to confirm
 
 1. Proposed types above.
-2. Sets for each exercise (or a default, for example 3 for strength and 1 for warm-up).
-3. Starting weights: "Same as last time", or a number for the first use.
-4. Side Plank and Single Leg Calf Raises: record each side separately, or one entry covering both?
-5. Are Upper push, Upper pull and Full body needed in v1?
+2. Sets for strength exercises that are Bodyweight (Bench Dips, Lunge, Stair Step up, Single Leg Calf Raises): 2, like weights?
+3. Side Plank and Single Leg Calf Raises: record each side separately, or one entry covering both?
