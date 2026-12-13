@@ -1,7 +1,7 @@
 # Plan: YAFA v1 build
 
 - Author: Claude (agentic AI)
-- Status: Draft for Rick's approval
+- Status: Approved 2026-12-12 by Rick Allen
 - Date: 2026-12-12
 - Implements: intent/v1/spec.md (accepted 2026-12-12), within AGENTS.md
 - Rule: no code is written until Rick approves this plan. If the build departs from it, update this file in the same commit.
@@ -173,4 +173,5 @@ Everything listed as out of scope in spec section 6. No backend, no auth, no ana
 
 ## 8. Revision notes
 
+- 2026-12-12: Approved by Rick, including the technical decisions in section 2. M0 on hold until Rick says go.
 - 2026-12-12: First draft for Rick's approval.

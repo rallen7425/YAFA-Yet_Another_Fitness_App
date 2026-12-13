@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan and Design accepted 2026-12-12. Build started: AGENTS.md written; plan.md next.
+- Status: Plan and Design accepted, build plan approved 2026-12-12. Build M0 next.
 
 ## Timeline
 
@@ -32,6 +32,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-12 | Plan gate | Intent v1 accepted by Rick and committed as the repo's first commit. Future intents named: meals and how I feel, cloud data (Supabase), native iOS, Watch integration, exercise database, voice entry, workout plan. | Plan closed 19 days after the first conversation; Design can now produce spec.md against an accepted intent. | intent/v1/intent.md, first commit |
 | 2026-12-12 | Design | Workout logging style chosen: a table modeled on Rick's paper workout logs (Exercise, Last, Today; one line per set), refined over five quick feedback rounds on the canvas from three generated table options. | The first Design decision; paper logs Rick already used set the pattern, and fast canvas rounds settled it in about an hour. | Design canvas, TableD1 to D3 |
 | 2026-12-12 | Design gate | spec.md accepted by Rick: 29 testable requirements, six policy flags resolved, open questions 1 to 5 and 9 answered, 6 to 8 carried forward to named intents. Templates, History, Menu pop-up, Add exercise (with body part) and a Finish pop-up for Watch numbers were designed in rapid question-and-answer rounds on the canvas. | Design closed the same day the intent was accepted; one question at a time, each answer drawn or recorded immediately, kept the spec grounded in decisions Rick actually made. | intent/v1/spec.md, design canvas |
+| 2026-12-12 | Build | AGENTS.md written (stack, rules, known gotchas from other Rocky Coast Labs apps) and plan.md approved by Rick: seven milestones, each ending in a deploy to his iPhone, with the workout log early so real feedback starts before the app is complete. Every requirement mapped to a test. | Plan, Design and the Build plan all approved in one day; reusing lessons from Summer Village and Family Chief of Staff (deep-link 404s, iPhone keyboard) moved known failures into the plan instead of discovering them again. | AGENTS.md, intent/v1/plan.md |
 
 ## Key decisions and pivots
 
