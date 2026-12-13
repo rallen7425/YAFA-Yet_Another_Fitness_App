@@ -22,7 +22,7 @@ Decided on the canvas (to be written into spec.md):
 - History: weight trend card at the top (opens the Weight screen), then workouts by week, newest first.
 - No per-exercise history view in v1; the Last column covers it for now. Carried forward to a future intent (Rick).
 - Past workout (tap a History row): the workout log reused, with time, Active Cal and avg heart rate on top and an Edit button to fix mistakes (Rick).
-- Menu, in order: Profile, Weekly goals, Workout templates (same as the Workouts tab), Record weight, Units, About YAFA. Weight is entered any day, not on a set weigh-in day (Rick).
+- Menu is a pop-up from the Menu button, not its own page. Items in order: Profile, Weekly goals, Workout templates (same as the Workouts tab), Record weight, Units, About YAFA. Weight is entered any day, not on a set weigh-in day (Rick).
 - Starter templates: design/STARTER-TEMPLATES.md (open question 1 answered; open question 2 answered: warm-up is a list of exercises).
 - Cardio records time and distance only; interval details are not tracked (open question 4, Rick).
 - A template is a starting point; changes made while recording a workout apply to that day only and never change the template. Templates change only on the Workouts tab (open question 3, Rick).
