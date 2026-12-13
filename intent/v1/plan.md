@@ -1,0 +1,176 @@
+# Plan: YAFA v1 build
+
+- Author: Claude (agentic AI)
+- Status: Draft for Rick's approval
+- Date: 2026-12-12
+- Implements: intent/v1/spec.md (accepted 2026-12-12), within AGENTS.md
+- Rule: no code is written until Rick approves this plan. If the build departs from it, update this file in the same commit.
+
+## 1. Approach
+
+The work is split into seven milestones (M0 to M6), each ending in a deploy Rick can open on his iPhone.
+- The workout log (M2) comes early, so the first feedback round (success measure 3) can start before everything is built.
+- Each milestone lists its files, its tests and what "done" means.
+
+| Milestone | Delivers | Rick can |
+|---|---|---|
+| M0 Scaffold | Empty app shell, bottom bar, deploy, installable | Add YAFA to the Home Screen |
+| M1 Data | Storage, starter templates, core logic | Nothing visible yet (tested in code) |
+| M2 Workout log | Record a full workout | **Record a real workout (feedback round 1)** |
+| M3 Workouts tab | Manage templates | Edit, duplicate and create templates |
+| M4 Home, History, Weight | Look back and record weight | See progress and past workouts (feedback round 2) |
+| M5 Menu and settings | Goals, profile, units, about | Set weekly goals |
+| M6 Hardening | Full test pass, accessibility, eviction check | Use v1 for the success-measure week (feedback round 3) |
+
+## 2. Key technical decisions (Rick can overrule any of these)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Where sets are stored | A separate `sets` table, indexed by exercise and time, not nested inside the workout | Makes "Last" (R2) one quick lookup across all workouts, and saves each set on its own (R17). |
+| Units | Stored in lb and miles; converted only for display when kg or km is chosen | Changing units never rewrites history. |
+| Timer | Stores the start time, not a running count | Correct even if the phone sleeps or the app closes mid-workout. |
+| In-progress workout | Kept as a workout with status "active"; the + button resumes it | A workout survives closing the app (R17). |
+| Reordering (template editor, section pencil) | @dnd-kit drag handles with touch support, plus move up and move down in the row menu as a fallback | Dragging on iPhone can be fiddly; the fallback keeps reordering reliable. |
+| Deploy | Vercel project `yafa`, `vercel deploy --prod` from main, matching Family Chief of Staff | Same manual habit as your other apps. Can switch to automatic Git deploys later. |
+| Fonts | Bundled with the app, not loaded from Google Fonts at run time | Works offline at the gym. |
+
+## 3. Data model (Dexie schema version 1)
+
+| Table | Key fields | Indexes |
+|---|---|---|
+| exercises | id, name, bodyPart, type, updatedAt | name, bodyPart |
+| templates | id, name, sections (ordered entries: exerciseId, sets, start), lastUsedAt, updatedAt | name |
+| workouts | id, templateId, templateName, status (active or done), startedAt, endedAt, watch (minutes, activeCal, avgHr), entries (ordered: section, exerciseId), updatedAt | status, startedAt |
+| sets | id, workoutId, exerciseId, setNo, weight, reps, seconds, distance, cardioKind, savedAt | workoutId, [exerciseId+savedAt] |
+| weights | id, date, lb, updatedAt | date |
+| settings | single row: name, units, goals (three targets, enabled flags), weekStart, installTipShown | none |
+
+Every record gets a stable id (UUID) and updatedAt, ready for the cloud intent. Starter templates (design/STARTER-TEMPLATES.md) are seeded the first time the app opens.
+
+## 4. Milestones
+
+### M0 Scaffold
+- **Files:**
+  - `package.json`, `vite.config.ts` (React, PWA plugin), `tsconfig.json`, `eslint.config.js`
+  - `vercel.json` (single-page app rewrite)
+  - `index.html`, `src/main.tsx`, `src/App.tsx` (routes)
+  - `src/styles/index.css` (Tailwind 4 and tokens), bundled fonts
+  - `src/components/BottomBar.tsx`, a placeholder screen for each route
+  - `public/` icons and manifest
+  - `vitest.config.ts`, `playwright.config.ts` (WebKit, iPhone 390 x 844)
+- **Tests:**
+  - Playwright: each route loads directly (catches the Vercel 404 gotcha); the bottom bar shows Home, Workouts, +, History, Menu.
+- **Done:**
+  - Deployed to Vercel.
+  - Loading a deep route directly works in production.
+  - Rick can add it to his Home Screen and it opens full screen.
+
+### M1 Data and core logic
+- **Files:**
+  - `src/db/schema.ts`, `src/db/seed.ts`, `src/db/repo.ts` (all reads and writes)
+  - `src/domain/last.ts`, `src/domain/format.ts`, `src/domain/goals.ts`, `src/domain/units.ts`
+  - `src/db/persist.ts` (asks the browser to keep the data)
+- **Tests** (Vitest, with fake-indexeddb):
+  - "Last" finds the most recent sets across workouts, including when the exercise was skipped in the last session of the same template (R2).
+  - Set formatting for each type: 95 ×12, ×12, 0:45, A60 ×10, 20 min 1.10 mi (R11).
+  - The two starter templates seed with the right sets: 2 strength, 1 warm-up (R9).
+  - Weekly goal counts respect the week start day (R24).
+  - Unit conversion (R3).
+  - Deleting or editing a template leaves recorded workouts unchanged (R5).
+- **Done:** all unit tests pass. No new screens.
+
+### M2 Workout log (spec 3.3)
+- **Files:**
+  - `src/screens/workout/WorkoutLog.tsx`: Template dropdown, list icon, timer, table, "+ Add exercise", Finish
+  - `src/components/log/LogTable.tsx`, `SectionHeader.tsx` (pencil: remove or reorder for today)
+  - `SetPanel.tsx` (Save set N, Add set, edit and delete), `CardioPanel.tsx`, `AddExercisePanel.tsx`, `FinishPopup.tsx`
+  - `src/components/BottomSheet.tsx` and `Popup.tsx`, with keyboard-safe height (dvh)
+- **Tests** (Playwright):
+  - A full workout: start, save sets, add an exercise by body part and search, add a new exercise, change cardio, finish with Watch numbers (R10 to R16).
+  - Close and reopen mid-workout keeps saved sets and resumes (R17).
+  - "Overhead DB Press" stays on one line at 390px, and nothing scrolls sideways (R11).
+  - Changes made during the workout don't touch the template (R8).
+  - Screenshot checks against the canvas for the log, set panel and Finish pop-up.
+- **Done:** deployed. **Rick records a real workout on his phone: feedback round 1.**
+
+### M3 Workouts tab (spec 3.2)
+- **Files:**
+  - `src/screens/workouts/WorkoutsList.tsx`: Edit, Duplicate, Delete, the two prompts, Create New Workout Template
+  - `TemplateEditor.tsx`
+  - `TemplateExercisePanel.tsx`: Type, Body part, Sets, Start with, Remove
+- **Tests:**
+  - The edit and delete prompts show the "recorded workouts are not changed" text (R5).
+  - Duplicate creates "[name] copy" (R6).
+  - An edited template is used by the next workout. Past workouts are unchanged (R5, R8).
+  - Reordering by drag and by the move up and move down fallback.
+- **Done:** deployed. Rick creates or edits a template on his phone.
+
+### M4 Home, History, Past workout, Weight (spec 3.4 to 3.6)
+- **Files:**
+  - `src/screens/home/Home.tsx`: weight row, goal rings, activity chart with Time / Active Cal toggle, latest workout
+  - `src/screens/history/History.tsx`: weight card with trend line, workouts by week with "N of M"
+  - `PastWorkout.tsx`: the log reused read-only, with Edit
+  - `src/screens/weight/Weight.tsx`
+  - Small SVG chart components (no chart library)
+- **Tests:**
+  - History groups by week with the goal count (R19).
+  - Past workout shows that date's sets, with Last as the session before it; Edit fixes a set (R20).
+  - Weight on any day; the trend reflects new entries (R22).
+  - Home rings match the goals (R18, R24).
+- **Done:** deployed. **Feedback round 2.**
+
+### M5 Menu and settings (spec 3.7 to 3.9, R26)
+- **Files:**
+  - `src/components/MenuPopup.tsx`
+  - `src/screens/settings/WeeklyGoals.tsx`, `Profile.tsx`, `Units.tsx`, `About.tsx`
+  - `src/components/InstallTip.tsx` (Add to Home Screen, shown once in Safari)
+- **Tests:**
+  - The Menu pop-up items and their order; tapping outside closes it (R23).
+  - Turning a goal off hides it on Home and in History (R24).
+  - Switching to kg shows converted values without changing stored data (R3).
+  - The install tip shows once.
+- **Done:** deployed.
+
+### M6 Hardening
+- **Work:**
+  - The full acceptance-check pass, one check per R1 to R29 (section 5).
+  - An accessibility pass: 44px buttons, contrast, labels on icon buttons (R29).
+  - An offline check: airplane mode at the gym works.
+  - The storage eviction check (flag F2): with the app on the Home Screen, confirm data survives more than 7 days without opening, and that the persist request is granted. Rick's phone over a week.
+- **Done:** all checks pass. Rick starts the success-measure week (4 consecutive workouts across body parts and cardio, including one with template changes). **Feedback round 3.**
+
+## 5. Requirement to test map
+
+| Requirement | Checked by |
+|---|---|
+| R1, R2 exercises, Last | M1 unit tests; M2 end-to-end |
+| R3 units | M1 unit; M5 end-to-end |
+| R4 to R9 templates | M1 unit (R5, R9); M3 end-to-end |
+| R10 to R17 workout log | M2 end-to-end, screenshots |
+| R18 Home | M4 end-to-end |
+| R19 to R21 History | M4 end-to-end |
+| R22 Weight | M4 end-to-end |
+| R23 to R25 Menu and settings | M5 end-to-end |
+| R26 install | M0 manual on iPhone; M5 tip test |
+| R27, R28 local data, model | M1 unit; network check (no outbound requests) in M6 |
+| R29 touch and contrast | M6 accessibility pass |
+
+## 6. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Safari clears stored data (F2) | Home Screen install, persist request, the M6 eviction check. Losing test data is accepted (F1). |
+| iPhone keyboard covers bottom panels | Use dynamic viewport height (dvh) and keep fields in view, a lesson from Family Chief of Staff. Test number entry in the set and Finish panels on the real phone in M2. |
+| Safari zooms in on inputs under 16px | All inputs 16px or larger. |
+| Dragging to reorder is unreliable on touch | Move up and move down fallback. |
+| Vercel 404 on deep links | `vercel.json` rewrite in M0, plus a direct-load test. |
+| Schema changes after Rick has real data | Dexie versions with upgrade functions only. Never edit version 1 after M2 ships. |
+| Scope creep during feedback rounds | Feedback that changes the spec becomes a spec revision or a new intent. Small fixes go in the current milestone. |
+
+## 7. Not in this plan
+
+Everything listed as out of scope in spec section 6. No backend, no auth, no analytics.
+
+## 8. Revision notes
+
+- 2026-12-12: First draft for Rick's approval.
