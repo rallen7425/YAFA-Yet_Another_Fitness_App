@@ -18,7 +18,7 @@ Exercise types: Weights (weight x reps), Assisted (assist weight x reps), Bodywe
 | Strength | Bench Press | Weights | 2 |
 | Strength | Overhead DB Press | Weights | 2 |
 | Strength | Bicep Curls EZ Curl | Weights | 2 |
-| Strength | Bench Dips - Bodyweight | Bodyweight (reps) | ? |
+| Strength | Bench Dips - Bodyweight | Bodyweight (reps) | 2 |
 | Cardio | Treadmill - Hill Intervals | Cardio | - |
 
 ## Lower Body Strength
@@ -31,10 +31,10 @@ Exercise types: Weights (weight x reps), Assisted (assist weight x reps), Bodywe
 | Warm Up | Plank | Timed (seconds) | 1 |
 | Warm Up | Side Plank | Timed (seconds) | 1 |
 | Strength | Goblet Squat | Weights | 2 |
-| Strength | Lunge - Bodyweight | Bodyweight (reps) | ? |
-| Strength | Stair Step up - Bodyweight | Bodyweight (reps) | ? |
+| Strength | Lunge - Bodyweight | Bodyweight (reps) | 2 |
+| Strength | Stair Step up - Bodyweight | Bodyweight (reps) | 2 |
 | Strength | Romanian DB Deadlift | Weights | 2 |
-| Strength | Single Leg Calf Raises | Bodyweight (reps) | ? |
+| Strength | Single Leg Calf Raises | Bodyweight (reps) | 2 |
 | Cardio | Treadmill - Walk/jog Intervals | Cardio | - |
 
 ## Observations for the spec
@@ -48,9 +48,9 @@ Exercise types: Weights (weight x reps), Assisted (assist weight x reps), Bodywe
 - Weights exercises start at 2 sets; warm-up exercises at 1 set.
 - No default starting weight: the user enters a starting weight the first time, since it varies by person.
 - Two templates only for v1: Upper Body Strength and Lower Body Strength (plus Blank workout). Upper push, Upper pull and Full body are dropped for now.
+- Bodyweight strength exercises also start at 2 sets.
+- Side Plank and Single Leg Calf Raises are one entry covering both sides for now. Likely later: an option to record each side, shown as Rx10 Lx10 (right and left). Deferred, to note in spec.md.
 
 ## Still to confirm
 
-1. Proposed types above.
-2. Sets for strength exercises that are Bodyweight (Bench Dips, Lunge, Stair Step up, Single Leg Calf Raises): 2, like weights?
-3. Side Plank and Single Leg Calf Raises: record each side separately, or one entry covering both?
+1. Proposed types above. Rick has not changed them; treated as accepted unless he says otherwise.
