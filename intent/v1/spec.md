@@ -1,0 +1,282 @@
+# Spec: YAFA (Yet Another Fitness App), first version
+
+- Author: Claude (agentic AI), from design sessions with Rick Allen
+- Status: Draft for Rick's review
+- Date: 2026-12-12
+- Implements: intent/v1/intent.md (accepted 2026-12-12)
+- Design canvas: https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd (screen names below refer to its artboards)
+- Starter templates: design/STARTER-TEMPLATES.md
+
+## 1. Summary
+
+v1 is a web app used on Rick's iPhone, added to the Home Screen, with all data stored on the phone. It does four things:
+1. Record a workout from a starting template, changing the list freely for the day, with the last time each exercise was done shown next to today.
+2. Manage workout templates.
+3. Record weight on any day and show its trend.
+4. Show progress against weekly goals and a history of workouts.
+
+No account, no cloud, no meals, no automatic Watch data.
+
+## 2. Screens and navigation
+
+Bottom bar on the main screens: **Home, Workouts, +, History, Menu**.
+- **+** starts a workout directly (no menu).
+- **Menu** opens a pop-up over the current screen, not a page.
+
+| Screen | Canvas artboard | Reached from |
+|---|---|---|
+| Home | HomeE | App open; Home tab |
+| Workout log | TableD1 | + button |
+| Set panel | TableD2 | Tap an exercise in the log |
+| Cardio panel | TableD3 | Tap the cardio row, or Add exercise with section Cardio |
+| Add exercise panel | AddExercise | "+ Add exercise" line in the log |
+| Finish pop-up | FinishPop | Finish workout button |
+| Workouts (template list) | TplList, TplList2 | Workouts tab; list icon next to the Template dropdown; Menu |
+| Template editor | TplEdit, TplEdit2 | Create New Workout Template; Edit on a template |
+| History | History | History tab; "All" next to Latest workout on Home |
+| Past workout | PastWorkout | Tap a workout in History |
+| Weight | Weight | Weight row on Home; weight card in History; Menu |
+| Menu pop-up | Menu | Menu tab |
+| Weekly goals, Profile, Units, About | not drawn (simple forms, section 3.9) | Menu |
+
+Superseded artboards kept on the canvas for reference: HomeEMenu (the old + menu), WFinish (the old Finish page), Meal and Feel (input for the meals intent), and the A, B, C, V1 to V3 workout options.
+
+## 3. Requirements
+
+Each requirement has acceptance criteria (AC) a build can test against.
+
+### 3.1 Exercises
+
+R1. Every exercise is stored once, as a named item with a **body part** and a **type**. It is not stored only inside a template or a workout.
+- Body parts: Chest, Shoulders, Back, Biceps, Triceps, Legs, Full body, Other.
+- Types, and what each records per set:
+
+| Type | Records |
+|---|---|
+| Weights | weight × reps |
+| Assisted | assist weight × reps |
+| Bodyweight | reps |
+| Timed | time |
+| Cardio | time and distance (no sets) |
+
+- AC: the same exercise used in two templates shares one history.
+
+R2. **"Last"** for an exercise is the most recent time it was done, in any workout. It is not the last time this template was used.
+- AC: if Lat Pulldown was skipped in the last Upper Body Strength session but done in another workout two days ago, Last shows the sets from two days ago.
+
+R3. Units: lb and miles by default. kg and km can be chosen in Units.
+
+### 3.2 Workout templates (Workouts tab)
+
+R4. The list shows each workout template with a short summary and when it was last used.
+- Each template has **Edit**, **Duplicate** and **Delete**.
+- A **Create New Workout Template** button sits at the bottom.
+
+R5. Edit and Delete each prompt first: "This only changes the workout template. Workouts you have already recorded are not changed." The template editor repeats this note at the top.
+- AC: deleting or editing a template leaves every recorded workout unchanged.
+
+R6. Duplicate creates "[name] copy", ready to edit.
+
+R7. The template editor has:
+- a name field
+- a Warm-up / Strength / Cardio table with Type, Sets and Start columns
+- drag handles to reorder
+- "+ Add exercise"
+- Save template
+
+Tapping an exercise opens a panel with:
+- Type and Body part
+- a sets stepper (hidden for Cardio)
+- Start with: **Same as last time**, or a set value suited to the type (weight, assist, reps, seconds, or time and distance)
+- Remove from template
+
+R8. The template is only a starting point. Changes made while recording a workout apply to that day only and never change the template. Templates change only on the Workouts tab.
+
+R9. Starter templates are loaded on first use: **Upper Body Strength** and **Lower Body Strength**, as listed in design/STARTER-TEMPLATES.md.
+- Default sets: 2 for strength (weights and bodyweight), 1 for warm-up.
+- No default starting weight: the user enters it the first time.
+- **Blank workout** is always offered and is not a template.
+
+### 3.3 Recording a workout (workout log)
+
+R10. The log opens when + is tapped.
+- A one-line **Template** dropdown (the two templates plus Blank workout) fills the table.
+- A list icon next to it opens Workouts.
+- A timer shows elapsed time.
+
+R11. Table layout:
+- One table with slim tinted section headers (Warm-up, Strength, Cardio). Each header repeats the column labels, with an edit pencil at the far right.
+- Columns: **Exercise | Last | Today**.
+- One line per set, written weight ×reps (for example 95 ×12).
+  - Bodyweight shows reps only (×12).
+  - Timed shows time (0:45).
+  - Assisted shows A plus the assist weight (A60 ×10).
+- Exercise names stay on one line. A name too long for the column ends in an ellipsis.
+- Nothing scrolls sideways at iPhone portrait width.
+- The Today column shows the sets saved so far, then a dashed marker for the next set ("Log" or "Set 3").
+- AC: "Overhead DB Press" fits on one line at 390px width.
+
+R12. Tapping an exercise opens the **set panel**:
+- a Set | Last | Today table, with the current set highlighted
+- large − and + buttons for weight and reps (or seconds), prefilled from the same set last time
+- one button, **Save set N**
+- + Add set
+- an edit icon and a delete icon on every saved set (edit loads the set into the buttons; Save set N overwrites it)
+
+R13. The edit pencil on a section header lets you remove or reorder that section's exercises for today.
+
+R14. One **"+ Add exercise"** line sits at the bottom of the table. It opens the Add exercise panel:
+1. **Section** dropdown (Warm-up, Strength, Cardio). Cardio goes straight to the cardio panel.
+2. **Body part** dropdown, to narrow the list (All, or one body part).
+3. A search box over the exercises already used. Tap one to add it to today.
+4. A name that doesn't match offers **New exercise**, with Body part and Type, then **Add to today**. The new exercise is kept, with its history, for next time.
+
+There is no built-in exercise catalog in v1.
+
+R15. Cardio panel:
+- **Type** dropdown: Treadmill, Outdoor walk, Bike, Other.
+- Treadmill adds a workout dropdown: Walk, Walk/jog intervals, Hill intervals.
+- Other adds a Name field.
+- Records time (min) and distance (mi), prefilled from the last time of that type.
+- Interval details are not tracked.
+
+R16. **Finish workout** opens a pop-up for the Apple Watch summary:
+- Time (min), Active Calories and Average heart rate (bpm), all optional.
+- **Save workout** saves and opens History.
+- **Keep going** returns to the log.
+
+R17. A workout saves its data as it goes. Closing the app mid-workout does not lose saved sets.
+- AC: kill the browser after two sets, reopen, and the two sets are there.
+
+### 3.4 Home
+
+R18. From the top, Home shows:
+- **Weight row:** latest weight, its date and change. Tap opens Weight.
+- **Weekly goals:** rings for workouts, minutes and Active Calories, with an Edit goals link to Weekly goals.
+- **Weekly activity chart:** bars per day, with a Time / Active Cal toggle.
+- **Latest workout**, with an "All" link to History.
+
+### 3.5 History
+
+R19. History shows:
+- **At the top**, a weight card: latest weight, change since the first entry and a trend line. Tap opens Weight.
+- **Below**, workouts grouped by week, newest first, with the weekly goal count (for example "3 of 5"). Each row shows the day, workout name, time, Active Calories and number of exercises.
+
+R20. Tapping a workout opens **Past workout**, the workout log reused read-only:
+- tiles for time, Active Calories and average heart rate at the top
+- the second column labeled with that date
+- Last means the session before it
+- an **Edit** button to fix mistakes with the same set panel
+
+R21. There is no per-exercise history view in v1. The Last column covers it.
+
+### 3.6 Weight
+
+R22. Weight can be recorded on any day, not on a set weigh-in day. The Weight screen:
+- starts from the last entry
+- has a Save weight button
+- lists recent entries with their change
+
+### 3.7 Menu
+
+R23. The Menu pop-up lists, in order:
+1. Profile
+2. Weekly goals
+3. Workout templates (same as the Workouts tab)
+4. Record weight
+5. Units
+6. About YAFA
+
+Tap outside the pop-up to close it.
+
+### 3.8 Weekly goals
+
+R24. Weekly goals are workouts per week, minutes per week and Active Calories per week.
+- The user enters each target.
+- The user chooses the day the week starts (Sunday by default).
+- Any goal can be turned off.
+- History's "N of M" and Home's rings use these targets.
+
+### 3.9 Simple screens (not drawn)
+
+R25. These are small forms:
+- **Weekly goals:** the three targets with on/off switches, and the week start day.
+- **Profile:** name only.
+- **Units:** lb or kg; miles or km.
+- **About YAFA:** version, and the line "Your data is stored only on this phone."
+
+### 3.10 Platform and data
+
+R26. v1 is a web app opened in Safari on iPhone and added to the Home Screen.
+- First launch shows a short tip on adding it to the Home Screen (see flag F2).
+
+R27. All data is stored on the phone. There is no account, no server and no analytics.
+
+R28. Conceptual data model, for Build to plan against:
+
+| Record | Fields |
+|---|---|
+| Exercise | name, body part, type |
+| Template | name; for each section, ordered entries (exercise, sets, start value or "same as last time") |
+| Workout | date, template used (if any), start and end time, Watch numbers (time, Active Calories, average heart rate); entries (section, exercise, ordered sets) |
+| Weight entry | date, weight |
+| Goals | three targets, enabled flags, week start day |
+| Settings | name, units |
+
+Records are kept so a later intent can sync them to a cloud database.
+
+R29. Every list and panel works by touch at iPhone portrait width, with buttons at least 44px tall. Text and icons meet contrast guidance for the Family Chief of Staff design system used on the canvas.
+
+## 4. Answers to the intent's open questions
+
+| # | Question | Answer | Where |
+|---|---|---|---|
+| 1 | Starter templates | Upper Body Strength and Lower Body Strength only; 2 sets for strength, 1 for warm-up; no default weight (Rick) | R9, design/STARTER-TEMPLATES.md |
+| 2 | Warm-up recording | A list of individual exercises, each with its own type (Rick's templates) | R11, R9 |
+| 3 | Changes during a workout | Today only; templates change only on the Workouts tab (Rick) | R8 |
+| 4 | Cardio intervals | Time and distance only; no interval details (Rick) | R15 |
+| 5 | Exercise kinds | Weights, Assisted, Bodyweight, Timed, Cardio (Rick) | R1 |
+| 6 | Other iPhone health data | Carried forward to the Apple Watch and Apple Fitness integration intent | - |
+| 7 | Showing information at an appointment | Carried forward to the meals and how I feel intent | - |
+| 8 | Do others share the problem | Carried forward: test before an App Store release | - |
+| 9 | Protecting local data | No export in v1; losing test data is accepted (one to three test cases). Moving data to the cloud belongs to the cloud intent (Rick) | R27, F1 |
+
+## 5. Flags for Rick to resolve
+
+- **F1. Data loss.** Data lives only in the phone's browser storage. Clearing Safari data or replacing the phone loses it. You accepted this risk for v1 (open question 9). Resolve: confirm it still stands. **Proposed: accepted.**
+- **F2. Storage eviction.** As far as I know, Safari can delete a site's stored data after about 7 days without a visit unless the app was added to the Home Screen. This needs checking in Build. Resolve: make adding to the Home Screen a requirement (R26). **Proposed: yes.**
+- **F3. Privacy on a shared or unlocked phone.** There's no sign-in, so anyone using the phone can open YAFA and see weight and workouts. Resolve: accept for v1, with the phone's own lock as the protection. **Proposed: accepted.**
+- **F4. Health data line.** Average heart rate and Active Calories are typed in from the Watch's fitness summary. They are fitness numbers, not data from a medical device, which matches the intent's constraints. No glucose and no medication. Resolve: confirm. **Proposed: confirmed.**
+- **F5. No suggestions.** v1 never suggests a next weight or workout. "Same as last time" only repeats your own numbers. This matches the no-trainer constraint. Resolve: confirm. **Proposed: confirmed.**
+- **F6. Apple's rules.** Apple's health data rules apply only before an App Store release, which is not in v1. Resolve: none now. Noted for that intent.
+
+## 6. Out of scope (from the intent, plus Design decisions)
+
+- **From the intent:** meals, how I feel, cloud data and accounts, native iOS, automatic Watch data, an exercise catalog, voice entry, workout suggestions, points.
+- **Deferred in Design:**
+  - a per-exercise history view (R21)
+  - recording left and right sides separately, for example "Rx10 Lx10" for Side Plank and Single Leg Calf Raises
+  - interval details for cardio
+  - a data export
+  - the Upper push, Upper pull and Full body templates
+
+## 7. Decisions (Design, 2026-12-12)
+
+All by Rick unless noted.
+- Workout log style: C2 table (Exercise | Last | Today, one line per set), chosen from three generated table options and refined over several rounds. Slim headers; pencil at the far right; one "+ Add exercise" line; Save set wording; Change and Remove removed from the set panel.
+- Cardio picked from a short list, recording time and distance.
+- Templates are called workout templates under a Workouts tab, with Edit, Duplicate and Delete, and prompts that recorded workouts are unchanged.
+- Exercise type sets what is recorded. Body part is added to every exercise and drives the Add exercise filter.
+- Last means the exercise's last time in any workout.
+- Bottom bar: Home, Workouts, +, History, Menu. The Progress tab was removed and its content moved into History. Menu is a pop-up.
+- + starts a workout directly. Weight is recorded from the Home weight row, on any day.
+- A past workout reuses the workout log, with Edit.
+- Finish is a pop-up for the Watch numbers.
+- Weekly goals: workouts, minutes and Active Calories, with targets set by the user.
+- Starter templates, sets, no default weight, and two templates only.
+- No export in v1.
+- Bodyweight rows show reps only (Claude; noted without a drawing).
+
+## 8. Revision notes
+
+- 2026-12-12: First draft, from the design sessions, the canvas and design/STARTER-TEMPLATES.md.
