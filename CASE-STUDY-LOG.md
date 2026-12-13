@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan and Design accepted 2026-12-12. Build next: AGENTS.md and plan.md.
+- Status: Plan and Design accepted 2026-12-12. Build started: AGENTS.md written; plan.md next.
 
 ## Timeline
 
@@ -35,6 +35,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 
 ## Key decisions and pivots
 
+- Stack for v1: React 19 + Vite installable web app with on-phone storage (Dexie), not Next.js like Distilled and Family Chief of Staff, because v1 has no server; follows Summer Village's Vite pattern and Family Chief of Staff's Tailwind 4 and Vitest (2026-12-12).
 - Templates are a starting point only; changes during a workout never alter them. Progress tab dropped in favor of History; + starts a workout; Menu is a pop-up (2026-12-12).
 - No data export in v1; losing local test data is accepted (2026-12-12).
 - Workout log is a Last-vs-Today table, one line per set, tap an exercise to save sets; cardio picked from a short list (2026-12-12).

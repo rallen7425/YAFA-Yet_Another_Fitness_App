@@ -9,8 +9,7 @@ Process: Rocky Coast Labs project playbook, saved in Rick's Claude account as th
 - Stage 1, Plan: complete. intent/v1/intent.md accepted 2026-12-12 (first commit a8933c8).
 - Stage 2, Design: complete. intent/v1/spec.md accepted 2026-12-12. Artifact: intent/v1/spec.md. Inputs: the accepted intent, the design canvas (https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd) and design/SCREENS.md. Canvas work done before the intent was accepted is logged as a deviation and treated as input.
 - Case study: CASE-STUDY-LOG.md, started 2026-12-12, backfilled from 2026-11-23.
-- Stage 3, Build: next. Start with AGENTS.md (and CLAUDE.md containing @AGENTS.md), then plan.md in plan mode from the accepted spec.
-- Not yet set up: AGENTS.md (before Build).
+- Stage 3, Build: in progress from 2026-12-12. AGENTS.md and CLAUDE.md (@AGENTS.md) added. Stack (Rick): React 19 + TypeScript, Vite, React Router, vite-plugin-pwa, Dexie (IndexedDB), Tailwind 4, Vitest + Playwright, Vercel; follows the Summer Village single-page app pattern. Next: intent/v1/plan.md in plan mode, for Rick's approval.
 
 ## Design progress (complete 2026-12-12; all items below are in spec.md)
 
