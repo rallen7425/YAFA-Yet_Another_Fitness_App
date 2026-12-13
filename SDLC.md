@@ -25,6 +25,7 @@ Decided on the canvas (to be written into spec.md):
 - Menu is a pop-up from the Menu button, not its own page. Items in order: Profile, Weekly goals, Workout templates (same as the Workouts tab), Record weight, Units, About YAFA. Weight is entered any day, not on a set weigh-in day (Rick).
 - Weekly goals: workouts, minutes and Active Calories per week; the user enters each target, chooses the day the week starts and can turn a goal off (Rick).
 - + Add exercise: Section, then Body part (Chest, Shoulders, Back, Biceps, Triceps, Legs, Full body, Other) to narrow the list, then search exercises already used or type a new name and pick its type. Cardio goes to the cardio panel. Every exercise stores a body part and a type. No built-in catalog in v1 (Rick).
+- Finish workout opens a pop-up to enter the Apple Watch numbers (time, Active Cal, avg heart rate; optional), then Save workout. Replaces the full Finish page (Rick).
 - Starter templates: design/STARTER-TEMPLATES.md (open question 1 answered; open question 2 answered: warm-up is a list of exercises).
 - Cardio records time and distance only; interval details are not tracked (open question 4, Rick).
 - A template is a starting point; changes made while recording a workout apply to that day only and never change the template. Templates change only on the Workouts tab (open question 3, Rick).
