@@ -19,13 +19,15 @@ interface Props {
   onClose: () => void
   /** Section Cardio goes to the cardio panel (R14). */
   onCardio: () => void
+  /** Preselected section, when opened from a section's pencil. */
+  initialSection?: Section
 }
 
 const NEW_TYPES = EXERCISE_TYPES.filter((t) => t !== 'Cardio')
 
 /** Add exercise panel (R14): section, body part filter, search, or a new exercise. No catalog. */
-export function AddExercisePanel({ workout, exercises, onClose, onCardio }: Props) {
-  const [section, setSection] = useState<Section>('Strength')
+export function AddExercisePanel({ workout, exercises, onClose, onCardio, initialSection }: Props) {
+  const [section, setSection] = useState<Section>(initialSection ?? 'Strength')
   const [bodyPart, setBodyPart] = useState<BodyPart | 'All'>('All')
   const [q, setQ] = useState('')
   const [newBodyPart, setNewBodyPart] = useState<BodyPart>('Other')

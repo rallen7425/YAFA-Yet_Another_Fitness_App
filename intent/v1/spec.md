@@ -124,7 +124,7 @@ R12. Tapping an exercise opens the **set panel**:
 - + Add set
 - an edit icon and a delete icon on every saved set (edit loads the set into the buttons; Save set N overwrites it)
 
-R13. The edit pencil on a section header lets you remove or reorder that section's exercises for today.
+R13. The edit pencil on a section header lets you remove or reorder that section's exercises for today. It also has **+ Add exercise**, which opens the Add exercise panel with that section chosen (the cardio panel for Cardio). (Added 2026-12-14, feedback round 1.)
 
 R14. One **"+ Add exercise"** line sits at the bottom of the table. It opens the Add exercise panel:
 1. **Section** dropdown (Warm-up, Strength, Cardio). Cardio goes straight to the cardio panel.
@@ -281,6 +281,7 @@ All by Rick unless noted.
 
 ## 8. Revision notes
 
+- 2026-12-14: R13 revised at Rick's request (feedback round 1): the section pencil's editor also adds exercises.
 - 2026-12-14: R16 revised at Rick's request (feedback round 1): the Finish pop-up adds a Discard workout text link.
 - 2026-12-14: R10 revised at Rick's request (feedback round 1): + opens the workout to set up, with the timer stopped and a Start workout button; after Start the button becomes Finish workout.
 - 2026-12-12: Accepted by Rick. Design gate passed; Build starts with AGENTS.md and plan.md.

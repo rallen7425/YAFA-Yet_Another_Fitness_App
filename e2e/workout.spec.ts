@@ -233,3 +233,30 @@ test('Discard workout throws away an unfinished workout (feedback round 1)', asy
   await expect(row(page, 'Bench Press')).toContainText('Log')
   await expect(row(page, 'Bench Press')).not.toContainText('95 ×12')
 })
+
+test('the section pencil can add an exercise to that section (feedback round 1)', async ({ page }) => {
+  await startUpper(page)
+  await page.getByRole('button', { name: 'Edit warm-up list' }).tap()
+  const edit = page.getByRole('dialog', { name: 'Edit Warm-up' })
+  await edit.getByRole('button', { name: 'Add exercise' }).tap()
+
+  const add = page.getByRole('dialog', { name: 'Add exercise' })
+  await expect(add.getByLabel('Section', { exact: true })).toHaveValue('Warm-up')
+  await add.getByLabel('Search or type a new exercise', { exact: true }).fill('Arm Circles')
+  await add.locator('#new-bodypart').selectOption('Shoulders')
+  await add.locator('#new-type').selectOption('Timed')
+  await add.getByRole('button', { name: 'Add to today' }).tap()
+
+  // Back in the section editor, with the new exercise last, ready to move.
+  await expect(edit).toBeVisible()
+  await expect(edit.getByRole('listitem').last()).toContainText('Arm Circles')
+  await edit.getByRole('button', { name: 'Move Arm Circles up' }).tap()
+  await edit.getByRole('button', { name: 'Done' }).tap()
+  const names = await page.getByTestId('exercise-name').allTextContents()
+  expect(names.indexOf('Arm Circles')).toBe(names.indexOf('Side Plank') - 1)
+
+  // Cardio's pencil goes to the cardio panel.
+  await page.getByRole('button', { name: 'Edit cardio list' }).tap()
+  await page.getByRole('dialog', { name: 'Edit Cardio' }).getByRole('button', { name: 'Add exercise' }).tap()
+  await expect(page.getByRole('dialog', { name: 'Cardio' })).toBeVisible()
+})

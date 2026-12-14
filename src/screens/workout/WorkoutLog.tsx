@@ -30,8 +30,9 @@ import { SetPanel } from '../../components/log/SetPanel'
 
 type Panel =
   | { kind: 'set'; index: number }
-  | { kind: 'cardio'; index?: number }
-  | { kind: 'add' }
+  // returnTo: opened from a section's pencil, so closing goes back to it.
+  | { kind: 'cardio'; index?: number; returnTo?: Section }
+  | { kind: 'add'; returnTo?: Section }
   | { kind: 'section'; section: Section }
   | { kind: 'finish'; at: number }
 
@@ -130,6 +131,8 @@ export function WorkoutLog() {
         />
       )
   } else if (panel?.kind === 'cardio') {
+    const back = panel.returnTo
+    const closeCardio = back ? () => setPanel({ kind: 'section', section: back }) : close
     const entry = panel.index !== undefined ? workout.entries[panel.index] : undefined
     const ex = entry && exercises.get(entry.exerciseId)
     sheet = (
@@ -140,12 +143,19 @@ export function WorkoutLog() {
         exerciseName={ex?.name}
         todaySet={ex ? today.get(ex.id)?.[0] : undefined}
         units={units}
-        onClose={close}
+        onClose={closeCardio}
       />
     )
   } else if (panel?.kind === 'add') {
+    const back = panel.returnTo
     sheet = (
-      <AddExercisePanel workout={workout} exercises={exerciseList} onClose={close} onCardio={() => setPanel({ kind: 'cardio' })} />
+      <AddExercisePanel
+        workout={workout}
+        exercises={exerciseList}
+        initialSection={back}
+        onClose={back ? () => setPanel({ kind: 'section', section: back }) : close}
+        onCardio={() => setPanel({ kind: 'cardio', returnTo: back })}
+      />
     )
   } else if (panel?.kind === 'section') {
     const items = workout.entries.flatMap((e) => {
@@ -160,6 +170,13 @@ export function WorkoutLog() {
         items={items}
         onMove={(id, dir) => void moveWorkoutEntry(workout.id, id, dir)}
         onRemove={(id) => void removeEntry(workout.id, id)}
+        onAdd={() =>
+          setPanel(
+            panel.section === 'Cardio'
+              ? { kind: 'cardio', returnTo: 'Cardio' }
+              : { kind: 'add', returnTo: panel.section },
+          )
+        }
         onClose={close}
       />
     )
