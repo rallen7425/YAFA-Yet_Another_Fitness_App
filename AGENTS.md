@@ -16,7 +16,7 @@ YAFA (Yet Another Fitness App) is a personal workout and weight log. v1 is an in
 - Data: IndexedDB through Dexie, with dexie-react-hooks (`useLiveQuery`). No server, no account, no analytics.
 - Styling: Tailwind 4, using the Family Chief of Staff tokens (mist #F7F9FB, surface #FFFFFF, ink #23262B, border #E1E5EB, primary #3B6FE5; Bricolage Grotesque for display, Instrument Sans for body; 20px cards, pill buttons). Icons: lucide-react.
 - Tests: Vitest for logic, Playwright (WebKit, iPhone viewport 390 x 844) for screens.
-- Hosting: Vercel (static), project `yafa`, production https://yafa-fitness.vercel.app. Node 22 or later.
+- Hosting: Vercel (static), project `yafa`, production https://yafa-fitness.vercel.app. Node 24 from `.nvmrc` (fnm switches to it in this folder); package.json allows 22 or later.
 - TypeScript is pinned to 6.0 until typescript-eslint supports 7. Don't upgrade it on its own.
 
 ## Commands (once scaffolded)
