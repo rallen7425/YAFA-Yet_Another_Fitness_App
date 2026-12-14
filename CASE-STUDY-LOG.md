@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan and Design accepted, build plan approved 2026-12-12. M0 Scaffold deployed and accepted on Rick's iPhone 2026-12-14 (https://yafa-fitness.vercel.app). M1 Data done and accepted 2026-12-14. M2 Workout log deployed 2026-12-14; feedback round 1 (Rick's first real workout) next.
+- Status: Plan and Design accepted, build plan approved 2026-12-12. M0 Scaffold deployed and accepted on Rick's iPhone 2026-12-14 (https://yafa-fitness.vercel.app). M1 Data done and accepted 2026-12-14. M2 Workout log accepted 2026-12-14 after feedback round 1 (three changes from Rick's phone testing). Rick will give feedback from real workouts at the end of Build. M3 Workouts tab next.
 
 ## Timeline
 
@@ -40,6 +40,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-14 | Build M2, feedback round 1 | Rick's first test on the phone: the timer started the moment the log opened, before he had set up the workout. He asked for a Start workout button that becomes Finish workout once started. The spec (R10) was revised first, then tests were written and seen to fail, then built. | The first real use found a flow problem no test could have: the spec described the screen but not when a workout begins. Small, owner-requested changes go through the spec too, so the record stays true. | intent/v1/spec.md section 8 |
 | 2026-12-14 | Build M2, feedback round 1 | Two more findings from the phone. The Start workout change did not show: a workout opened under the earlier version was still marked as started, and the app did not refresh itself after a deploy. Fixed with a one-time data upgrade and a reliable update check. Rick also asked for Discard workout in the Finish pop-up; the spec (R16) was revised, then tests, then code. | A change in behavior can strand data made under the old behavior; the fix is a data upgrade, not a code tweak. Real-device testing found both the stale data and the update gap. | intent/v1/plan.md section 8 |
 | 2026-12-14 | Build M2, feedback round 1 | Rick confirmed on his iPhone that the new version arrived and that the Start, Finish and Discard flow works as he asked. | Three feedback changes went from request to confirmed on the phone in one session, each through spec, tests and deploy. | SDLC.md |
+| 2026-12-14 | Build M2 | Accepted by Rick. He chose to give feedback from real workouts at the end of Build rather than after M2, a change from the plan; the three changes from his phone testing count as feedback round 1. Open items were written down rather than dropped: the keyboard check on the phone, drag handles (M3), and History (M4). | The owner can move a checkpoint; the record says what moved and what is still owed. | intent/v1/plan.md section 8 |
 
 ## Key decisions and pivots
 
