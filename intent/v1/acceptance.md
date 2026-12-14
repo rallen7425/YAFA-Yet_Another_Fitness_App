@@ -1,6 +1,6 @@
 # YAFA v1: acceptance checks (M6)
 
-- Status: automated checks pass (2026-12-14). Phone checks below are open until Rick confirms them.
+- Status: automated checks pass (2026-12-14). Phone checks: offline and keyboard pass; the storage check is deferred; the success-measure week is in progress.
 - Source: spec.md R1 to R29, plan.md section 5.
 - Run: `npm test` (Vitest, 100 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 37 tests). Both also run against production with `E2E_BASE_URL=https://yafa-fitness.vercel.app`.
 
@@ -53,7 +53,7 @@ The accessibility sweep found these. All are fixed and the sweep passes:
 
 | Check | How | Status |
 |---|---|---|
-| Storage is kept (F2) | Menu, About YAFA: the last line should read "Safari has agreed to keep this app’s data." Then leave YAFA unopened for 8 days and confirm the data is still there. | Open |
-| Offline at the gym | Turn on airplane mode, open YAFA from the Home Screen, record a set, finish. | Open (passes in the test browser) |
-| Keyboard over panels | While typing a weight, a cardio time, a new exercise name or the Watch numbers, the field and its button stay in view. | Open (passes at the height left above the keyboard) |
-| Success-measure week | 4 consecutive workouts across body parts and cardio, one with template changes (plan M6 Done). | Open |
+| Storage is kept (F2) | Menu, About YAFA: the last line should read "Safari has agreed to keep this app’s data." Then leave YAFA unopened for 8 days and confirm the data is still there. | Deferred (Rick, 2026-12-14): needs 8 days without opening the app, which the success-measure week rules out. Carried forward. |
+| Offline at the gym | Turn on airplane mode, open YAFA from the Home Screen, record a set, finish. | Pass (Rick, 2026-12-14, on the M5 build) |
+| Keyboard over panels | While typing a weight, a cardio time, a new exercise name or the Watch numbers, the field and its button stay in view. | Pass (Rick, 2026-12-14, on the M5 build) |
+| Success-measure week | 4 consecutive workouts across body parts and cardio, one with template changes (plan M6 Done). | In progress: monitoring started 2026-12-14 |
