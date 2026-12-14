@@ -1,0 +1,232 @@
+import 'fake-indexeddb/auto'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { requestPersistentStorage } from './persist'
+import * as repo from './repo'
+import { db } from './repo'
+import { STARTER_EXERCISES } from './seed'
+
+const DAY = 86_400_000
+const T0 = new Date(2026, 11, 1, 9).getTime()
+
+beforeEach(async () => {
+  db.close()
+  await db.delete()
+  await db.open()
+})
+
+async function templateByName(name: string) {
+  const t = (await repo.listTemplates()).find((x) => x.name === name)
+  if (!t) throw new Error(`no template ${name}`)
+  return t
+}
+
+async function exerciseId(name: string) {
+  const e = await repo.findExerciseByName(name)
+  if (!e) throw new Error(`no exercise ${name}`)
+  return e.id
+}
+
+describe('seed (R9)', () => {
+  it('loads the two starter templates on first open', async () => {
+    const names = (await repo.listTemplates()).map((t) => t.name)
+    expect(names).toEqual(['Lower Body Strength', 'Upper Body Strength'])
+  })
+
+  it('gives strength 2 sets, warm-up 1 set, and no starting weight', async () => {
+    for (const name of ['Upper Body Strength', 'Lower Body Strength']) {
+      const t = await templateByName(name)
+      for (const e of t.entries) {
+        if (e.section === 'Strength') expect(e.sets).toBe(2)
+        if (e.section === 'Warm-up') expect(e.sets).toBe(1)
+        expect(e.start).toEqual({ kind: 'last' })
+      }
+    }
+  })
+
+  it('lists Upper Body Strength in Rick’s order', async () => {
+    const t = await templateByName('Upper Body Strength')
+    const names = await Promise.all(t.entries.map(async (e) => (await repo.getExercise(e.exerciseId))?.name))
+    expect(names).toEqual([
+      'Stretch', 'Jumping Jacks', 'High Knees', 'Push Ups', 'Plank', 'Side Plank',
+      'Bend over DB Row', 'Bench Press', 'Overhead DB Press', 'Bicep Curls EZ Curl',
+      'Bench Dips - Bodyweight', 'Treadmill - Hill Intervals',
+    ])
+    expect(t.entries.map((e) => e.section).filter((s, i, a) => a.indexOf(s) === i)).toEqual([
+      'Warm-up', 'Strength', 'Cardio',
+    ])
+  })
+
+  it('stores shared exercises once, used by both templates (R1)', async () => {
+    expect(await db.exercises.count()).toBe(STARTER_EXERCISES.length)
+    const upper = await templateByName('Upper Body Strength')
+    const lower = await templateByName('Lower Body Strength')
+    const plank = await exerciseId('Plank')
+    expect(upper.entries.some((e) => e.exerciseId === plank)).toBe(true)
+    expect(lower.entries.some((e) => e.exerciseId === plank)).toBe(true)
+  })
+
+  it('does not seed again when the app reopens', async () => {
+    db.close()
+    await db.open()
+    expect(await db.templates.count()).toBe(2)
+  })
+
+  it('starts with lb, miles and a Sunday week', async () => {
+    const s = await repo.getSettings()
+    expect(s.units).toEqual({ weight: 'lb', distance: 'mi' })
+    expect(s.weekStart).toBe(0)
+  })
+})
+
+describe('"Last" across workouts (R2)', () => {
+  it('shows the most recent time in any workout, even if skipped in the last session of the same template', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const lower = await templateByName('Lower Body Strength')
+    const row = await exerciseId('Bend over DB Row')
+
+    // Day 0: Upper, rows at 30 lb.
+    const w1 = await repo.startWorkout(upper.id, T0)
+    await repo.saveSet({ workoutId: w1.id, exerciseId: row, setNo: 1, weight: 30, reps: 12 }, T0)
+    await repo.finishWorkout(w1.id, {}, T0 + 3600_000)
+
+    // Day 2: Lower, with rows added for the day at 35 lb.
+    const w2 = await repo.startWorkout(lower.id, T0 + 2 * DAY)
+    await repo.saveSet({ workoutId: w2.id, exerciseId: row, setNo: 1, weight: 35, reps: 12 }, T0 + 2 * DAY)
+    await repo.saveSet({ workoutId: w2.id, exerciseId: row, setNo: 2, weight: 35, reps: 10 }, T0 + 2 * DAY)
+    await repo.finishWorkout(w2.id, {}, T0 + 2 * DAY + 3600_000)
+
+    // Day 4: Upper again, rows skipped.
+    const w3 = await repo.startWorkout(upper.id, T0 + 4 * DAY)
+    await repo.finishWorkout(w3.id, {}, T0 + 4 * DAY + 3600_000)
+
+    // Day 6: Upper. Last for rows is day 2, not the day-0 Upper session.
+    const w4 = await repo.startWorkout(upper.id, T0 + 6 * DAY)
+    const last = await repo.lastSets(row, { excludeWorkoutId: w4.id })
+    expect(last.map((s) => [s.weight, s.reps])).toEqual([[35, 12], [35, 10]])
+    expect(last[0]?.workoutId).toBe(w2.id)
+  })
+})
+
+describe('workouts save as they go (R17)', () => {
+  it('keeps saved sets and resumes the active workout after the app reopens', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const press = await exerciseId('Bench Press')
+    const w = await repo.startWorkout(upper.id, T0)
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 1, weight: 95, reps: 12 })
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 2, weight: 95, reps: 10 })
+
+    db.close()
+    await db.open()
+
+    const resumed = await repo.startWorkout(upper.id)
+    expect(resumed.id).toBe(w.id)
+    expect((await repo.setsForWorkout(w.id)).map((s) => s.reps)).toEqual([12, 10])
+  })
+
+  it('overwrites an edited set and renumbers after a delete (R12)', async () => {
+    const w = await repo.startWorkout(undefined, T0)
+    const press = await exerciseId('Bench Press')
+    const s1 = await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 1, weight: 95, reps: 12 })
+    const s2 = await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 2, weight: 95, reps: 10 })
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 3, weight: 95, reps: 8 })
+    await repo.saveSet({ ...s2, reps: 11 })
+    await repo.deleteSet(s1.id)
+    const sets = await repo.setsForWorkout(w.id)
+    expect(sets.map((s) => [s.setNo, s.reps])).toEqual([[1, 11], [2, 8]])
+  })
+})
+
+describe('templates never change recorded workouts (R5, R8)', () => {
+  it('leaves a recorded workout unchanged when its template is edited or deleted', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const press = await exerciseId('Bench Press')
+    const w = await repo.startWorkout(upper.id, T0)
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 1, weight: 95, reps: 12 })
+    await repo.finishWorkout(w.id, { minutes: 50, activeCal: 320, avgHr: 118 }, T0 + 3000_000)
+    const before = await repo.getWorkout(w.id)
+    const setsBefore = await repo.setsForWorkout(w.id)
+
+    await repo.updateTemplate(upper.id, { name: 'Upper A', entries: upper.entries.slice(0, 2) })
+    expect(await repo.getWorkout(w.id)).toEqual(before)
+
+    await repo.deleteTemplate(upper.id)
+    expect(await repo.getWorkout(w.id)).toEqual(before)
+    expect(await repo.setsForWorkout(w.id)).toEqual(setsBefore)
+    expect(before?.templateName).toBe('Upper Body Strength')
+    expect(before?.entries).toHaveLength(12)
+  })
+
+  it('changing today’s list does not touch the template (R8)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const w = await repo.startWorkout(upper.id, T0)
+    await repo.updateWorkoutEntries(w.id, w.entries.slice(1))
+    expect((await repo.getTemplate(upper.id))?.entries).toEqual(upper.entries)
+  })
+
+  it('records when a template was last used (R4)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    await repo.startWorkout(upper.id, T0)
+    expect((await repo.getTemplate(upper.id))?.lastUsedAt).toBe(T0)
+  })
+
+  it('duplicates as "[name] copy" (R6)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const copy = await repo.duplicateTemplate(upper.id)
+    expect(copy.name).toBe('Upper Body Strength copy')
+    expect(copy.entries).toEqual(upper.entries)
+    expect(copy.id).not.toBe(upper.id)
+  })
+
+  it('starts a blank workout with no entries', async () => {
+    const w = await repo.startWorkout(undefined, T0)
+    expect(w.templateName).toBe('Blank workout')
+    expect(w.entries).toEqual([])
+  })
+})
+
+describe('exercises, weight and settings', () => {
+  it('returns the existing exercise for a name already stored (R1)', async () => {
+    const plank = await exerciseId('Plank')
+    const again = await repo.addExercise({ name: ' plank ', bodyPart: 'Other', type: 'Timed' })
+    expect(again.id).toBe(plank)
+    const lat = await repo.addExercise({ name: 'Lat Pulldown', bodyPart: 'Back', type: 'Weights' })
+    expect((await repo.findExerciseByName('lat pulldown'))?.id).toBe(lat.id)
+  })
+
+  it('keeps one weight per day, newest first (R22)', async () => {
+    await repo.saveWeight('2026-12-10', 201.4)
+    await repo.saveWeight('2026-12-12', 200.2)
+    await repo.saveWeight('2026-12-12', 199.8)
+    expect((await repo.listWeights()).map((w) => [w.date, w.lb])).toEqual([
+      ['2026-12-12', 199.8],
+      ['2026-12-10', 201.4],
+    ])
+  })
+
+  it('saves goal targets and the week start day (R24)', async () => {
+    const s = await repo.getSettings()
+    await repo.updateSettings({ weekStart: 1, goals: { ...s.goals, minutes: { target: 120, enabled: false } } })
+    const after = await repo.getSettings()
+    expect(after.weekStart).toBe(1)
+    expect(after.goals.minutes).toEqual({ target: 120, enabled: false })
+    expect(after.goals.workouts).toEqual(s.goals.workouts)
+  })
+})
+
+describe('requestPersistentStorage (F2)', () => {
+  it('asks once and reports the answer', async () => {
+    let asked = 0
+    const storage = { persisted: async () => false, persist: async () => (asked++, true) }
+    expect(await requestPersistentStorage(storage)).toBe('persisted')
+    expect(asked).toBe(1)
+  })
+
+  it('does not ask again when already kept', async () => {
+    const storage = { persisted: async () => true, persist: async () => { throw new Error('should not ask') } }
+    expect(await requestPersistentStorage(storage)).toBe('persisted')
+  })
+
+  it('reports unsupported browsers', async () => {
+    expect(await requestPersistentStorage(undefined)).toBe('unsupported')
+  })
+})

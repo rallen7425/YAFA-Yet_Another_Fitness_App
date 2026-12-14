@@ -39,9 +39,9 @@ The work is split into seven milestones (M0 to M6), each ending in a deploy Rick
 | Table | Key fields | Indexes |
 |---|---|---|
 | exercises | id, name, bodyPart, type, updatedAt | name, bodyPart |
-| templates | id, name, sections (ordered entries: exerciseId, sets, start), lastUsedAt, updatedAt | name |
-| workouts | id, templateId, templateName, status (active or done), startedAt, endedAt, watch (minutes, activeCal, avgHr), entries (ordered: section, exerciseId), updatedAt | status, startedAt |
-| sets | id, workoutId, exerciseId, setNo, weight, reps, seconds, distance, cardioKind, savedAt | workoutId, [exerciseId+savedAt] |
+| templates | id, name, entries (ordered: section, exerciseId, sets, start), lastUsedAt, updatedAt | name |
+| workouts | id, templateId, templateName, status (active or done), startedAt, endedAt, watch (minutes, activeCal, avgHr), entries (ordered: section, exerciseId, sets, start), updatedAt | status, startedAt |
+| sets | id, workoutId, exerciseId, setNo, weight, reps, seconds, distance, cardioKind, treadmillWorkout, cardioName, savedAt, updatedAt | workoutId, [exerciseId+savedAt] |
 | weights | id, date, lb, updatedAt | date |
 | settings | single row: name, units, goals (three targets, enabled flags), weekStart, installTipShown | none |
 
@@ -172,6 +172,16 @@ Every record gets a stable id (UUID) and updatedAt, ready for the cloud intent. 
 Everything listed as out of scope in spec section 6. No backend, no auth, no analytics.
 
 ## 8. Revision notes
+
+- 2026-12-14: M1 Data and core logic done. Vitest: 43 tests pass (the six M1 checks plus set editing, duplicate, blank workout, weight and settings). A new Playwright test confirms real WebKit seeds the starter data on first open with no errors (7 browser tests in all). No new screens. Details that go beyond or change the M1 plan, none of which change scope:
+  - Templates store one ordered `entries` list with a section on each entry, the same shape as a workout, instead of a `sections` field (data model table updated). Workout entries also copy sets and start, so a workout never reads its template again (R5, R8).
+  - Sets also store `treadmillWorkout`, `cardioName` (cardio "Other") and `updatedAt`.
+  - Cardio rows in the starter templates are exercises of type Cardio named as Rick wrote them ("Treadmill - Hill Intervals", "Treadmill - Walk/jog Intervals"). M2 decides how the cardio panel's Type and workout dropdowns map onto them.
+  - Body parts for the 19 starter exercises were proposed by Claude, since the starter list did not give them: Stretch, Jumping Jacks and both treadmill rows Full body; Plank and Side Plank Other; the rest as their names suggest. Rick to confirm.
+  - Weekly goal targets start at 3 workouts, 150 minutes and 1,500 Active Calories, all on, as placeholders until Rick enters his own in M5 (R24).
+  - "Last" orders workouts by start time, not by when a set was saved, so fixing an old workout later (R20) does not make it "Last". Only finished workouts count.
+  - A weight saved twice on the same day replaces the first entry.
+  - Extra file: `src/db/init.ts` opens the database (seeding it on first launch) and asks for persistent storage; `src/main.tsx` calls it at startup.
 
 - 2026-12-14: The Home Screen name and page title are now "YAFA Fitness" (were "YAFA"), at Rick's request, to match the address.
 - 2026-12-14: Production address changed to https://yafa-fitness.vercel.app at Rick's request, before any data was entered. Vercel had auto-assigned yafa-rouge.vercel.app because yafa.vercel.app belongs to another account; that alias was removed. Data on the phone is tied to the address, so the address should not change again without a plan to move data.

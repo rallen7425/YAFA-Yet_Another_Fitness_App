@@ -1,0 +1,157 @@
+import Dexie, { type EntityTable } from 'dexie'
+
+// Spec R1, R28 and plan section 3. Every record has a stable id and an
+// updatedAt time (epoch ms) so a later intent can sync it to the cloud.
+// Weights are stored in lb and distances in miles; see domain/units.ts.
+
+export const BODY_PARTS = [
+  'Chest',
+  'Shoulders',
+  'Back',
+  'Biceps',
+  'Triceps',
+  'Legs',
+  'Full body',
+  'Other',
+] as const
+export type BodyPart = (typeof BODY_PARTS)[number]
+
+export const EXERCISE_TYPES = ['Weights', 'Assisted', 'Bodyweight', 'Timed', 'Cardio'] as const
+export type ExerciseType = (typeof EXERCISE_TYPES)[number]
+
+export const SECTIONS = ['Warm-up', 'Strength', 'Cardio'] as const
+export type Section = (typeof SECTIONS)[number]
+
+export const CARDIO_KINDS = ['Treadmill', 'Outdoor walk', 'Bike', 'Other'] as const
+export type CardioKind = (typeof CARDIO_KINDS)[number]
+
+export const TREADMILL_WORKOUTS = ['Walk', 'Walk/jog intervals', 'Hill intervals'] as const
+export type TreadmillWorkout = (typeof TREADMILL_WORKOUTS)[number]
+
+export interface Exercise {
+  id: string
+  name: string
+  bodyPart: BodyPart
+  type: ExerciseType
+  updatedAt: number
+}
+
+/** The numbers recorded for one set. Which fields are used depends on the exercise type. */
+export interface SetValues {
+  /** lb. Weights: the weight lifted. Assisted: the assist weight. */
+  weight?: number
+  reps?: number
+  /** Timed: hold time. Cardio: total time. */
+  seconds?: number
+  /** miles, Cardio only */
+  distance?: number
+}
+
+/** "Same as last time", or a set value (R7). Never a suggestion (F5). */
+export type StartWith = { kind: 'last' } | ({ kind: 'value' } & SetValues)
+
+export interface TemplateEntry {
+  section: Section
+  exerciseId: string
+  /** Ignored for Cardio, which has no sets. */
+  sets: number
+  start: StartWith
+}
+
+export interface Template {
+  id: string
+  name: string
+  /** Ordered; the log groups them by section. */
+  entries: TemplateEntry[]
+  lastUsedAt?: number
+  updatedAt: number
+}
+
+export interface WorkoutEntry {
+  section: Section
+  exerciseId: string
+  /** Sets planned for today, copied from the template. The log can add more. */
+  sets: number
+  start: StartWith
+}
+
+export interface WatchSummary {
+  minutes?: number
+  activeCal?: number
+  avgHr?: number
+}
+
+export interface Workout {
+  id: string
+  /** Kept for display only. The workout never reads the template again (R5, R8). */
+  templateId?: string
+  templateName: string
+  status: 'active' | 'done'
+  startedAt: number
+  endedAt?: number
+  watch: WatchSummary
+  entries: WorkoutEntry[]
+  updatedAt: number
+}
+
+export interface WorkoutSet extends SetValues {
+  id: string
+  workoutId: string
+  exerciseId: string
+  /** 1-based */
+  setNo: number
+  cardioKind?: CardioKind
+  treadmillWorkout?: TreadmillWorkout
+  /** Cardio "Other": the name typed in. */
+  cardioName?: string
+  savedAt: number
+  updatedAt: number
+}
+
+export interface WeightEntry {
+  id: string
+  /** Local calendar day, YYYY-MM-DD */
+  date: string
+  lb: number
+  updatedAt: number
+}
+
+export interface Goal {
+  target: number
+  enabled: boolean
+}
+
+/** 0 = Sunday ... 6 = Saturday, as in Date.getDay() */
+export type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
+export interface Settings {
+  id: 'settings'
+  name: string
+  units: { weight: 'lb' | 'kg'; distance: 'mi' | 'km' }
+  goals: { workouts: Goal; minutes: Goal; activeCal: Goal }
+  weekStart: WeekDay
+  installTipShown: boolean
+  updatedAt: number
+}
+
+export class YafaDB extends Dexie {
+  exercises!: EntityTable<Exercise, 'id'>
+  templates!: EntityTable<Template, 'id'>
+  workouts!: EntityTable<Workout, 'id'>
+  sets!: EntityTable<WorkoutSet, 'id'>
+  weights!: EntityTable<WeightEntry, 'id'>
+  settings!: EntityTable<Settings, 'id'>
+
+  constructor(name = 'yafa') {
+    super(name)
+    // Version 1. Never edit in place once M2 ships: add version(2) with an upgrade.
+    this.version(1).stores({
+      exercises: 'id, name, bodyPart',
+      templates: 'id, name',
+      workouts: 'id, status, startedAt',
+      sets: 'id, workoutId, [exerciseId+savedAt]',
+      weights: 'id, date',
+      settings: 'id',
+    })
+  }
+}
