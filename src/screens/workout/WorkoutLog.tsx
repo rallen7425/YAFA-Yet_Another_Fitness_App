@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, Clock, List } from 'lucide-react'
 import {
+  beginWorkout,
   finishWorkout,
   getSettings,
   getWorkout,
@@ -35,12 +36,14 @@ type Panel =
 
 const BLANK = ''
 
-function Timer({ startedAt }: { startedAt: number }) {
+/** Elapsed time. Shows 00:00 and stays still until the workout is started. */
+function Timer({ startedAt, running }: { startedAt: number; running: boolean }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
+    if (!running) return
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
-  }, [])
+  }, [running])
   return (
     <span
       role="timer"
@@ -48,7 +51,7 @@ function Timer({ startedAt }: { startedAt: number }) {
       className="inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-border bg-surface px-3 text-sm font-bold tabular-nums"
     >
       <Clock size={16} aria-hidden />
-      {formatElapsed(now - startedAt)}
+      {running ? formatElapsed(now - startedAt) : formatElapsed(0)}
     </span>
   )
 }
@@ -88,7 +91,7 @@ export function WorkoutLog() {
     return map
   }, [sets])
 
-  if (!workout || !settings || !templates || !exerciseList || workout.status !== 'active') {
+  if (!workout || !settings || !templates || !exerciseList || workout.status === 'done') {
     return <p className="pt-6 text-muted-text">Opening workout…</p>
   }
 
@@ -179,7 +182,7 @@ export function WorkoutLog() {
           <h1 className="m-0 font-display text-2xl font-bold tracking-[-0.02em]">Workout</h1>
           <span className="text-[13px] text-muted-text">{date}</span>
         </div>
-        <Timer startedAt={workout.startedAt} />
+        <Timer startedAt={workout.startedAt} running={workout.status === 'active'} />
       </header>
 
       <div className="flex items-end gap-2.5">
@@ -230,13 +233,23 @@ export function WorkoutLog() {
 
       <div className="fixed inset-x-0 bottom-0 z-10 bg-linear-to-b from-mist/0 via-mist via-35% to-mist px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-[448px]">
-          <button
-            type="button"
-            onClick={() => setPanel({ kind: 'finish', at: Date.now() })}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-pill bg-primary text-base font-semibold text-white"
-          >
-            Finish workout
-          </button>
+          {workout.status === 'draft' ? (
+            <button
+              type="button"
+              onClick={() => void beginWorkout(workout.id)}
+              className="flex min-h-[52px] w-full items-center justify-center rounded-pill bg-primary text-base font-semibold text-white"
+            >
+              Start workout
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPanel({ kind: 'finish', at: Date.now() })}
+              className="flex min-h-[52px] w-full items-center justify-center rounded-pill bg-primary text-base font-semibold text-white"
+            >
+              Finish workout
+            </button>
+          )}
         </div>
       </div>
       {sheet}

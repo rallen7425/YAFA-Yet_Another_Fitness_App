@@ -26,7 +26,8 @@ test('records a full workout from a template (R10 to R16)', async ({ page }) => 
   await page.goto('/workout')
   // First time ever: Blank workout, timer running.
   await expect(page.locator('#template')).toHaveValue('')
-  await expect(page.getByRole('timer')).toHaveText(/\d{2}:\d{2}/)
+  await expect(page.getByRole('timer')).toHaveText('00:00')
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
   await startUpper(page)
   await page.screenshot({ path: `${shots}/1-log.png`, fullPage: true })
 
@@ -170,4 +171,31 @@ test('long names stay on one line and nothing scrolls sideways at 390px (R11)', 
     const box = await b.boundingBox()
     if (box && box.height > 0) expect(box.height, await b.textContent() ?? '').toBeGreaterThanOrEqual(28)
   }
+})
+
+test('sets up the workout before Start, then the timer runs and the button becomes Finish (feedback round 1)', async ({ page }) => {
+  await startUpper(page)
+  const timer = page.getByRole('timer')
+  await expect(page.getByRole('button', { name: 'Finish workout' })).toHaveCount(0)
+  await expect(timer).toHaveText('00:00')
+
+  // Set up first: remove an exercise. The clock does not move.
+  await page.getByRole('button', { name: 'Edit warm-up list' }).tap()
+  await page.getByRole('dialog', { name: 'Edit Warm-up' }).getByRole('button', { name: 'Remove Stretch' }).tap()
+  await page.getByRole('dialog', { name: 'Edit Warm-up' }).getByRole('button', { name: 'Done' }).tap()
+  await page.waitForTimeout(1500)
+  await expect(timer).toHaveText('00:00')
+
+  await page.getByRole('button', { name: 'Start workout' }).tap()
+  await expect(page.getByRole('button', { name: 'Finish workout' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start workout' })).toHaveCount(0)
+  await expect(timer).not.toHaveText('00:00', { timeout: 3000 })
+})
+
+test('saving a set before Start starts the workout', async ({ page }) => {
+  await startUpper(page)
+  await row(page, 'Bench Press').tap()
+  await logSet(page, { weight: '95', reps: '12' }, 1)
+  await page.getByRole('dialog', { name: 'Sets' }).getByRole('button', { name: 'Close' }).tap()
+  await expect(page.getByRole('button', { name: 'Finish workout' })).toBeVisible()
 })

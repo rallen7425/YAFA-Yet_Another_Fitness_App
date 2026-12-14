@@ -99,60 +99,90 @@ export async function deleteTemplate(id: string): Promise<void> {
 
 export const BLANK_WORKOUT_NAME = 'Blank workout'
 
+/** The workout open in the log: being set up (draft) or started (active). */
 export async function getActiveWorkout(): Promise<Workout | undefined> {
-  return db.workouts.where('status').equals('active').first()
+  return db.workouts.where('status').anyOf('draft', 'active').first()
 }
 
 export async function getWorkout(id: string): Promise<Workout | undefined> {
   return db.workouts.get(id)
 }
 
+function newWorkout(status: Workout['status'], template: Template | undefined, now: number): Workout {
+  return {
+    id: newId(),
+    templateId: template?.id,
+    templateName: template?.name ?? BLANK_WORKOUT_NAME,
+    status,
+    // For a draft this is when it was opened; Start resets it.
+    startedAt: now,
+    watch: {},
+    // A copy, so changes today never reach the template (R8).
+    entries: structuredClone(template?.entries ?? []),
+    updatedAt: now,
+  }
+}
+
 /**
- * Starts a workout from a template (or blank), or resumes the one in progress.
- * The template's entries are copied, so changes today never reach the template (R8).
+ * Starts a workout from a template (or blank) straight away, or starts the
+ * one already open. Used by tests and any "start now" path.
  */
 export async function startWorkout(templateId?: string, now = Date.now()): Promise<Workout> {
   return db.transaction('rw', db.workouts, db.templates, async () => {
-    const active = await getActiveWorkout()
-    if (active) return active
+    const open = await getActiveWorkout()
+    if (open) {
+      if (open.status === 'draft') return beginWorkout(open.id, now)
+      return open
+    }
     const template = templateId ? await db.templates.get(templateId) : undefined
     if (templateId && !template) throw new Error(`Template ${templateId} not found`)
-    const workout: Workout = {
-      id: newId(),
-      templateId: template?.id,
-      templateName: template?.name ?? BLANK_WORKOUT_NAME,
-      status: 'active',
-      startedAt: now,
-      watch: {},
-      entries: structuredClone(template?.entries ?? []),
-      updatedAt: now,
-    }
+    const workout = newWorkout('active', template, now)
     await db.workouts.add(workout)
     return workout
   })
 }
 
+/** A started workout with nothing saved this long ago goes back to set-up when the log opens. */
+export const STALE_START_MS = 12 * 60 * 60 * 1000
+
 /**
- * What the + button does (R10, R17): resume the workout in progress, or start
- * one from the template used last time (Blank workout if none yet).
- * An active workout with no saved sets restarts its timer, so an accidental
- * open yesterday does not show a day-long workout today.
+ * What the + button does (R10, R17; feedback round 1): resume the open
+ * workout, or open a new one to set up, from the template used last time
+ * (Blank workout if none yet). The timer does not run until Start.
  */
 export async function openWorkout(now = Date.now()): Promise<Workout> {
   return db.transaction('rw', db.workouts, db.templates, db.sets, async () => {
-    const active = await getActiveWorkout()
-    if (active) {
-      const saved = await db.sets.where('workoutId').equals(active.id).count()
-      if (saved > 0) return active
-      const fresh = { ...active, startedAt: now, updatedAt: now }
-      await db.workouts.put(fresh)
-      return fresh
+    const open = await getActiveWorkout()
+    if (open) {
+      if (open.status === 'active' && now - open.startedAt > STALE_START_MS) {
+        const saved = await db.sets.where('workoutId').equals(open.id).count()
+        if (saved === 0) {
+          const reset: Workout = { ...open, status: 'draft', startedAt: now, updatedAt: now }
+          await db.workouts.put(reset)
+          return reset
+        }
+      }
+      return open
     }
     const templates = await db.templates.toArray()
     const lastUsed = templates
       .filter((t) => t.lastUsedAt !== undefined)
       .sort((a, b) => (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0))[0]
-    return startWorkout(lastUsed?.id, now)
+    const workout = newWorkout('draft', lastUsed, now)
+    await db.workouts.add(workout)
+    return workout
+  })
+}
+
+/** Start: the timer runs from now. Does nothing to a workout already started. */
+export async function beginWorkout(id: string, now = Date.now()): Promise<Workout> {
+  return db.transaction('rw', db.workouts, async () => {
+    const workout = await db.workouts.get(id)
+    if (!workout) throw new Error(`Workout ${id} not found`)
+    if (workout.status !== 'draft') return workout
+    const started: Workout = { ...workout, status: 'active', startedAt: now, updatedAt: now }
+    await db.workouts.put(started)
+    return started
   })
 }
 
@@ -314,7 +344,10 @@ export type SaveSetInput = SetValues &
 
 /** Saves one set as soon as it is entered (R17). Pass an id to overwrite a saved set. */
 export async function saveSet(input: SaveSetInput, now = Date.now()): Promise<WorkoutSet> {
-  return db.transaction('rw', db.sets, async () => {
+  return db.transaction('rw', db.sets, db.workouts, async () => {
+    // A set saved before Start starts the workout then.
+    const workout = await db.workouts.get(input.workoutId)
+    if (workout?.status === 'draft') await beginWorkout(workout.id, now)
     const existing = input.id ? await db.sets.get(input.id) : undefined
     const set: WorkoutSet = {
       ...input,

@@ -103,6 +103,7 @@ R10. The log opens when + is tapped.
 - A one-line **Template** dropdown (the two templates plus Blank workout) fills the table.
 - A list icon next to it opens Workouts.
 - A timer shows elapsed time.
+- The workout is set up first: the timer shows 00:00 and the blue button says **Start workout**. Start runs the timer and the button becomes **Finish workout**. Saving a set before Start starts the workout then. (Revised 2026-12-14, feedback round 1.)
 
 R11. Table layout:
 - One table with slim tinted section headers (Warm-up, Strength, Cardio). Each header repeats the column labels, with an edit pencil at the far right.
@@ -279,6 +280,7 @@ All by Rick unless noted.
 
 ## 8. Revision notes
 
+- 2026-12-14: R10 revised at Rick's request (feedback round 1): + opens the workout to set up, with the timer stopped and a Start workout button; after Start the button becomes Finish workout.
 - 2026-12-12: Accepted by Rick. Design gate passed; Build starts with AGENTS.md and plan.md.
 - 2026-12-12: Flags F1 to F6 resolved by Rick as proposed.
 - 2026-12-12: First draft, from the design sessions, the canvas and design/STARTER-TEMPLATES.md.

@@ -248,13 +248,48 @@ describe('workout log actions (M2)', () => {
     expect(next.entries).toHaveLength(11)
   })
 
-  it('+ resumes a workout with saved sets, and restarts the timer of one without', async () => {
+  it('+ opens a workout to set up, with no timer running until Start (feedback round 1)', async () => {
     const w = await repo.openWorkout(T0)
-    expect((await repo.openWorkout(T0 + DAY)).startedAt).toBe(T0 + DAY)
-    await repo.saveSet({ workoutId: w.id, exerciseId: await exerciseId('Plank'), setNo: 1, seconds: 45 })
-    const again = await repo.openWorkout(T0 + 2 * DAY)
+    expect(w.status).toBe('draft')
+    // Opening again later, still not started: the same workout, still not started.
+    const again = await repo.openWorkout(T0 + DAY)
     expect(again.id).toBe(w.id)
-    expect(again.startedAt).toBe(T0 + DAY)
+    expect(again.status).toBe('draft')
+
+    await repo.beginWorkout(w.id, T0 + DAY + 60_000)
+    const started = await repo.getWorkout(w.id)
+    expect(started?.status).toBe('active')
+    expect(started?.startedAt).toBe(T0 + DAY + 60_000)
+
+    // + resumes the started workout and keeps its start time.
+    const resumed = await repo.openWorkout(T0 + DAY + 2 * 3600_000)
+    expect(resumed.id).toBe(w.id)
+    expect(resumed.status).toBe('active')
+    expect(resumed.startedAt).toBe(T0 + DAY + 60_000)
+  })
+
+  it('a workout started but left empty overnight goes back to set-up', async () => {
+    const w = await repo.openWorkout(T0)
+    await repo.beginWorkout(w.id, T0)
+    const nextDay = await repo.openWorkout(T0 + DAY)
+    expect(nextDay.id).toBe(w.id)
+    expect(nextDay.status).toBe('draft')
+    expect(nextDay.startedAt).toBe(T0 + DAY)
+  })
+
+  it('saving a set before Start starts the workout then', async () => {
+    const w = await repo.openWorkout(T0)
+    await repo.saveSet({ workoutId: w.id, exerciseId: await exerciseId('Plank'), setNo: 1, seconds: 45 }, T0 + 5 * 60_000)
+    const after = await repo.getWorkout(w.id)
+    expect(after?.status).toBe('active')
+    expect(after?.startedAt).toBe(T0 + 5 * 60_000)
+  })
+
+  it('a workout not yet started never counts as Last', async () => {
+    const w = await repo.openWorkout(T0)
+    const plank = await exerciseId('Plank')
+    expect(await repo.lastSets(plank)).toEqual([])
+    expect((await repo.getWorkout(w.id))?.status).toBe('draft')
   })
 
   it('adds an exercise once, and removes it with its saved sets (R13, R14)', async () => {

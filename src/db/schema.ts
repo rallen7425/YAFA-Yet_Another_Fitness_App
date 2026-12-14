@@ -86,7 +86,8 @@ export interface Workout {
   /** Kept for display only. The workout never reads the template again (R5, R8). */
   templateId?: string
   templateName: string
-  status: 'active' | 'done'
+  /** draft: opened and being set up, timer not started. active: started. done: saved. */
+  status: 'draft' | 'active' | 'done'
   startedAt: number
   endedAt?: number
   watch: WatchSummary
