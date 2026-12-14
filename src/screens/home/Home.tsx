@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, ChevronRight, Dumbbell, Scale } from 'lucide-react'
 import { Ring } from '../../components/charts'
+import { InstallTip } from '../../components/InstallTip'
 import { getSettings, listFinishedWorkouts, listWeights, setsForWorkouts } from '../../db/repo'
 import type { Settings, Workout } from '../../db/schema'
 import { formatCount, formatNumber, signed } from '../../domain/format'
@@ -179,6 +180,7 @@ export function Home() {
       </header>
 
       <div className="flex flex-col gap-3 pt-2">
+        <InstallTip dismissed={settings.installTipShown} />
         <Link
           to={paths.weight}
           aria-label={stats.latest ? `Weight, ${formatNumber(toDisplayWeight(stats.latest.lb, unit))} ${unit}` : 'Weight, record your weight'}

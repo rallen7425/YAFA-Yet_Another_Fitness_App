@@ -29,8 +29,8 @@ describe('BottomBar', () => {
   it('opens the Menu pop-up and closes it on a tap outside', () => {
     renderAt('/')
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
-    expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument()
+    expect(screen.getByRole('menu', { name: 'Menu' })).toBeInTheDocument()
     fireEvent.click(screen.getByTestId('menu-backdrop'))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 })

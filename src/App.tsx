@@ -6,7 +6,10 @@ import { TemplateEditor } from './screens/workouts/TemplateEditor.tsx'
 import { History } from './screens/history/History.tsx'
 import { PastWorkout } from './screens/history/PastWorkout.tsx'
 import { Weight } from './screens/weight/Weight.tsx'
-import { GoalsPlaceholder } from './screens/goals/GoalsPlaceholder.tsx'
+import { WeeklyGoals } from './screens/settings/WeeklyGoals.tsx'
+import { Profile } from './screens/settings/Profile.tsx'
+import { Units } from './screens/settings/Units.tsx'
+import { About } from './screens/settings/About.tsx'
 import { WorkoutLog } from './screens/workout/WorkoutLog.tsx'
 import { NotFound } from './screens/NotFound.tsx'
 
@@ -22,7 +25,10 @@ export default function App() {
         <Route path="history" element={<History />} />
         <Route path="history/:id" element={<PastWorkout />} />
         <Route path="weight" element={<Weight />} />
-        <Route path="goals" element={<GoalsPlaceholder />} />
+        <Route path="goals" element={<WeeklyGoals />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="units" element={<Units />} />
+        <Route path="about" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

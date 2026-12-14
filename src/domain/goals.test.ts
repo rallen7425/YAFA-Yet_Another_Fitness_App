@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Workout } from '../db/schema'
-import { goalProgress, weekStartOf, weekTotals, workoutMinutes } from './goals'
+import { goalProgress, parseTarget, weekStartOf, weekTotals, workoutMinutes } from './goals'
 
 // Local times. 2026-12-12 is a Saturday, 12-13 a Sunday, 12-14 a Monday.
 const at = (day: number, hour = 9) => new Date(2026, 11, day, hour).getTime()
@@ -65,5 +65,15 @@ describe('weekly goals (R24)', () => {
       { key: 'workouts', done: 2, target: 4 },
       { key: 'activeCal', done: 750, target: 1500 },
     ])
+  })
+})
+
+describe('goal targets (R24)', () => {
+  it('accepts whole numbers above zero', () => {
+    expect(parseTarget('120')).toBe(120)
+    expect(parseTarget(' 4 ')).toBe(4)
+    expect(parseTarget('0')).toBeUndefined()
+    expect(parseTarget('')).toBeUndefined()
+    expect(parseTarget('abc')).toBeUndefined()
   })
 })

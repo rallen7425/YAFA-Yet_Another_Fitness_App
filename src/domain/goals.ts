@@ -62,3 +62,11 @@ export function goalProgress(totals: WeekTotals, goals: Settings['goals']): Goal
     .filter((key) => goals[key].enabled)
     .map((key) => ({ key, done: totals[key], target: goals[key].target }))
 }
+
+/** A goal target typed by the user: a whole number above zero, or undefined. */
+export function parseTarget(text: string): number | undefined {
+  const t = text.trim()
+  if (!/^\d+$/.test(t)) return undefined
+  const n = Number.parseInt(t, 10)
+  return n > 0 ? n : undefined
+}

@@ -9,4 +9,7 @@ export const paths = {
   pastWorkout: (id: string) => `/history/${id}`,
   weight: '/weight',
   goals: '/goals',
+  profile: '/profile',
+  units: '/units',
+  about: '/about',
 } as const
