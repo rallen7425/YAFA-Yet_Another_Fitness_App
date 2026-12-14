@@ -173,7 +173,8 @@ Everything listed as out of scope in spec section 6. No backend, no auth, no ana
 
 ## 8. Revision notes
 
-- 2026-12-14: M0 Scaffold done and deployed to https://yafa-rouge.vercel.app (Vercel project `yafa`; the name yafa.vercel.app was already taken, so Vercel assigned this one). Lint, Vitest (3 tests), Playwright (6 tests, WebKit at 390 x 844) and the production build pass; the Playwright suite also passes against production, and deep routes load directly there. Details that go beyond the M0 file list, none of which change scope:
+- 2026-12-14: Production address changed to https://yafa-fitness.vercel.app at Rick's request, before any data was entered. Vercel had auto-assigned yafa-rouge.vercel.app because yafa.vercel.app belongs to another account; that alias was removed. Data on the phone is tied to the address, so the address should not change again without a plan to move data.
+- 2026-12-14: M0 Scaffold done and deployed to Vercel project `yafa` (address changed to yafa-fitness.vercel.app, see the note above; yafa.vercel.app was already taken). Lint, Vitest (3 tests), Playwright (6 tests, WebKit at 390 x 844) and the production build pass; the Playwright suite also passes against production, and deep routes load directly there. Details that go beyond the M0 file list, none of which change scope:
   - TypeScript is pinned to 6.0, because typescript-eslint does not yet support TypeScript 7.
   - React Router is version 8 (the current release).
   - `vercel.json` also sets `framework: vite` and `outputDirectory: dist`. The new project did not detect Vite on its own, and the first deploy failed.
