@@ -49,11 +49,14 @@ export function PrimaryButton({
   onClick,
   disabled,
   large,
+  compact,
 }: {
   children: ReactNode
   onClick: () => void
   disabled?: boolean
   large?: boolean
+  /** 44px tall, for tight spots such as above the keyboard. */
+  compact?: boolean
 }) {
   return (
     <button
@@ -61,7 +64,7 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled}
       className={`flex w-full items-center justify-center gap-2 rounded-pill bg-primary font-semibold text-white disabled:opacity-40 ${
-        large ? 'min-h-14 text-[17px]' : 'min-h-[52px] text-base'
+        large ? 'min-h-14 text-[17px]' : compact ? 'min-h-11 text-base' : 'min-h-[52px] text-base'
       }`}
     >
       {children}

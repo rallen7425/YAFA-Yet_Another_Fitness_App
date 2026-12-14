@@ -15,6 +15,10 @@ interface Props {
 /** A panel that slides up from the bottom (set, cardio, Add exercise). Tap outside or Escape closes it. */
 export function BottomSheet({ label, title, subtitle, onClose, tall, children }: Props) {
   const { bottom, visibleHeight } = useKeyboardInset()
+  // With the keyboard up, the home bar is covered, so its margin is not needed,
+  // and a short screen keeps only a small gap above the sheet.
+  const keyboardUp = bottom > 0
+  const gap = visibleHeight < 600 ? 12 : 24
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -30,10 +34,12 @@ export function BottomSheet({ label, title, subtitle, onClose, tall, children }:
         aria-label={label}
         style={{
           bottom,
-          maxHeight: visibleHeight - 24,
-          height: tall ? Math.min(visibleHeight - 24, 700) : undefined,
+          maxHeight: visibleHeight - gap,
+          height: tall ? Math.min(visibleHeight - gap, 700) : undefined,
         }}
-        className="absolute inset-x-0 mx-auto flex max-w-[480px] flex-col overflow-y-auto rounded-t-[28px] bg-surface px-4 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-lg"
+        className={`absolute inset-x-0 mx-auto flex max-w-[480px] flex-col overflow-y-auto rounded-t-[28px] bg-surface px-4 pt-3 shadow-lg ${
+          keyboardUp ? 'pb-3' : 'pb-[calc(20px+env(safe-area-inset-bottom))]'
+        }`}
       >
         <div aria-hidden className="mx-auto mb-3 h-[5px] w-10 shrink-0 rounded-pill bg-border" />
         <div className="mb-3.5 flex items-start gap-2.5">

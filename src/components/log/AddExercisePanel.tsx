@@ -101,6 +101,28 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
               onChange={(e) => setQ(e.target.value)}
               className={inputClass}
             />
+          {showNew && (
+            <div className="flex shrink-0 flex-col gap-2 rounded-[14px] border border-border bg-mist p-2.5">
+                <span className="truncate text-[15px] font-semibold">New exercise: {q.trim()}</span>
+                <div className="flex gap-2.5">
+                  <Select id="new-bodypart" label="Body part" value={newBodyPart} onChange={(v) => setNewBodyPart(v as BodyPart)}>
+                    {BODY_PARTS.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select id="new-type" label="Type" value={newType} onChange={(v) => setNewType(v as ExerciseType)}>
+                    {NEW_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <PrimaryButton compact onClick={() => void addNew()}>{target === 'today' ? 'Add to today' : 'Add to template'}</PrimaryButton>
+              </div>
+            )}
             <div className="min-h-0 flex-1 overflow-y-auto">
               <ul aria-label="Exercises you have used" className="m-0 list-none p-0">
                 {items.map((e) => {
@@ -122,34 +144,14 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
                   )
                 })}
               </ul>
-              {showNew && (
-                <div className="mt-2 flex flex-col gap-2.5 rounded-[14px] border border-border bg-mist p-3">
-                  <span className="truncate text-[15px] font-semibold">New exercise: {q.trim()}</span>
-                  <div className="flex gap-2.5">
-                    <Select id="new-bodypart" label="Body part" value={newBodyPart} onChange={(v) => setNewBodyPart(v as BodyPart)}>
-                      {BODY_PARTS.map((b) => (
-                        <option key={b} value={b}>
-                          {b}
-                        </option>
-                      ))}
-                    </Select>
-                    <Select id="new-type" label="Type" value={newType} onChange={(v) => setNewType(v as ExerciseType)}>
-                      {NEW_TYPES.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-                  <PrimaryButton onClick={() => void addNew()}>{target === 'today' ? 'Add to today' : 'Add to template'}</PrimaryButton>
-                </div>
-              )}
             </div>
+            {!showNew && (
             <span className="text-[13px] text-muted-text">
               {items.length
                 ? `Tap an exercise to add it to ${where} ${section === 'Warm-up' ? 'warm-up' : 'strength list'}.`
-                : 'No match. Add it as a new exercise above.'}
+                : 'No match. Type a name to add a new exercise.'}
             </span>
+            )}
           </>
         )}
       </div>
