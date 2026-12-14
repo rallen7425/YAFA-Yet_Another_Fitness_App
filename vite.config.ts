@@ -12,7 +12,7 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'YAFA: Yet Another Fitness App',
-        short_name: 'YAFA',
+        short_name: 'YAFA Fitness',
         description: 'A simple personal log for workouts and weight.',
         lang: 'en',
         start_url: '/',

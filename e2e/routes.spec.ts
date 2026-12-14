@@ -47,5 +47,5 @@ test('serves the web app manifest for Home Screen install', async ({ page }) => 
   expect(res.ok()).toBe(true)
   const manifest = await res.json()
   expect(manifest.display).toBe('standalone')
-  expect(manifest.short_name).toBe('YAFA')
+  expect(manifest.short_name).toBe('YAFA Fitness')
 })
