@@ -6,10 +6,12 @@ import '@fontsource-variable/instrument-sans'
 import './styles/index.css'
 import App from './App.tsx'
 import { initData } from './db/init'
+import { keepAppUpdated } from './pwa'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 
+keepAppUpdated()
 void initData().catch((err: unknown) => console.error('YAFA data setup failed', err))
 
 createRoot(root).render(

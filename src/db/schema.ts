@@ -145,14 +145,33 @@ export class YafaDB extends Dexie {
 
   constructor(name = 'yafa') {
     super(name)
-    // Version 1. Never edit in place once M2 ships: add version(2) with an upgrade.
-    this.version(1).stores({
+    // Never edit a version in place: add the next one with an upgrade.
+    const stores = {
       exercises: 'id, name, bodyPart',
       templates: 'id, name',
       workouts: 'id, status, startedAt',
       sets: 'id, workoutId, [exerciseId+savedAt]',
       weights: 'id, date',
       settings: 'id',
-    })
+    }
+    this.version(1).stores(stores)
+    // Version 2 (feedback round 1): workouts gain the 'draft' status. Before the
+    // Start button, opening the log created a started workout; one with no saved
+    // sets goes back to being set up. Same tables and indexes.
+    this.version(2)
+      .stores(stores)
+      .upgrade(async (tx) => {
+        const withSets = new Set<string>()
+        await tx.table('sets').each((s: { workoutId: string }) => {
+          withSets.add(s.workoutId)
+        })
+        await tx
+          .table('workouts')
+          .where('status')
+          .equals('active')
+          .modify((w: { id: string; status: string }) => {
+            if (!withSets.has(w.id)) w.status = 'draft'
+          })
+      })
   }
 }

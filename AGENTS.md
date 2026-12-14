@@ -57,6 +57,8 @@ Records follow spec R28: Exercise, Template, Workout, Weight entry, Goals, Setti
 - Phone data is tied to the web address. Never change the production address without a plan to move data.
 - Dexie schema changes need a version bump and an upgrade function. Never change an existing version in place.
 - For a bug fix, write the failing test first.
+- The Home Screen app can keep showing an old version after a deploy. `src/pwa.ts` reloads it once the new service worker is ready and checks again when the app comes to the front. After a deploy, ask Rick to reopen the app.
+- A behavior change can leave old records in a state the new code reads differently. Check for that, and fix it with a Dexie version upgrade.
 
 ## Writing style for docs and UI text
 

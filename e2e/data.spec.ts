@@ -31,3 +31,12 @@ test('seeds the starter templates on first open, without errors', async ({ page 
   expect(counts).toEqual({ templates: 2, exercises: 19 })
   expect(errors).toEqual([])
 })
+
+test('registers the service worker that keeps the Home Screen app up to date', async ({ page }) => {
+  await page.goto('/')
+  const scope = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready
+    return reg.scope
+  })
+  expect(scope).toMatch(/\/$/)
+})
