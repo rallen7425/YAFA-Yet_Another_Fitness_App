@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan and Design accepted, build plan approved 2026-12-12. M0 Scaffold deployed and accepted on Rick's iPhone 2026-12-14 (https://yafa-fitness.vercel.app). M1 Data done and accepted 2026-12-14. M2 Workout log built 2026-12-14; deploy and feedback round 1 next.
+- Status: Plan and Design accepted, build plan approved 2026-12-12. M0 Scaffold deployed and accepted on Rick's iPhone 2026-12-14 (https://yafa-fitness.vercel.app). M1 Data done and accepted 2026-12-14. M2 Workout log deployed 2026-12-14; feedback round 1 (Rick's first real workout) next.
 
 ## Timeline
 
