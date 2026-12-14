@@ -199,3 +199,37 @@ test('saving a set before Start starts the workout', async ({ page }) => {
   await page.getByRole('dialog', { name: 'Sets' }).getByRole('button', { name: 'Close' }).tap()
   await expect(page.getByRole('button', { name: 'Finish workout' })).toBeVisible()
 })
+
+test('Discard workout throws away an unfinished workout (feedback round 1)', async ({ page }) => {
+  await startUpper(page)
+  await page.getByRole('button', { name: 'Start workout' }).tap()
+  await page.getByRole('button', { name: 'Finish workout' }).tap()
+  const finish = page.getByRole('dialog', { name: 'Finish workout' })
+  // Nothing saved: discards straight away.
+  await finish.getByRole('button', { name: 'Discard workout' }).tap()
+  await expect(page).toHaveURL(/\/$/)
+
+  // With a saved set, it asks first.
+  await page.getByRole('link', { name: 'Start workout' }).tap()
+  // Nothing has been saved yet, so + opens Blank workout again.
+  await expect(page.locator('#template')).toHaveValue('')
+  await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
+  await row(page, 'Bench Press').tap()
+  await logSet(page, { weight: '95', reps: '12' }, 1)
+  await page.getByRole('dialog', { name: 'Sets' }).getByRole('button', { name: 'Close' }).tap()
+  await page.getByRole('button', { name: 'Finish workout' }).tap()
+  await finish.getByRole('button', { name: 'Discard workout' }).tap()
+  await expect(finish).toContainText('Discard this workout and its 1 saved set?')
+  await finish.getByRole('button', { name: 'Keep it' }).tap()
+  await expect(finish.getByRole('button', { name: 'Save workout' })).toBeVisible()
+  await finish.getByRole('button', { name: 'Discard workout' }).tap()
+  await finish.getByRole('button', { name: 'Discard', exact: true }).tap()
+  await expect(page).toHaveURL(/\/$/)
+
+  // Nothing was kept: a fresh workout, and Bench Press has no Last.
+  await page.getByRole('link', { name: 'Start workout' }).tap()
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+  await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
+  await expect(row(page, 'Bench Press')).toContainText('Log')
+  await expect(row(page, 'Bench Press')).not.toContainText('95 ×12')
+})

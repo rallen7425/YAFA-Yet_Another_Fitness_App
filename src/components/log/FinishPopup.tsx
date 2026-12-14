@@ -7,8 +7,11 @@ import { Popup } from '../Popup'
 interface Props {
   /** Shown as the Time hint: the log's own timer. */
   elapsedMinutes: number
+  /** Sets saved so far; Discard asks first when there are any. */
+  savedCount: number
   onSave: (watch: WatchSummary) => void
   onKeepGoing: () => void
+  onDiscard: () => void
 }
 
 function NumberField({ id, label, unit, value, placeholder, onChange }: {
@@ -39,10 +42,13 @@ function NumberField({ id, label, unit, value, placeholder, onChange }: {
   )
 }
 
+const link = 'flex min-h-11 items-center text-[15px] font-semibold text-primary'
+
 const opt = (s: string): number | undefined => (s === '' ? undefined : Number.parseInt(s, 10))
 
 /** Finish pop-up (R16): Apple Watch summary numbers, all optional. */
-export function FinishPopup({ elapsedMinutes, onSave, onKeepGoing }: Props) {
+export function FinishPopup({ elapsedMinutes, savedCount, onSave, onKeepGoing, onDiscard }: Props) {
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [minutes, setMinutes] = useState('')
   const [cal, setCal] = useState('')
   const [hr, setHr] = useState('')
@@ -70,9 +76,34 @@ export function FinishPopup({ elapsedMinutes, onSave, onKeepGoing }: Props) {
       <PrimaryButton onClick={() => onSave({ minutes: opt(minutes), activeCal: opt(cal), avgHr: opt(hr) })}>
         Save workout
       </PrimaryButton>
-      <button type="button" onClick={onKeepGoing} className="flex min-h-11 items-center self-center text-[15px] font-semibold text-primary">
-        Keep going
-      </button>
+      {confirmDiscard ? (
+        <div className="flex flex-col items-center gap-1 text-center">
+          <p className="m-0 text-[15px]">
+            Discard this workout and its {savedCount} saved {savedCount === 1 ? 'set' : 'sets'}?
+          </p>
+          <div className="flex gap-6">
+            <button type="button" onClick={() => setConfirmDiscard(false)} className={link}>
+              Keep it
+            </button>
+            <button type="button" onClick={onDiscard} className={`${link} text-ink underline`}>
+              Discard
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="-mt-1 flex flex-col items-center">
+          <button type="button" onClick={onKeepGoing} className={link}>
+            Keep going
+          </button>
+          <button
+            type="button"
+            onClick={() => (savedCount > 0 ? setConfirmDiscard(true) : onDiscard())}
+            className={`${link} text-muted-text`}
+          >
+            Discard workout
+          </button>
+        </div>
+      )}
     </Popup>
   )
 }

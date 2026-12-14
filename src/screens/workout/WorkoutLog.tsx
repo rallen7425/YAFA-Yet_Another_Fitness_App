@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, Clock, List } from 'lucide-react'
 import {
   beginWorkout,
+  discardWorkout,
   finishWorkout,
   getSettings,
   getWorkout,
@@ -166,8 +167,10 @@ export function WorkoutLog() {
     sheet = (
       <FinishPopup
         elapsedMinutes={Math.max(1, Math.round((panel.at - workout.startedAt) / 60000))}
+        savedCount={sets?.length ?? 0}
         onSave={(watch) => void finish(watch)}
         onKeepGoing={close}
+        onDiscard={() => void discardWorkout(workout.id).then(() => navigate(paths.home))}
       />
     )
   }

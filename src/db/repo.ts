@@ -325,6 +325,16 @@ export async function finishWorkout(id: string, watch: WatchSummary, now = Date.
   })
 }
 
+/** Discard workout (R16, feedback round 1): deletes an unsaved workout and its sets. Saved workouts are never discarded. */
+export async function discardWorkout(id: string): Promise<void> {
+  await db.transaction('rw', db.workouts, db.sets, async () => {
+    const workout = await db.workouts.get(id)
+    if (!workout || workout.status === 'done') return
+    await db.sets.where('workoutId').equals(id).delete()
+    await db.workouts.delete(id)
+  })
+}
+
 /** Watch numbers can be fixed later from Past workout (R20). */
 export async function updateWatch(id: string, watch: WatchSummary): Promise<void> {
   await db.workouts.update(id, { watch, updatedAt: Date.now() })

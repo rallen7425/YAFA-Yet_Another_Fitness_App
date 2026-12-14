@@ -356,3 +356,30 @@ describe('workout log actions (M2)', () => {
     expect(map.get(plank)?.[0]?.seconds).toBe(45)
   })
 })
+
+describe('discard (R16, feedback round 1)', () => {
+  it('deletes an open workout and its sets, and leaves no trace in Last or the template', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const press = await exerciseId('Bench Press')
+    const kept = await repo.startWorkout(upper.id, T0)
+    await repo.saveSet({ workoutId: kept.id, exerciseId: press, setNo: 1, weight: 90, reps: 10 })
+    await repo.finishWorkout(kept.id, {}, T0 + 3600_000)
+
+    const w = await repo.openWorkout(T0 + DAY)
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 1, weight: 95, reps: 12 })
+    await repo.discardWorkout(w.id)
+
+    expect(await repo.getWorkout(w.id)).toBeUndefined()
+    expect(await repo.setsForWorkout(w.id)).toEqual([])
+    expect((await repo.lastSets(press)).map((s) => s.weight)).toEqual([90])
+    expect((await repo.getTemplate(upper.id))?.lastUsedAt).toBe(T0)
+    expect((await repo.openWorkout(T0 + DAY)).id).not.toBe(w.id)
+  })
+
+  it('never discards a saved workout', async () => {
+    const w = await repo.startWorkout(undefined, T0)
+    await repo.finishWorkout(w.id, {}, T0 + 60_000)
+    await repo.discardWorkout(w.id)
+    expect((await repo.getWorkout(w.id))?.status).toBe('done')
+  })
+})

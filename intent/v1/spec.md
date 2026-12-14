@@ -145,6 +145,7 @@ R16. **Finish workout** opens a pop-up for the Apple Watch summary:
 - Time (min), Active Calories and Average heart rate (bpm), all optional.
 - **Save workout** saves and opens History.
 - **Keep going** returns to the log.
+- **Discard workout**, a text link under Keep going, deletes the workout and its saved sets without saving, and opens Home. If any sets are saved it asks first. (Added 2026-12-14, feedback round 1.)
 
 R17. A workout saves its data as it goes. Closing the app mid-workout does not lose saved sets.
 - AC: kill the browser after two sets, reopen, and the two sets are there.
@@ -280,6 +281,7 @@ All by Rick unless noted.
 
 ## 8. Revision notes
 
+- 2026-12-14: R16 revised at Rick's request (feedback round 1): the Finish pop-up adds a Discard workout text link.
 - 2026-12-14: R10 revised at Rick's request (feedback round 1): + opens the workout to set up, with the timer stopped and a Start workout button; after Start the button becomes Finish workout.
 - 2026-12-12: Accepted by Rick. Design gate passed; Build starts with AGENTS.md and plan.md.
 - 2026-12-12: Flags F1 to F6 resolved by Rick as proposed.
