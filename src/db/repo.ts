@@ -1,4 +1,6 @@
 import Dexie from 'dexie'
+import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
+import { insertEntry, mergeTemplate, moveEntry } from '../domain/entries'
 import { findLast, type LastOptions } from '../domain/last'
 import {
   YafaDB,
@@ -13,7 +15,7 @@ import {
   type WorkoutEntry,
   type WorkoutSet,
 } from './schema'
-import { defaultSettings, seed } from './seed'
+import { DEFAULT_SETS, defaultSettings, seed } from './seed'
 
 // All reads and writes go through this file. Screens never touch Dexie directly.
 
@@ -126,8 +128,155 @@ export async function startWorkout(templateId?: string, now = Date.now()): Promi
       updatedAt: now,
     }
     await db.workouts.add(workout)
-    if (template) await db.templates.update(template.id, { lastUsedAt: now })
     return workout
+  })
+}
+
+/**
+ * What the + button does (R10, R17): resume the workout in progress, or start
+ * one from the template used last time (Blank workout if none yet).
+ * An active workout with no saved sets restarts its timer, so an accidental
+ * open yesterday does not show a day-long workout today.
+ */
+export async function openWorkout(now = Date.now()): Promise<Workout> {
+  return db.transaction('rw', db.workouts, db.templates, db.sets, async () => {
+    const active = await getActiveWorkout()
+    if (active) {
+      const saved = await db.sets.where('workoutId').equals(active.id).count()
+      if (saved > 0) return active
+      const fresh = { ...active, startedAt: now, updatedAt: now }
+      await db.workouts.put(fresh)
+      return fresh
+    }
+    const templates = await db.templates.toArray()
+    const lastUsed = templates
+      .filter((t) => t.lastUsedAt !== undefined)
+      .sort((a, b) => (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0))[0]
+    return startWorkout(lastUsed?.id, now)
+  })
+}
+
+/**
+ * The Template dropdown (R10): fills today's list from another template, or
+ * empties it for Blank workout. Exercises that already have saved sets stay.
+ */
+export async function switchTemplate(workoutId: string, templateId: string | undefined): Promise<void> {
+  await db.transaction('rw', db.workouts, db.templates, db.sets, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) throw new Error(`Workout ${workoutId} not found`)
+    const template = templateId ? await db.templates.get(templateId) : undefined
+    if (templateId && !template) throw new Error(`Template ${templateId} not found`)
+    const sets = await db.sets.where('workoutId').equals(workoutId).toArray()
+    const keep = new Set(sets.map((s) => s.exerciseId))
+    await db.workouts.update(workoutId, {
+      templateId: template?.id,
+      templateName: template?.name ?? BLANK_WORKOUT_NAME,
+      entries: mergeTemplate(workout.entries, template?.entries ?? [], keep),
+      updatedAt: Date.now(),
+    })
+  })
+}
+
+/** Adds an exercise to today's list, at the end of its section (R14). Already listed: no change. */
+export async function addEntry(workoutId: string, exerciseId: string, section: WorkoutEntry['section']): Promise<void> {
+  await db.transaction('rw', db.workouts, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) throw new Error(`Workout ${workoutId} not found`)
+    if (workout.entries.some((e) => e.exerciseId === exerciseId)) return
+    const entry: WorkoutEntry = { section, exerciseId, sets: DEFAULT_SETS[section] || 1, start: { kind: 'last' } }
+    await db.workouts.update(workoutId, { entries: insertEntry(workout.entries, entry), updatedAt: Date.now() })
+  })
+}
+
+// Changes to today's list name the exercise, not its position, and read the
+// list inside the transaction, so quick taps never work from a stale copy.
+
+/** Removes an exercise from today's list (R13), with any sets saved for it today. */
+export async function removeEntry(workoutId: string, exerciseId: string): Promise<void> {
+  await db.transaction('rw', db.workouts, db.sets, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) return
+    await db.sets.where('workoutId').equals(workoutId).filter((s) => s.exerciseId === exerciseId).delete()
+    await db.workouts.update(workoutId, {
+      entries: workout.entries.filter((e) => e.exerciseId !== exerciseId),
+      updatedAt: Date.now(),
+    })
+  })
+}
+
+/** Moves an exercise up or down within its section, for today only (R13). */
+export async function moveWorkoutEntry(workoutId: string, exerciseId: string, dir: -1 | 1): Promise<void> {
+  await db.transaction('rw', db.workouts, async () => {
+    const workout = await db.workouts.get(workoutId)
+    const index = workout?.entries.findIndex((e) => e.exerciseId === exerciseId) ?? -1
+    if (!workout || index < 0) return
+    await db.workouts.update(workoutId, { entries: moveEntry(workout.entries, index, dir), updatedAt: Date.now() })
+  })
+}
+
+/** "+ Add set": how many sets are planned for an exercise today (R12). */
+export async function setPlannedSets(workoutId: string, exerciseId: string, sets: number): Promise<void> {
+  await db.transaction('rw', db.workouts, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) return
+    await db.workouts.update(workoutId, {
+      entries: workout.entries.map((e) => (e.exerciseId === exerciseId ? { ...e, sets } : e)),
+      updatedAt: Date.now(),
+    })
+  })
+}
+
+export interface CardioInput {
+  choice: CardioChoice
+  /** stored miles */
+  distance?: number
+  seconds?: number
+}
+
+/**
+ * Saves the cardio panel (R15). The choice decides which Cardio exercise the
+ * row is, so "Last" comes from the last time of that type. Pass the row's
+ * current exercise id to change it, or leave it out to add a row.
+ */
+export async function saveCardio(workoutId: string, input: CardioInput, rowExerciseId?: string): Promise<void> {
+  const name = cardioExerciseName(input.choice)
+  if (!name) throw new Error('Cardio needs a name')
+  await db.transaction('rw', db.workouts, db.sets, db.exercises, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) throw new Error(`Workout ${workoutId} not found`)
+    const exercise = await addExercise({ name, bodyPart: 'Full body', type: 'Cardio' })
+    let entries = workout.entries
+    const old = rowExerciseId ? entries.find((e) => e.exerciseId === rowExerciseId) : undefined
+    if (old) {
+      if (old.exerciseId !== exercise.id) {
+        await db.sets.where('workoutId').equals(workoutId).filter((s) => s.exerciseId === old.exerciseId).delete()
+        // Already listed under the new type? Keep one row.
+        entries = entries.some((e) => e.exerciseId === exercise.id)
+          ? entries.filter((e) => e !== old)
+          : entries.map((e) => (e === old ? { ...e, exerciseId: exercise.id } : e))
+      }
+    } else if (!entries.some((e) => e.exerciseId === exercise.id)) {
+      entries = insertEntry(entries, { section: 'Cardio', exerciseId: exercise.id, sets: 1, start: { kind: 'last' } })
+    }
+    if (entries !== workout.entries) {
+      await db.workouts.update(workoutId, { entries, updatedAt: Date.now() })
+    }
+    const existing = await db.sets
+      .where('workoutId')
+      .equals(workoutId)
+      .filter((s) => s.exerciseId === exercise.id)
+      .first()
+    await saveSet({
+      id: existing?.id,
+      workoutId,
+      exerciseId: exercise.id,
+      setNo: 1,
+      seconds: input.seconds,
+      distance: input.distance,
+      cardioKind: input.choice.kind,
+      treadmillWorkout: input.choice.treadmillWorkout,
+      cardioName: input.choice.kind === 'Other' ? name : undefined,
+    })
   })
 }
 
@@ -136,9 +285,14 @@ export async function updateWorkoutEntries(id: string, entries: WorkoutEntry[]):
   await db.workouts.update(id, { entries, updatedAt: Date.now() })
 }
 
-/** R16: save with the optional Watch numbers. */
+/** R16: save with the optional Watch numbers. The template records when it was last used (R4). */
 export async function finishWorkout(id: string, watch: WatchSummary, now = Date.now()): Promise<void> {
-  await db.workouts.update(id, { status: 'done', endedAt: now, watch, updatedAt: now })
+  await db.transaction('rw', db.workouts, db.templates, async () => {
+    const workout = await db.workouts.get(id)
+    if (!workout) throw new Error(`Workout ${id} not found`)
+    await db.workouts.update(id, { status: 'done', endedAt: now, watch, updatedAt: now })
+    if (workout.templateId) await db.templates.update(workout.templateId, { lastUsedAt: workout.startedAt })
+  })
 }
 
 /** Watch numbers can be fixed later from Past workout (R20). */
@@ -207,6 +361,16 @@ export async function lastSets(exerciseId: string, opts: LastOptions = {}): Prom
     const byId = new Map(workouts.filter((w) => w !== undefined).map((w) => [w.id, w]))
     return findLast(sets, byId, opts)
   })
+}
+
+/** "Last" for several exercises at once, keyed by exercise id. */
+export async function lastSetsFor(
+  exerciseIds: readonly string[],
+  opts: LastOptions = {},
+): Promise<Map<string, WorkoutSet[]>> {
+  const unique = [...new Set(exerciseIds)]
+  const results = await Promise.all(unique.map((id) => lastSets(id, opts)))
+  return new Map(unique.map((id, i) => [id, results[i] ?? []]))
 }
 
 // ---------- Weight (R22) ----------

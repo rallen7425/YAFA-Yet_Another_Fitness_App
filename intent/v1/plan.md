@@ -173,6 +173,21 @@ Everything listed as out of scope in spec section 6. No backend, no auth, no ana
 
 ## 8. Revision notes
 
+- 2026-12-14: M2 Workout log built and tested locally; deploy waiting for Rick's go-ahead. Vitest: 66 tests. Playwright: 10 tests, including a full workout (template, sets of each type, edit, add by body part and search, new exercise, cardio type change, section pencil, Finish with Watch numbers, then Last and the unchanged template next time), closing mid-workout (R17), and one-line names at 390px. Screenshots of the log, set panel, Add exercise, cardio panel and Finish pop-up were checked against the canvas. Details that go beyond or change the M2 plan:
+  - The log hides the bottom bar, as on the canvas (back arrow to Home, Finish workout fixed at the bottom).
+  - + opens the template used last time, or Blank workout the very first time. The Template dropdown refills the list; exercises with saved sets stay.
+  - An active workout with no saved sets restarts its timer when the log opens, so an accidental open does not show a day-long workout later.
+  - A template's "last used" time is set when the workout is saved, not when the log opens (R4).
+  - Cardio is one row. Changing its Type or treadmill workout in the cardio panel switches the row to that cardio's own exercise, so Last is "the last time of that type" (R15). New cardio types are kept as Cardio exercises. Cardio exercises are not listed in Add exercise; Section Cardio opens the cardio panel.
+  - The set panel's big numbers can also be typed, since there is no default starting weight (R9). Steps: 5 lb (2.5 kg), 1 rep, 5 seconds. "+ Add set" adds a planned row for today.
+  - Exercises already in today's list show as "In today's list" in Add exercise and cannot be added twice.
+  - Removing an exercise that has saved sets asks first, and deletes those sets.
+  - Section pencil reorders with move up and move down buttons only. Drag handles (@dnd-kit) come in M3 with the template editor, shared by both.
+  - Changes to today's list name the exercise and run in one database transaction, after a test caught quick taps working from a stale copy.
+  - Extra files: `src/components/Field.tsx` (select, button), `src/components/log/SectionEditPanel.tsx`, `src/hooks/useKeyboardInset.ts` (sheets sit above the iPhone keyboard), `src/domain/entries.ts`, `cardio.ts`, `sets.ts`, `timer.ts`.
+  - The keyboard behaviour of the panels still needs checking on the real phone (plan section 6).
+- 2026-12-14: M1 accepted by Rick. The proposed starter body parts and placeholder goal targets stand until he changes them.
+
 - 2026-12-14: M1 Data and core logic done. Vitest: 43 tests pass (the six M1 checks plus set editing, duplicate, blank workout, weight and settings). A new Playwright test confirms real WebKit seeds the starter data on first open with no errors (7 browser tests in all). No new screens. Details that go beyond or change the M1 plan, none of which change scope:
   - Templates store one ordered `entries` list with a section on each entry, the same shape as a workout, instead of a `sections` field (data model table updated). Workout entries also copy sets and start, so a workout never reads its template again (R5, R8).
   - Sets also store `treadmillWorkout`, `cardioName` (cardio "Other") and `updatedAt`.

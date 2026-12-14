@@ -46,12 +46,16 @@ export function formatSet(
       return reps
     case 'Timed':
       return set.seconds !== undefined ? formatDuration(set.seconds) : ''
-    case 'Cardio': {
-      const parts: string[] = []
-      if (set.seconds !== undefined) parts.push(`${Math.round(set.seconds / 60)} min`)
-      if (set.distance !== undefined)
-        parts.push(`${toDisplayDistance(set.distance, units.distance).toFixed(2)} ${units.distance}`)
-      return parts.join(' ')
-    }
+    case 'Cardio':
+      return cardioLines(set, units).join(' ')
   }
+}
+
+/** Cardio as the log shows it, one value per line: "20 min", "1.10 mi". */
+export function cardioLines(set: SetValues, units: DisplayUnits = DEFAULT_UNITS): string[] {
+  const lines: string[] = []
+  if (set.seconds !== undefined) lines.push(`${Math.round(set.seconds / 60)} min`)
+  if (set.distance !== undefined)
+    lines.push(`${toDisplayDistance(set.distance, units.distance).toFixed(2)} ${units.distance}`)
+  return lines
 }

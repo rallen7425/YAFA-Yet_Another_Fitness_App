@@ -1,0 +1,152 @@
+import { useState } from 'react'
+import { addEntry, addExercise } from '../../db/repo'
+import {
+  BODY_PARTS,
+  EXERCISE_TYPES,
+  SECTIONS,
+  type BodyPart,
+  type Exercise,
+  type ExerciseType,
+  type Section,
+  type Workout,
+} from '../../db/schema'
+import { BottomSheet } from '../BottomSheet'
+import { inputClass, PrimaryButton, Select } from '../Field'
+
+interface Props {
+  workout: Workout
+  exercises: Exercise[]
+  onClose: () => void
+  /** Section Cardio goes to the cardio panel (R14). */
+  onCardio: () => void
+}
+
+const NEW_TYPES = EXERCISE_TYPES.filter((t) => t !== 'Cardio')
+
+/** Add exercise panel (R14): section, body part filter, search, or a new exercise. No catalog. */
+export function AddExercisePanel({ workout, exercises, onClose, onCardio }: Props) {
+  const [section, setSection] = useState<Section>('Strength')
+  const [bodyPart, setBodyPart] = useState<BodyPart | 'All'>('All')
+  const [q, setQ] = useState('')
+  const [newBodyPart, setNewBodyPart] = useState<BodyPart>('Other')
+  const [newType, setNewType] = useState<ExerciseType>('Weights')
+
+  const query = q.trim().toLowerCase()
+  const inToday = new Set(workout.entries.map((e) => e.exerciseId))
+  const items = exercises.filter(
+    (e) =>
+      e.type !== 'Cardio' &&
+      (bodyPart === 'All' || e.bodyPart === bodyPart) &&
+      (!query || e.name.toLowerCase().includes(query)),
+  )
+  const exact = exercises.some((e) => e.name.toLowerCase() === query)
+  const showNew = !!query && !exact
+
+  const pick = async (id: string) => {
+    await addEntry(workout.id, id, section)
+    onClose()
+  }
+
+  const addNew = async () => {
+    const ex = await addExercise({ name: q, bodyPart: newBodyPart, type: newType })
+    await pick(ex.id)
+  }
+
+  const chooseBodyPart = (v: string) => {
+    setBodyPart(v as BodyPart | 'All')
+    if (v !== 'All') setNewBodyPart(v as BodyPart)
+  }
+
+  return (
+    <BottomSheet label="Add exercise" title="Add exercise" onClose={onClose} tall>
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <div className="flex gap-2.5">
+          <Select id="add-section" label="Section" value={section} onChange={(v) => setSection(v as Section)}>
+            {SECTIONS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+          {section !== 'Cardio' && (
+            <Select id="add-bodypart" label="Body part" value={bodyPart} onChange={chooseBodyPart}>
+              <option value="All">All</option>
+              {BODY_PARTS.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </Select>
+          )}
+        </div>
+
+        {section === 'Cardio' ? (
+          <>
+            <p className="m-0 text-sm text-muted-text">Cardio opens the cardio panel: type, time and distance.</p>
+            <PrimaryButton onClick={onCardio}>Choose cardio</PrimaryButton>
+          </>
+        ) : (
+          <>
+            <input
+              type="search"
+              aria-label="Search or type a new exercise"
+              placeholder="Search or type a new exercise"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className={inputClass}
+            />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <ul aria-label="Exercises you have used" className="m-0 list-none p-0">
+                {items.map((e) => {
+                  const already = inToday.has(e.id)
+                  return (
+                    <li key={e.id}>
+                      <button
+                        type="button"
+                        disabled={already}
+                        onClick={() => void pick(e.id)}
+                        className="flex min-h-12 w-full items-center gap-2.5 border-b border-border bg-surface px-3 text-left text-ink disabled:text-muted-text"
+                      >
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{e.name}</span>
+                        <span className="shrink-0 text-[13px] text-muted-text">
+                          {already ? 'In today’s list' : `${bodyPart === 'All' ? `${e.bodyPart} · ` : ''}${e.type}`}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+              {showNew && (
+                <div className="mt-2 flex flex-col gap-2.5 rounded-[14px] border border-border bg-mist p-3">
+                  <span className="truncate text-[15px] font-semibold">New exercise: {q.trim()}</span>
+                  <div className="flex gap-2.5">
+                    <Select id="new-bodypart" label="Body part" value={newBodyPart} onChange={(v) => setNewBodyPart(v as BodyPart)}>
+                      {BODY_PARTS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </Select>
+                    <Select id="new-type" label="Type" value={newType} onChange={(v) => setNewType(v as ExerciseType)}>
+                      {NEW_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <PrimaryButton onClick={() => void addNew()}>Add to today</PrimaryButton>
+                </div>
+              )}
+            </div>
+            <span className="text-[13px] text-muted-text">
+              {items.length
+                ? `Tap an exercise to add it to today’s ${section === 'Warm-up' ? 'warm-up' : 'strength list'}.`
+                : 'No match. Add it as a new exercise above.'}
+            </span>
+          </>
+        )}
+      </div>
+    </BottomSheet>
+  )
+}

@@ -1,5 +1,245 @@
-import { Placeholder } from '../../components/Placeholder.tsx'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ChevronLeft, Clock, List } from 'lucide-react'
+import {
+  finishWorkout,
+  getSettings,
+  getWorkout,
+  lastSetsFor,
+  listExercises,
+  listTemplates,
+  moveWorkoutEntry,
+  openWorkout,
+  removeEntry,
+  setPlannedSets,
+  setsForWorkout,
+  switchTemplate,
+} from '../../db/repo'
+import type { Section, WatchSummary, WorkoutSet } from '../../db/schema'
+import { formatElapsed } from '../../domain/timer'
+import { paths } from '../../routes'
+import { AddExercisePanel } from '../../components/log/AddExercisePanel'
+import { CardioPanel } from '../../components/log/CardioPanel'
+import { FinishPopup } from '../../components/log/FinishPopup'
+import { LogTable } from '../../components/log/LogTable'
+import { SectionEditPanel } from '../../components/log/SectionEditPanel'
+import { SetPanel } from '../../components/log/SetPanel'
 
+type Panel =
+  | { kind: 'set'; index: number }
+  | { kind: 'cardio'; index?: number }
+  | { kind: 'add' }
+  | { kind: 'section'; section: Section }
+  | { kind: 'finish'; at: number }
+
+const BLANK = ''
+
+function Timer({ startedAt }: { startedAt: number }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <span
+      role="timer"
+      aria-label="Elapsed time"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-border bg-surface px-3 text-sm font-bold tabular-nums"
+    >
+      <Clock size={16} aria-hidden />
+      {formatElapsed(now - startedAt)}
+    </span>
+  )
+}
+
+/** Workout log (spec 3.3): Template dropdown, timer, Exercise | Last | Today table, Finish. */
 export function WorkoutLog() {
-  return <Placeholder title="Workout">The workout log will open here.</Placeholder>
+  const navigate = useNavigate()
+  const [workoutId, setWorkoutId] = useState<string>()
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const close = () => setPanel(null)
+
+  useEffect(() => {
+    let live = true
+    void openWorkout().then((w) => live && setWorkoutId(w.id))
+    return () => {
+      live = false
+    }
+  }, [])
+
+  const workout = useLiveQuery(() => (workoutId ? getWorkout(workoutId) : undefined), [workoutId])
+  const sets = useLiveQuery(() => (workoutId ? setsForWorkout(workoutId) : []), [workoutId])
+  const exerciseList = useLiveQuery(listExercises)
+  const templates = useLiveQuery(listTemplates)
+  const settings = useLiveQuery(getSettings)
+
+  const ids = workout?.entries.map((e) => e.exerciseId) ?? []
+  const idsKey = ids.join(',')
+  const last = useLiveQuery(
+    () => (workoutId ? lastSetsFor(ids, { excludeWorkoutId: workoutId }) : new Map<string, WorkoutSet[]>()),
+    [workoutId, idsKey],
+  )
+
+  const exercises = useMemo(() => new Map((exerciseList ?? []).map((e) => [e.id, e])), [exerciseList])
+  const today = useMemo(() => {
+    const map = new Map<string, WorkoutSet[]>()
+    for (const s of sets ?? []) map.set(s.exerciseId, [...(map.get(s.exerciseId) ?? []), s])
+    return map
+  }, [sets])
+
+  if (!workout || !settings || !templates || !exerciseList || workout.status !== 'active') {
+    return <p className="pt-6 text-muted-text">Opening workout…</p>
+  }
+
+  const units = settings.units
+  const openRow = (index: number) => {
+    const entry = workout.entries[index]
+    const ex = entry && exercises.get(entry.exerciseId)
+    if (!ex) return
+    setPanel(ex.type === 'Cardio' ? { kind: 'cardio', index } : { kind: 'set', index })
+  }
+
+  const finish = async (watch: WatchSummary) => {
+    await finishWorkout(workout.id, watch)
+    navigate(paths.history)
+  }
+
+  const date = new Date(workout.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+
+  let sheet = null
+  if (panel?.kind === 'set') {
+    const entry = workout.entries[panel.index]
+    const ex = entry && exercises.get(entry.exerciseId)
+    if (entry && ex)
+      sheet = (
+        <SetPanel
+          key={`${panel.index}-${ex.id}`}
+          workoutId={workout.id}
+          entry={entry}
+          exercise={ex}
+          saved={today.get(ex.id) ?? []}
+          last={last?.get(ex.id) ?? []}
+          units={units}
+          onAddSet={(n) => void setPlannedSets(workout.id, ex.id, n)}
+          onClose={close}
+        />
+      )
+  } else if (panel?.kind === 'cardio') {
+    const entry = panel.index !== undefined ? workout.entries[panel.index] : undefined
+    const ex = entry && exercises.get(entry.exerciseId)
+    sheet = (
+      <CardioPanel
+        key={`${panel.index ?? 'new'}-${ex?.id ?? ''}`}
+        workoutId={workout.id}
+        rowExerciseId={ex?.id}
+        exerciseName={ex?.name}
+        todaySet={ex ? today.get(ex.id)?.[0] : undefined}
+        units={units}
+        onClose={close}
+      />
+    )
+  } else if (panel?.kind === 'add') {
+    sheet = (
+      <AddExercisePanel workout={workout} exercises={exerciseList} onClose={close} onCardio={() => setPanel({ kind: 'cardio' })} />
+    )
+  } else if (panel?.kind === 'section') {
+    const items = workout.entries.flatMap((e) => {
+      const ex = exercises.get(e.exerciseId)
+      return e.section === panel.section && ex
+        ? [{ exerciseId: ex.id, name: ex.name, savedCount: today.get(ex.id)?.length ?? 0 }]
+        : []
+    })
+    sheet = (
+      <SectionEditPanel
+        section={panel.section}
+        items={items}
+        onMove={(id, dir) => void moveWorkoutEntry(workout.id, id, dir)}
+        onRemove={(id) => void removeEntry(workout.id, id)}
+        onClose={close}
+      />
+    )
+  } else if (panel?.kind === 'finish') {
+    sheet = (
+      <FinishPopup
+        elapsedMinutes={Math.max(1, Math.round((panel.at - workout.startedAt) / 60000))}
+        onSave={(watch) => void finish(watch)}
+        onKeepGoing={close}
+      />
+    )
+  }
+
+  return (
+    <div className="pb-24">
+      <header className="-ml-2 flex items-center gap-1.5 pt-3.5 pb-1.5">
+        <Link to={paths.home} aria-label="Back to Home" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill">
+          <ChevronLeft size={24} aria-hidden />
+        </Link>
+        <div className="flex flex-1 flex-col">
+          <h1 className="m-0 font-display text-2xl font-bold tracking-[-0.02em]">Workout</h1>
+          <span className="text-[13px] text-muted-text">{date}</span>
+        </div>
+        <Timer startedAt={workout.startedAt} />
+      </header>
+
+      <div className="flex items-end gap-2.5">
+        <div className="relative flex-1">
+          <label htmlFor="template" className="sr-only">
+            Template
+          </label>
+          <select
+            id="template"
+            value={workout.templateId ?? BLANK}
+            onChange={(e) => void switchTemplate(workout.id, e.target.value || undefined)}
+            className="min-h-11 w-full appearance-none rounded-input border border-border bg-surface pr-10 pl-3 text-base font-semibold text-ink"
+          >
+            {templates.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+            <option value={BLANK}>Blank workout</option>
+          </select>
+          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="pointer-events-none absolute top-[13px] right-3.5">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </div>
+        <Link
+          to={paths.workouts}
+          aria-label="Workout templates"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-input border border-border bg-surface"
+        >
+          <List size={20} aria-hidden />
+        </Link>
+      </div>
+
+      <div className="h-2.5" />
+      <LogTable
+        entries={workout.entries}
+        exercises={exercises}
+        today={today}
+        last={last ?? new Map()}
+        units={units}
+        onOpen={openRow}
+        onEditSection={(section) => setPanel({ kind: 'section', section })}
+        onAdd={() => setPanel({ kind: 'add' })}
+      />
+      <p className="mx-0 mt-2 text-xs text-muted-text">
+        Last is the most recent time you did each exercise, in any workout. A = assist weight. Tap a row to log.
+      </p>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 bg-linear-to-b from-mist/0 via-mist via-35% to-mist px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))]">
+        <div className="mx-auto max-w-[448px]">
+          <button
+            type="button"
+            onClick={() => setPanel({ kind: 'finish', at: Date.now() })}
+            className="flex min-h-[52px] w-full items-center justify-center rounded-pill bg-primary text-base font-semibold text-white"
+          >
+            Finish workout
+          </button>
+        </div>
+      </div>
+      {sheet}
+    </div>
+  )
 }

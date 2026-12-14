@@ -163,9 +163,11 @@ describe('templates never change recorded workouts (R5, R8)', () => {
     expect((await repo.getTemplate(upper.id))?.entries).toEqual(upper.entries)
   })
 
-  it('records when a template was last used (R4)', async () => {
+  it('records when a template was last used, once the workout is saved (R4)', async () => {
     const upper = await templateByName('Upper Body Strength')
-    await repo.startWorkout(upper.id, T0)
+    const w = await repo.startWorkout(upper.id, T0)
+    expect((await repo.getTemplate(upper.id))?.lastUsedAt).toBeUndefined()
+    await repo.finishWorkout(w.id, {}, T0 + 3600_000)
     expect((await repo.getTemplate(upper.id))?.lastUsedAt).toBe(T0)
   })
 
@@ -228,5 +230,94 @@ describe('requestPersistentStorage (F2)', () => {
 
   it('reports unsupported browsers', async () => {
     expect(await requestPersistentStorage(undefined)).toBe('unsupported')
+  })
+})
+
+describe('workout log actions (M2)', () => {
+  it('+ starts from the template used last time, or Blank workout at first', async () => {
+    const first = await repo.openWorkout(T0)
+    expect(first.templateName).toBe('Blank workout')
+    const lower = await templateByName('Lower Body Strength')
+    await repo.switchTemplate(first.id, lower.id)
+    const bench = await exerciseId('Goblet Squat')
+    await repo.saveSet({ workoutId: first.id, exerciseId: bench, setNo: 1, weight: 30, reps: 10 })
+    await repo.finishWorkout(first.id, {}, T0 + 3600_000)
+
+    const next = await repo.openWorkout(T0 + DAY)
+    expect(next.templateName).toBe('Lower Body Strength')
+    expect(next.entries).toHaveLength(11)
+  })
+
+  it('+ resumes a workout with saved sets, and restarts the timer of one without', async () => {
+    const w = await repo.openWorkout(T0)
+    expect((await repo.openWorkout(T0 + DAY)).startedAt).toBe(T0 + DAY)
+    await repo.saveSet({ workoutId: w.id, exerciseId: await exerciseId('Plank'), setNo: 1, seconds: 45 })
+    const again = await repo.openWorkout(T0 + 2 * DAY)
+    expect(again.id).toBe(w.id)
+    expect(again.startedAt).toBe(T0 + DAY)
+  })
+
+  it('adds an exercise once, and removes it with its saved sets (R13, R14)', async () => {
+    const w = await repo.openWorkout(T0)
+    const plank = await exerciseId('Plank')
+    await repo.addEntry(w.id, plank, 'Warm-up')
+    await repo.addEntry(w.id, plank, 'Warm-up')
+    expect((await repo.getWorkout(w.id))?.entries).toEqual([
+      { section: 'Warm-up', exerciseId: plank, sets: 1, start: { kind: 'last' } },
+    ])
+    await repo.saveSet({ workoutId: w.id, exerciseId: plank, setNo: 1, seconds: 45 })
+    await repo.removeEntry(w.id, plank)
+    expect((await repo.getWorkout(w.id))?.entries).toEqual([])
+    expect(await repo.setsForWorkout(w.id)).toEqual([])
+  })
+
+  it('moves and resizes by exercise, from the stored list (R12, R13)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const w = await repo.startWorkout(upper.id, T0)
+    const [stretch, jacks] = [await exerciseId('Stretch'), await exerciseId('Jumping Jacks')]
+    // Two quick taps from the same screen state: remove, then move.
+    await Promise.all([repo.removeEntry(w.id, stretch), repo.moveWorkoutEntry(w.id, await exerciseId('High Knees'), -1)])
+    await repo.setPlannedSets(w.id, jacks, 3)
+    const entries = (await repo.getWorkout(w.id))?.entries ?? []
+    const names = await Promise.all(entries.slice(0, 3).map(async (e) => (await repo.getExercise(e.exerciseId))?.name))
+    expect(names).toEqual(['High Knees', 'Jumping Jacks', 'Push Ups'])
+    expect(entries.find((e) => e.exerciseId === jacks)?.sets).toBe(3)
+  })
+
+  it('cardio saves to the exercise for its type, and Last follows the type (R15)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const w1 = await repo.startWorkout(upper.id, T0)
+    const cardioIndex = w1.entries.findIndex((e) => e.section === 'Cardio')
+    const startRow = w1.entries[cardioIndex]?.exerciseId
+    await repo.saveCardio(w1.id, { choice: { kind: 'Treadmill', treadmillWorkout: 'Hill intervals' }, seconds: 1200, distance: 1.1 }, startRow)
+    await repo.finishWorkout(w1.id, {}, T0 + 3600_000)
+
+    const hill = await exerciseId('Treadmill - Hill Intervals')
+    expect((await repo.getWorkout(w1.id))?.entries[cardioIndex]?.exerciseId).toBe(hill)
+    expect((await repo.lastSets(hill)).map((s) => [s.seconds, s.distance, s.cardioKind])).toEqual([[1200, 1.1, 'Treadmill']])
+
+    // Next time, switch the row to Bike: a different history, and the hill set is not carried over.
+    const w2 = await repo.startWorkout(upper.id, T0 + DAY)
+    await repo.saveCardio(w2.id, { choice: { kind: 'Treadmill', treadmillWorkout: 'Hill intervals' }, seconds: 600 }, hill)
+    await repo.saveCardio(w2.id, { choice: { kind: 'Bike' }, seconds: 1800, distance: 6.5 }, hill)
+    const sets = await repo.setsForWorkout(w2.id)
+    const bike = await exerciseId('Bike')
+    expect(sets.map((s) => [s.exerciseId, s.seconds])).toEqual([[bike, 1800]])
+    expect((await repo.getExercise(bike))?.type).toBe('Cardio')
+
+    // Adding cardio from "+ Add exercise" appends a new row.
+    await repo.saveCardio(w2.id, { choice: { kind: 'Other', name: 'Rowing machine' }, seconds: 300 })
+    const entries = (await repo.getWorkout(w2.id))?.entries ?? []
+    expect(entries.filter((e) => e.section === 'Cardio')).toHaveLength(2)
+  })
+
+  it('looks up Last for many exercises at once', async () => {
+    const w = await repo.startWorkout(undefined, T0)
+    const plank = await exerciseId('Plank')
+    await repo.saveSet({ workoutId: w.id, exerciseId: plank, setNo: 1, seconds: 45 })
+    await repo.finishWorkout(w.id, {}, T0 + 60_000)
+    const map = await repo.lastSetsFor([plank, await exerciseId('Stretch'), plank])
+    expect(map.size).toBe(2)
+    expect(map.get(plank)?.[0]?.seconds).toBe(45)
   })
 })

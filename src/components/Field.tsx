@@ -1,0 +1,70 @@
+import type { ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
+
+export const inputClass =
+  'w-full min-h-12 rounded-input border border-border bg-surface px-3 font-[inherit] text-base text-ink'
+
+/** A labelled select with the canvas's chevron. Text is 16px so Safari does not zoom. */
+export function Select({
+  id,
+  label,
+  value,
+  onChange,
+  children,
+  hideLabel,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  children: ReactNode
+  hideLabel?: boolean
+}) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-[13px] font-semibold text-muted-text'}>
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${inputClass} appearance-none pr-10 font-semibold`}
+        >
+          {children}
+        </select>
+        <ChevronDown
+          size={18}
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2"
+        />
+      </div>
+    </div>
+  )
+}
+
+export function PrimaryButton({
+  children,
+  onClick,
+  disabled,
+  large,
+}: {
+  children: ReactNode
+  onClick: () => void
+  disabled?: boolean
+  large?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex w-full items-center justify-center gap-2 rounded-pill bg-primary font-semibold text-white disabled:opacity-40 ${
+        large ? 'min-h-14 text-[17px]' : 'min-h-[52px] text-base'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
