@@ -168,7 +168,7 @@ export function PastWorkout() {
         <button
           type="button"
           onClick={() => setPanel({ kind: 'watch' })}
-          className="mt-1 flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary"
+          className="mt-1 flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary-hover"
         >
           <Pencil size={15} aria-hidden />
           Edit Watch numbers

@@ -17,7 +17,6 @@ export function WeightTrendCard({ entries, units, now }: { entries: WeightEntry[
     return (
       <Link
         to={paths.weight}
-        aria-label="Weight, none recorded yet, record weight"
         className="flex items-center gap-2 rounded-card border border-border bg-surface px-4 py-3.5 text-ink"
       >
         <span className="flex flex-1 flex-col">
@@ -32,7 +31,6 @@ export function WeightTrendCard({ entries, units, now }: { entries: WeightEntry[
   return (
     <Link
       to={paths.weight}
-      aria-label={`Weight, ${latest} ${unit}, open weight`}
       className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3.5 text-ink"
     >
       <div className="flex items-end gap-2">

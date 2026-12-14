@@ -61,12 +61,11 @@ function Form({ settings }: { settings: Settings }) {
                 setOn((o) => ({ ...o, [key]: !o[key] }))
                 changed()
               }}
-              className={`relative h-8 w-[52px] shrink-0 rounded-pill transition-colors ${on[key] ? 'bg-primary' : 'bg-border'}`}
+              className="-my-1.5 flex h-11 w-[60px] shrink-0 items-center justify-center"
             >
-              <span
-                aria-hidden
-                className={`absolute top-1 h-6 w-6 rounded-pill bg-white shadow transition-all ${on[key] ? 'left-[24px]' : 'left-1'}`}
-              />
+              <span aria-hidden className={`relative h-8 w-[52px] rounded-pill transition-colors ${on[key] ? 'bg-primary' : 'bg-[#8B93A0]'}`}>
+                <span className={`absolute top-1 h-6 w-6 rounded-pill bg-white shadow transition-all ${on[key] ? 'left-[24px]' : 'left-1'}`} />
+              </span>
             </button>
           </div>
           <div className="relative">

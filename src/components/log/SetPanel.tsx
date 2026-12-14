@@ -153,7 +153,7 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
           <div className="flex bg-mist px-3 py-1.5 text-xs font-bold text-muted-text">
             <span className="w-[52px]">Set</span>
             <span className="flex-1">Last</span>
-            <span className="flex-1 text-primary">{dateLabel ?? 'Today'}</span>
+            <span className="flex-1 text-primary-hover">{dateLabel ?? 'Today'}</span>
             <span className="w-[88px]" />
           </div>
           {Array.from({ length: rows }, (_, k) => {

@@ -67,7 +67,7 @@ function ActivityChart({ workouts, settings, now }: { workouts: Workout[]; setti
   const avg = totals.workouts ? (metric === 'time' ? totals.minutes : totals.activeCal) / totals.workouts : 0
   const isThisWeek = week === thisWeek
   const pill = (on: boolean) =>
-    `min-h-9 rounded-pill px-3.5 text-[13px] ${on ? 'bg-surface font-semibold text-ink shadow-sm' : 'font-medium text-muted-text'}`
+    `min-h-11 rounded-pill px-3.5 text-[13px] ${on ? 'bg-surface font-semibold text-ink shadow-sm' : 'font-medium text-muted-text'}`
   const arrow = 'flex h-11 w-11 items-center justify-center rounded-pill border border-border bg-surface disabled:opacity-40'
   return (
     <section aria-labelledby="activity-title" className={card}>
@@ -183,7 +183,6 @@ export function Home() {
         <InstallTip dismissed={settings.installTipShown} />
         <Link
           to={paths.weight}
-          aria-label={stats.latest ? `Weight, ${formatNumber(toDisplayWeight(stats.latest.lb, unit))} ${unit}` : 'Weight, record your weight'}
           className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-ink"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mist">

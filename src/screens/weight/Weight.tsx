@@ -102,7 +102,7 @@ function WeightScreen({ settings, weights }: { settings: Settings; weights: Weig
                 value={date}
                 max={today}
                 onChange={(e) => pickDate(e.target.value)}
-                className="min-h-11 rounded-input border border-border bg-surface px-2.5 text-[15px] font-semibold"
+                className="min-h-11 rounded-input border border-border bg-surface px-2.5 text-base font-semibold"
               />
             </div>
           </div>
@@ -156,7 +156,7 @@ function WeightScreen({ settings, weights }: { settings: Settings; weights: Weig
                     type="button"
                     aria-pressed={range === r.key}
                     onClick={() => setRange(r.key)}
-                    className={`min-h-9 rounded-pill px-3 text-[13px] ${
+                    className={`min-h-11 rounded-pill px-3 text-[13px] ${
                       range === r.key ? 'bg-surface font-semibold text-ink shadow-sm' : 'font-medium text-muted-text'
                     }`}
                   >
