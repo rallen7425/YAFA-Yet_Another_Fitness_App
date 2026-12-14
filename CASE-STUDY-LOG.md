@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan and Design accepted, build plan approved 2026-12-12. M0 Scaffold deployed and accepted on Rick's iPhone 2026-12-14 (https://yafa-fitness.vercel.app). M1 Data done and accepted 2026-12-14. M2 Workout log accepted 2026-12-14 after feedback round 1 (three changes from Rick's phone testing). Rick will give feedback from real workouts at the end of Build. M3 Workouts tab built 2026-12-14; deploy and Rick's phone check next.
+- Status: Plan and Design accepted, build plan approved 2026-12-12. All of v1 (M0 to M6) built, deployed to https://yafa-fitness.vercel.app and accepted by Rick 2026-12-14, after two rounds of feedback from his phone testing. Every requirement (R1 to R29) has a passing test. Next: a week of real workouts and the feedback round from it, then Build closes.
 
 ## Timeline
 
@@ -76,6 +76,11 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Reusing a design system from another project removed most visual decisions.
 - Success should measure whether the product works for the user, not the user's own behavior.
 - Starting from "I want to create an app" hid the real problem; writing the problem in the owner's words, across every category of alternative, sharpened scope and constraints.
+
+- An app that updates itself has to be built and tested like any other feature. The first change Rick asked for was live but didn't reach his phone, because the Home Screen app kept the old version and an earlier half-finished workout read differently under the new rule. Both were fixed with a test and written into AGENTS.md as known gotchas.
+- Screenshots that match the design are not proof of usability. An automated accessibility sweep found seven problems in screens already accepted, among them touch targets under 44px.
+- Short, frequent deploys with the owner checking on his own phone caught issues tests could not, such as the keyboard covering a button.
+- A process rule needs a clear edge. "v1 on main, later changes on branches" only worked once it said whether fixes from real-world testing count as v1.
 
 ## Metrics to report at the end
 

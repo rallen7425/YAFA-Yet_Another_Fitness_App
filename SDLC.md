@@ -14,6 +14,25 @@ M4 Home, History, Past workout and Weight built 2026-12-14; 96 unit and 28 brows
 M5 Menu and settings built 2026-12-14: Menu pop-up, Weekly goals, Profile, Units, About, Add to Home Screen tip; 100 unit and 34 browser tests pass. Deployed to production 2026-12-14; the browser tests pass against it. Next: Rick sets his own goals on his phone.
 M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/acceptance.md), accessibility sweep, offline and no-network tests; 100 unit and 37 browser tests. Rick's phone checks: airplane mode and keyboard pass; F2 storage (8 days unopened) deferred and carried forward. Success-measure week in progress from 2026-12-14, on the M6 build (deployed 2026-12-14). M3 to M6 accepted by Rick 2026-12-14. Live-workout fixes go straight to main as part of the initial build, logged in intent/v1/feedback.md; new intents after v1 go on a branch with a pull request. F2 storage check carried forward. Build closes after the success-measure week and its feedback round.
 
+## Resume here (next session)
+
+State on 2026-12-14, end of the Build session:
+- Build development is wrapped up. M0 to M6 are built, deployed and accepted by Rick. Production: https://yafa-fitness.vercel.app, build index-BKI7flui.js. GitHub main matches local main.
+- Tests: 100 Vitest, 37 Playwright (WebKit, 390 x 844), all passing locally and against production. R1 to R29 mapped in intent/v1/acceptance.md.
+- Build formally closes after the success-measure week and its feedback round.
+
+Next session:
+1. Rick reports each live workout. Log it in intent/v1/feedback.md (workouts table, then items table).
+2. Sort each item: Fix (straight to main, failing test first for a bug), Spec change (write up for Rick's approval first), or New intent (record for after v1).
+3. Deploy fixes the usual way: ask first, check the asset hash before and after, load deep routes, run Playwright against production, record the deploy in plan.md section 8.
+4. When the week meets the success measure (4 consecutive workouts across body parts and cardio, one with template changes), Rick closes Build. Fill in the success-measure metrics in CASE-STUDY-LOG.md and update this file.
+
+Still open, carried forward:
+- F2 storage check: leave YAFA unopened for 8 days on the Home Screen and confirm the data is still there (intent/v1/acceptance.md).
+- REVIEW.md: write it before the first pull request for a new intent after v1.
+- Open questions 6 to 8 from the intent: carried to named future intents (spec.md).
+- The playbook does not yet say how branches and pull requests map to milestones and intents. Rick's rule for YAFA (plan.md section 2) could be added to the skill.
+
 ## Design progress (complete 2026-12-12; all items below are in spec.md)
 
 Decided on the canvas (to be written into spec.md):
@@ -40,3 +59,5 @@ Design gate passed 2026-12-12: spec.md accepted by Rick, flags F1 to F6 resolved
 ## Deviations
 
 - 2026-11-23 to 2026-12-11: design work (wireframes, home screen directions, logging screens) ran ahead of an accepted intent. Kept as Design input.
+- 2026-12-14: v1 (M0 to M6) was committed straight to main without pull requests, so the Deploy stage's reviewed PR was not used. Accepted by Rick for the initial build; new intents after v1 use a branch and a PR (plan.md section 2).
+- 2026-12-14: feedback from real workouts moved from after M2 to the end of Build, at Rick's choice. Phone checks of each milestone's functions took its place (plan.md section 8).
