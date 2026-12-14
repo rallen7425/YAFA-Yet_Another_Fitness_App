@@ -71,3 +71,32 @@ export function PrimaryButton({
     </button>
   )
 }
+
+/** A whole-number field with its unit inside (Watch numbers: Finish pop-up, Past workout). */
+export function NumberField({ id, label, unit, value, placeholder, onChange }: {
+  id: string
+  label: string
+  unit: string
+  value: string
+  placeholder?: string
+  onChange: (v: string) => void
+}) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-semibold text-muted-text">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          inputMode="numeric"
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))}
+          className={`${inputClass} pr-12 font-semibold`}
+        />
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-text">{unit}</span>
+      </div>
+    </div>
+  )
+}

@@ -6,4 +6,7 @@ export const paths = {
   templateEdit: (id: string) => `/workouts/${id}`,
   workout: '/workout',
   history: '/history',
+  pastWorkout: (id: string) => `/history/${id}`,
+  weight: '/weight',
+  goals: '/goals',
 } as const

@@ -429,6 +429,11 @@ export async function setsForWorkout(workoutId: string): Promise<WorkoutSet[]> {
 }
 
 /** R2: the sets from the most recent finished workout that included this exercise. */
+/** Sets of several workouts (History's exercise counts). */
+export async function setsForWorkouts(workoutIds: readonly string[]): Promise<WorkoutSet[]> {
+  return db.sets.where('workoutId').anyOf([...workoutIds]).toArray()
+}
+
 export async function lastSets(exerciseId: string, opts: LastOptions = {}): Promise<WorkoutSet[]> {
   return db.transaction('r', db.sets, db.workouts, async () => {
     const sets = await db.sets

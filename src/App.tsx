@@ -4,6 +4,9 @@ import { Home } from './screens/home/Home.tsx'
 import { WorkoutsList } from './screens/workouts/WorkoutsList.tsx'
 import { TemplateEditor } from './screens/workouts/TemplateEditor.tsx'
 import { History } from './screens/history/History.tsx'
+import { PastWorkout } from './screens/history/PastWorkout.tsx'
+import { Weight } from './screens/weight/Weight.tsx'
+import { GoalsPlaceholder } from './screens/goals/GoalsPlaceholder.tsx'
 import { WorkoutLog } from './screens/workout/WorkoutLog.tsx'
 import { NotFound } from './screens/NotFound.tsx'
 
@@ -17,6 +20,9 @@ export default function App() {
         <Route path="workouts/:id" element={<TemplateEditor />} />
         <Route path="workout" element={<WorkoutLog />} />
         <Route path="history" element={<History />} />
+        <Route path="history/:id" element={<PastWorkout />} />
+        <Route path="weight" element={<Weight />} />
+        <Route path="goals" element={<GoalsPlaceholder />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

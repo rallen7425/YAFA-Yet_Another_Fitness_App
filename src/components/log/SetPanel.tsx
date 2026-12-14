@@ -17,6 +17,8 @@ interface Props {
   units: DisplayUnits
   onAddSet: (sets: number) => void
   onClose: () => void
+  /** A past workout labels the column with its date (R20). */
+  dateLabel?: string
 }
 
 /** What the steppers hold, as typed text in display units. */
@@ -104,7 +106,7 @@ function Stepper({
 }
 
 /** Set panel (R12): Set | Last | Today, steppers prefilled from last time, Save set N. */
-export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAddSet, onClose }: Props) {
+export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAddSet, onClose, dateLabel }: Props) {
   const type = exercise.type
   const [editing, setEditing] = useState<number | null>(null)
   const [draft, setDraft] = useState<Draft>(() => toDraft(prefill(saved.length, saved, last, entry.start), units))
@@ -151,7 +153,7 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
           <div className="flex bg-mist px-3 py-1.5 text-xs font-bold text-muted-text">
             <span className="w-[52px]">Set</span>
             <span className="flex-1">Last</span>
-            <span className="flex-1 text-primary">Today</span>
+            <span className="flex-1 text-primary">{dateLabel ?? 'Today'}</span>
             <span className="w-[88px]" />
           </div>
           {Array.from({ length: rows }, (_, k) => {

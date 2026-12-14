@@ -1,16 +1,18 @@
 import { expect, test } from '@playwright/test'
 
-const routes = [
-  { path: '/', heading: 'Home' },
+const routes: { path: string; heading: string | RegExp }[] = [
+  // Home greets by time of day (R18, M4).
+  { path: '/', heading: /^Good (morning|afternoon|evening)/ },
   { path: '/workouts', heading: 'Workouts' },
   { path: '/history', heading: 'History' },
+  { path: '/weight', heading: 'Weight' },
 ]
 
 for (const { path, heading } of routes) {
   test(`loads ${path} directly with the bottom bar`, async ({ page }) => {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
-    await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: heading, exact: typeof heading === 'string' })).toBeVisible()
 
     const nav = page.getByRole('navigation', { name: 'Main' })
     await expect(nav).toBeVisible()

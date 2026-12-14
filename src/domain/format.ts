@@ -20,6 +20,18 @@ export function formatNumber(n: number): string {
   return String(Math.round(n * 10) / 10)
 }
 
+/** Signed change, with a true minus sign: "−1.2", "+0.5", "0". */
+export function signed(n: number): string {
+  const r = Math.round(n * 10) / 10
+  if (r === 0) return '0'
+  return `${r < 0 ? '−' : '+'}${formatNumber(Math.abs(r))}`
+}
+
+/** A whole count with thousands separators: 1,140. */
+export function formatCount(n: number): string {
+  return Math.round(n).toLocaleString('en-US')
+}
+
 /** Seconds as m:ss, or h:mm:ss from one hour. */
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds))

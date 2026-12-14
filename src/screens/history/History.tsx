@@ -1,5 +1,74 @@
-import { Placeholder } from '../../components/Placeholder.tsx'
+import { Link } from 'react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ChevronRight } from 'lucide-react'
+import { WeightTrendCard } from '../../components/WeightTrendCard'
+import { getSettings, listFinishedWorkouts, listWeights, setsForWorkouts } from '../../db/repo'
+import { exerciseCounts, formatShortDate, formatWeekday, groupByWeek, workoutSummaryLine } from '../../domain/history'
+import { useNow } from '../../hooks/useNow'
+import { paths } from '../../routes'
 
+/** History (R19): weight card, then finished workouts by week with the weekly goal count. */
 export function History() {
-  return <Placeholder title="History">Your weight trend and past workouts will show here.</Placeholder>
+  const now = useNow()
+  const settings = useLiveQuery(getSettings)
+  const weights = useLiveQuery(listWeights)
+  const workouts = useLiveQuery(listFinishedWorkouts)
+  const ids = (workouts ?? []).map((w) => w.id).join(',')
+  const counts = useLiveQuery(async () => exerciseCounts(await setsForWorkouts(ids ? ids.split(',') : [])), [ids])
+  if (!settings || !weights || !workouts || !counts) return <p className="pt-6 text-muted-text">Opening history…</p>
+
+  const goal = settings.goals.workouts
+  const weeks = groupByWeek(workouts, settings.weekStart, now)
+  return (
+    <div className="pb-6">
+      <header className="pt-5 pb-1.5">
+        <h1 className="m-0 font-display text-[28px] font-bold tracking-[-0.02em]">History</h1>
+      </header>
+      <div className="flex flex-col gap-2.5 pt-1.5">
+        <WeightTrendCard entries={weights} units={settings.units} now={now} />
+
+        {weeks.length === 0 && (
+          <p className="m-0 rounded-card border border-border bg-surface px-4 py-4 text-[15px] text-muted-text">
+            No workouts saved yet. Tap + to record one.
+          </p>
+        )}
+        {weeks.map((week) => {
+          const n = week.workouts.length
+          const count = goal.enabled ? `${n} of ${goal.target} workouts` : `${n} ${n === 1 ? 'workout' : 'workouts'}`
+          const headingId = `week-${week.start}`
+          return (
+            <section key={week.start} aria-labelledby={headingId} className="flex flex-col gap-2.5">
+              <div className="flex items-end justify-between px-1 pt-1">
+                <h2 id={headingId} className="m-0 text-[13px] font-bold tracking-[0.08em] text-muted-text uppercase">
+                  {week.label}
+                </h2>
+                <span className="text-xs text-muted-text">{count}</span>
+              </div>
+              <ul className="m-0 list-none overflow-hidden rounded-2xl border border-border bg-surface p-0">
+                {week.workouts.map((w, i) => (
+                  <li key={w.id}>
+                    <Link
+                      to={paths.pastWorkout(w.id)}
+                      className={`flex min-h-[60px] items-center gap-3 px-3 py-2.5 text-ink ${i ? 'border-t border-border' : ''}`}
+                    >
+                      <span className="flex w-10 shrink-0 flex-col items-center">
+                        <span className="text-[11px] font-bold text-muted-text uppercase">{formatWeekday(w.startedAt)}</span>
+                        <span className="text-[13px] font-semibold whitespace-nowrap">{formatShortDate(w.startedAt)}</span>
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-px">
+                        <span className="truncate text-[15px] font-semibold">{w.templateName}</span>
+                        <span className="truncate text-[13px] text-muted-text">{workoutSummaryLine(w, counts.get(w.id) ?? 0)}</span>
+                      </span>
+                      <ChevronRight size={18} aria-hidden className="shrink-0 text-muted-text" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
+        {weeks.length > 0 && <p className="m-0 text-xs text-muted-text">Tap a workout to see its table.</p>}
+      </div>
+    </div>
+  )
 }

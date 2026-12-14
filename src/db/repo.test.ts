@@ -434,3 +434,43 @@ describe('Workouts tab (M3)', () => {
     expect(first).toBe(await exerciseId('Side Plank'))
   })
 })
+
+describe('History and Past workout (M4)', () => {
+  async function recordBench(day: number, weight: number, watch = {}) {
+    const upper = await templateByName('Upper Body Strength')
+    const bench = await exerciseId('Bench Press')
+    const at = T0 + day * DAY
+    const w = await repo.startWorkout(upper.id, at)
+    await repo.saveSet({ workoutId: w.id, exerciseId: bench, setNo: 1, weight, reps: 10 }, at)
+    await repo.finishWorkout(w.id, watch, at + 3600_000)
+    return w
+  }
+
+  it('Past workout: Last is the session before it, not a later one (R20)', async () => {
+    const bench = await exerciseId('Bench Press')
+    await recordBench(0, 90)
+    const middle = await recordBench(2, 95)
+    await recordBench(4, 100)
+    const last = await repo.lastSetsFor([bench], { excludeWorkoutId: middle.id, before: middle.startedAt })
+    expect(last.get(bench)?.map((s) => s.weight)).toEqual([90])
+  })
+
+  it('editing a set in a saved workout keeps it saved, with its times (R20)', async () => {
+    const w = await recordBench(0, 90, { minutes: 50 })
+    const [set] = await repo.setsForWorkout(w.id)
+    if (!set) throw new Error('no set')
+    await repo.saveSet({ ...set, weight: 95 }, T0 + 5 * DAY)
+    const after = await repo.getWorkout(w.id)
+    expect(after?.status).toBe('done')
+    expect(after?.startedAt).toBe(w.startedAt)
+    expect(after?.endedAt).toBe(T0 + 3600_000)
+    expect((await repo.setsForWorkout(w.id)).map((s) => s.weight)).toEqual([95])
+  })
+
+  it('reads the sets of many workouts at once, for History’s exercise counts', async () => {
+    const a = await recordBench(0, 90)
+    const b = await recordBench(2, 95)
+    const sets = await repo.setsForWorkouts([a.id, b.id])
+    expect(new Set(sets.map((s) => s.workoutId))).toEqual(new Set([a.id, b.id]))
+  })
+})

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import type { WatchSummary } from '../../db/schema'
-import { inputClass, PrimaryButton } from '../Field'
+import { NumberField, PrimaryButton } from '../Field'
 import { Popup } from '../Popup'
 
 interface Props {
@@ -12,34 +12,6 @@ interface Props {
   onSave: (watch: WatchSummary) => void
   onKeepGoing: () => void
   onDiscard: () => void
-}
-
-function NumberField({ id, label, unit, value, placeholder, onChange }: {
-  id: string
-  label: string
-  unit: string
-  value: string
-  placeholder?: string
-  onChange: (v: string) => void
-}) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-muted-text">
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          inputMode="numeric"
-          value={value}
-          placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))}
-          className={`${inputClass} pr-12 font-semibold`}
-        />
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-text">{unit}</span>
-      </div>
-    </div>
-  )
 }
 
 const link = 'flex min-h-11 items-center text-[15px] font-semibold text-primary'

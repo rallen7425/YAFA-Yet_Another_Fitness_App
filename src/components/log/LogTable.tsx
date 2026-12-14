@@ -13,9 +13,14 @@ interface Props {
   today: Map<string, WorkoutSet[]>
   last: Map<string, WorkoutSet[]>
   units: DisplayUnits
-  onOpen: (index: number) => void
-  onEditSection: (section: WorkoutEntry['section']) => void
-  onAdd: () => void
+  /** Tap a row to log. Left out, rows are read-only (a past workout before Edit). */
+  onOpen?: (index: number) => void
+  /** Section pencils; left out on a past workout. */
+  onEditSection?: (section: WorkoutEntry['section']) => void
+  /** The "+ Add exercise" line; left out on a past workout. */
+  onAdd?: () => void
+  /** A past workout labels the second column with its date and shows no next-set markers (R20). */
+  dateLabel?: string
 }
 
 const line = 'h-6 leading-6 whitespace-nowrap tabular-nums text-sm'
@@ -30,7 +35,7 @@ function Marker({ text }: { text: string }) {
 }
 
 /** One table: Exercise | Last | Today, one line per set (R11). */
-export function LogTable({ entries, exercises, today, last, units, onOpen, onEditSection, onAdd }: Props) {
+export function LogTable({ entries, exercises, today, last, units, onOpen, onEditSection, onAdd, dateLabel }: Props) {
   const groups = groupBySection(entries)
   return (
     <section aria-label="Workout log" className="overflow-hidden rounded-2xl border border-border bg-surface">
@@ -41,7 +46,12 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
       )}
       {groups.map((g, gi) => (
         <div key={g.section}>
-          <SectionHeader section={g.section} first={gi === 0} onEdit={() => onEditSection(g.section)} />
+          <SectionHeader
+            section={g.section}
+            first={gi === 0}
+            dateLabel={dateLabel}
+            onEdit={onEditSection && (() => onEditSection(g.section))}
+          />
           {g.items.map(({ entry, index }) => {
             const ex = exercises.get(entry.exerciseId)
             if (!ex) return null
@@ -49,12 +59,13 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
             const prev = last.get(ex.id) ?? []
             const isCardio = ex.type === 'Cardio'
             const cl = isCardio ? cardioLabel(ex.name) : undefined
-            const marker = isCardio ? (saved.length ? null : 'Log') : nextSetMarker(saved.length, entry.sets)
+            const marker = dateLabel ? null : isCardio ? (saved.length ? null : 'Log') : nextSetMarker(saved.length, entry.sets)
+            const Row = onOpen ? 'button' : 'div'
             return (
-              <button
+              <Row
                 key={`${entry.exerciseId}-${index}`}
-                type="button"
-                onClick={() => onOpen(index)}
+                data-testid="log-row"
+                {...(onOpen ? { type: 'button' as const, onClick: () => onOpen(index) } : {})}
                 className="flex w-full items-start gap-1.5 border-t border-border bg-surface px-3 py-2 text-left text-ink"
               >
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -82,19 +93,21 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
                   )}
                   {marker && <Marker text={marker} />}
                 </span>
-              </button>
+              </Row>
             )
           })}
         </div>
       ))}
-      <button
-        type="button"
-        onClick={onAdd}
-        className="flex min-h-11 w-full items-center gap-1.5 border-t border-border bg-surface px-3 text-sm font-semibold text-primary"
-      >
-        <Plus size={16} strokeWidth={2.5} aria-hidden />
-        Add exercise
-      </button>
+      {onAdd && (
+        <button
+          type="button"
+          onClick={onAdd}
+          className="flex min-h-11 w-full items-center gap-1.5 border-t border-border bg-surface px-3 text-sm font-semibold text-primary"
+        >
+          <Plus size={16} strokeWidth={2.5} aria-hidden />
+          Add exercise
+        </button>
+      )}
     </section>
   )
 }
