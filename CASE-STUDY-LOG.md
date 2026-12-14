@@ -49,10 +49,11 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-14 | Build M5 | Menu and settings built: Weekly goals, Profile, Units, About, and the Add to Home Screen tip. The tip became a card on Home instead of a pop-up, so it cannot block a screen. About shows whether Safari agreed to keep the data, so the storage risk (F2) can be checked on the real phone. | The last feature milestone. Rick's own goals replace the M1 placeholders. | intent/v1/plan.md section 8 |
 | 2026-12-14 | Build M6 | Every requirement (R1 to R29) mapped to a passing test in acceptance.md. An automated accessibility sweep over 20 screens and panels found seven issues the screenshot reviews had missed, among them 41px log rows, 28px section pencils and a date field that made Safari zoom. All fixed. Offline use and "nothing leaves the phone" are now tested. | Measuring R29 instead of eyeballing it caught real problems in screens already accepted. One canvas detail (28px section headers) gave way to the 44px rule. | intent/v1/acceptance.md |
 | 2026-12-14 | Build M6 | Rick passed the airplane-mode and keyboard checks on his phone and started the success-measure week. The 8-day storage check was deferred: it needs the app left unopened, which conflicts with using it daily. | Two checks can't run at the same time on one phone. The deferral is recorded and carried forward instead of being quietly dropped. | intent/v1/acceptance.md |
+| 2026-12-14 | Build M6 | Rick accepted M3 to M6. All of v1 is live and accepted three days after the plan was approved. Build stays open for a week of real workouts; fixes from them go straight to main as part of the initial build, and new intents will use branches and pull requests. | The milestone checks were functional; the real test is using it at the gym. Drawing the line between "finishing v1" and "a new change" keeps the branch rule meaningful. | intent/v1/feedback.md |
 
 ## Key decisions and pivots
 
-- Git workflow: the first build (v1, M0 to M6) goes straight to main; every change after v1 gets its own branch and one pull request that Rick approves before merge (2026-12-14).
+- Git workflow: the first build (v1, M0 to M6) goes straight to main; every change after v1 gets its own branch and one pull request that Rick approves before merge (2026-12-14). Refined the same day: fixes from Rick's live-workout testing count as part of the initial build and stay on main; new intents use branches.
 - Stack for v1: React 19 + Vite installable web app with on-phone storage (Dexie), not Next.js like Distilled and Family Chief of Staff, because v1 has no server; follows Summer Village's Vite pattern and Family Chief of Staff's Tailwind 4 and Vitest (2026-12-12).
 - Templates are a starting point only; changes during a workout never alter them. Progress tab dropped in favor of History; + starts a workout; Menu is a pop-up (2026-12-12).
 - No data export in v1; losing local test data is accepted (2026-12-12).
@@ -81,7 +82,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Time from first conversation to accepted intent: 19 days (first conversation 2026-11-23; intent accepted 2026-12-12).
 - Time from accepted intent to accepted spec: same day (both 2026-12-12).
 - Design iterations: home screen 4 directions, then 1 combined; workout logging 3 card variations, then 3 table options, then about 6 refinement rounds on the chosen table.
-- First version build time: [pending].
+- First version build time: 3 days from plan approval (2026-12-12) to all of M0 to M6 live and accepted (2026-12-14), including two rounds of phone feedback.
 - v1 success measures: 4 consecutive workouts recorded in a week (across body parts and cardio), a workout recorded with template changes, rounds of feedback and updates (target at least 3): [pending].
 
 ## End-of-project summary outline (1 to 2 pages)
