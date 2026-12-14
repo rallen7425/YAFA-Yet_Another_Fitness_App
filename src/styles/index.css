@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Family Chief of Staff design tokens */
+@theme {
+  --color-mist: #F7F9FB;
+  --color-surface: #FFFFFF;
+  --color-ink: #23262B;
+  --color-border: #E1E5EB;
+  --color-muted-label: #8B93A0;
+  --color-muted-text: #5C6570;
+
+  --color-primary: #3B6FE5;
+  --color-primary-hover: #2C56C4;
+
+  --color-accent-coral: #F0714B;
+  --color-accent-teal: #2FA9A0;
+  --color-accent-gold: #E3A73A;
+  --color-accent-berry: #E8567A;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 20px;
+  --radius-pill: 9999px;
+  --radius-input: 12px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-mist);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}

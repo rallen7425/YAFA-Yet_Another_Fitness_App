@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+
+const routes = [
+  { path: '/', heading: 'Home' },
+  { path: '/workouts', heading: 'Workouts' },
+  { path: '/workout', heading: 'Workout' },
+  { path: '/history', heading: 'History' },
+]
+
+for (const { path, heading } of routes) {
+  test(`loads ${path} directly with the bottom bar`, async ({ page }) => {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
+
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    await expect(nav).toBeVisible()
+    for (const name of ['Home', 'Workouts', 'Start workout', 'History', 'Menu']) {
+      const item = nav.getByRole(name === 'Menu' ? 'button' : 'link', { name, exact: true })
+      await expect(item).toBeVisible()
+      const box = await item.boundingBox()
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    }
+
+    // Nothing scrolls sideways at 390px.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+}
+
+test('bottom bar navigates between screens', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await nav.getByRole('link', { name: 'History', exact: true }).tap()
+  await expect(page).toHaveURL(/\/history$/)
+  await nav.getByRole('link', { name: 'Start workout' }).tap()
+  await expect(page).toHaveURL(/\/workout$/)
+  await nav.getByRole('button', { name: 'Menu' }).tap()
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+})
+
+test('serves the web app manifest for Home Screen install', async ({ page }) => {
+  await page.goto('/')
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href')
+  expect(href).toBeTruthy()
+  const res = await page.request.get(href ?? '')
+  expect(res.ok()).toBe(true)
+  const manifest = await res.json()
+  expect(manifest.display).toBe('standalone')
+  expect(manifest.short_name).toBe('YAFA')
+})

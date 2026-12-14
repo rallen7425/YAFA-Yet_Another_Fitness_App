@@ -173,5 +173,12 @@ Everything listed as out of scope in spec section 6. No backend, no auth, no ana
 
 ## 8. Revision notes
 
+- 2026-12-14: M0 Scaffold done and deployed to https://yafa-rouge.vercel.app (Vercel project `yafa`; the name yafa.vercel.app was already taken, so Vercel assigned this one). Lint, Vitest (3 tests), Playwright (6 tests, WebKit at 390 x 844) and the production build pass; the Playwright suite also passes against production, and deep routes load directly there. Details that go beyond the M0 file list, none of which change scope:
+  - TypeScript is pinned to 6.0, because typescript-eslint does not yet support TypeScript 7.
+  - React Router is version 8 (the current release).
+  - `vercel.json` also sets `framework: vite` and `outputDirectory: dist`. The new project did not detect Vite on its own, and the first deploy failed.
+  - Extra files: `src/routes.ts` (paths), `src/components/AppShell.tsx` (page frame), `Placeholder.tsx`, a placeholder `MenuPopup.tsx` (tap outside closes it; its items come in M5), a Page not found screen, `pwa-assets.config.ts` (icons generated from `public/favicon.svg`) and a Vitest check of the bottom bar order.
+  - The bottom bar shows on every screen for now, including the workout log. M2 decides whether the log hides it.
+  - Fonts come from Fontsource packages and are precached by the service worker, so the app works offline.
 - 2026-12-12: Approved by Rick, including the technical decisions in section 2. M0 on hold until Rick says go.
 - 2026-12-12: First draft for Rick's approval.
