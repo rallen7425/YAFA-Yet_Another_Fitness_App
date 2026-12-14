@@ -7,8 +7,10 @@ import { MenuPopup } from './MenuPopup.tsx'
 /** Page frame: the screen content, then the bottom bar fixed to the bottom (hidden on the workout log). */
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
-  // The workout log has its own back button and Finish button instead (canvas TableD1).
-  const showBar = useLocation().pathname !== paths.workout
+  // The workout log and the template editor have their own back button and
+  // main button instead (canvas TableD1, TplEdit).
+  const path = useLocation().pathname
+  const showBar = path !== paths.workout && !path.startsWith(`${paths.workouts}/`)
 
   return (
     <div className="min-h-dvh pt-[env(safe-area-inset-top)]">

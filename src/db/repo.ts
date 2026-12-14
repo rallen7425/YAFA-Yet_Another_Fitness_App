@@ -1,6 +1,6 @@
 import Dexie from 'dexie'
 import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
-import { insertEntry, mergeTemplate, moveEntry } from '../domain/entries'
+import { insertEntry, mergeTemplate, moveEntry, reorderEntry } from '../domain/entries'
 import { findLast, type LastOptions } from '../domain/last'
 import {
   YafaDB,
@@ -81,6 +81,33 @@ export async function updateTemplate(
   patch: Partial<Pick<Template, 'name' | 'entries'>>,
 ): Promise<void> {
   await db.templates.update(id, { ...patch, updatedAt: Date.now() })
+}
+
+export interface TemplateEdit {
+  name: string
+  entries: TemplateEntry[]
+  /** Type and body part belong to the exercise (R1), so they change everywhere it is used. */
+  exerciseEdits: Record<string, Pick<Exercise, 'type' | 'bodyPart'>>
+}
+
+/**
+ * Save template (R7): the name, the list and any exercise changes, in one
+ * transaction. Pass no id to create a new template. Recorded workouts hold
+ * their own copy and are not touched (R5).
+ */
+export async function saveTemplateEdit(id: string | undefined, edit: TemplateEdit): Promise<Template> {
+  return db.transaction('rw', db.templates, db.exercises, async () => {
+    const now = Date.now()
+    for (const [exerciseId, patch] of Object.entries(edit.exerciseEdits)) {
+      await db.exercises.update(exerciseId, { ...patch, updatedAt: now })
+    }
+    const name = edit.name.trim()
+    if (!id) return createTemplate(name, edit.entries)
+    await db.templates.update(id, { name, entries: edit.entries, updatedAt: now })
+    const saved = await db.templates.get(id)
+    if (!saved) throw new Error(`Template ${id} not found`)
+    return saved
+  })
 }
 
 /** R6: "[name] copy", ready to edit. */
@@ -241,6 +268,15 @@ export async function moveWorkoutEntry(workoutId: string, exerciseId: string, di
     const index = workout?.entries.findIndex((e) => e.exerciseId === exerciseId) ?? -1
     if (!workout || index < 0) return
     await db.workouts.update(workoutId, { entries: moveEntry(workout.entries, index, dir), updatedAt: Date.now() })
+  })
+}
+
+/** Drag and drop in the section editor: moves an exercise to another's place in its section (R13). */
+export async function reorderWorkoutEntry(workoutId: string, fromId: string, toId: string): Promise<void> {
+  await db.transaction('rw', db.workouts, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) return
+    await db.workouts.update(workoutId, { entries: reorderEntry(workout.entries, fromId, toId), updatedAt: Date.now() })
   })
 }
 

@@ -15,8 +15,9 @@ export function valuesOf(s: SetValues): SetValues {
 
 /**
  * The numbers the set panel opens with for set `index` (0-based):
- * a saved set being edited; else the template's start value; else the same
- * set last time (or the last set last time); else today's previous set; else blank.
+ * a saved set being edited; else the same set last time (or the last set
+ * last time), else today's previous set, else blank; with the template's
+ * start value, if one is set, taking the place of its own number.
  */
 export function prefill(
   index: number,
@@ -26,11 +27,11 @@ export function prefill(
 ): SetValues {
   const editing = saved[index]
   if (editing) return valuesOf(editing)
-  if (start.kind === 'value') return valuesOf(start)
   const fromLast = last[index] ?? last[last.length - 1]
-  if (fromLast) return valuesOf(fromLast)
   const previous = saved[saved.length - 1]
-  return previous ? valuesOf(previous) : {}
+  const base = fromLast ? valuesOf(fromLast) : previous ? valuesOf(previous) : {}
+  // A template start value is one number (weight, reps or seconds); the rest comes from last time.
+  return start.kind === 'value' ? { ...base, ...valuesOf(start) } : base
 }
 
 /** The dashed marker in the Today column: "Log", "Set N", or none once the planned sets are done. */

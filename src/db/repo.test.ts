@@ -383,3 +383,54 @@ describe('discard (R16, feedback round 1)', () => {
     expect((await repo.getWorkout(w.id))?.status).toBe('done')
   })
 })
+
+describe('Workouts tab (M3)', () => {
+  it('saves an edited template in one step, and the next workout uses it; past workouts stay as recorded (R5, R7, R8)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const press = await exerciseId('Bench Press')
+    const dips = await exerciseId('Bench Dips - Bodyweight')
+    const past = await repo.startWorkout(upper.id, T0)
+    await repo.saveSet({ workoutId: past.id, exerciseId: press, setNo: 1, weight: 95, reps: 12 })
+    await repo.finishWorkout(past.id, {}, T0 + 3600_000)
+    const pastBefore = await repo.getWorkout(past.id)
+
+    const entries = upper.entries
+      .filter((e) => e.section !== 'Warm-up')
+      .map((e) => (e.exerciseId === press ? { ...e, sets: 3, start: { kind: 'value' as const, weight: 100 } } : e))
+    await repo.saveTemplateEdit(upper.id, {
+      name: 'Upper A',
+      entries,
+      exerciseEdits: { [dips]: { type: 'Assisted', bodyPart: 'Triceps' } },
+    })
+
+    const t = await repo.getTemplate(upper.id)
+    expect(t?.name).toBe('Upper A')
+    expect(t?.entries).toEqual(entries)
+    expect((await repo.getExercise(dips))?.type).toBe('Assisted')
+
+    const next = await repo.openWorkout(T0 + DAY)
+    await repo.switchTemplate(next.id, upper.id)
+    const nextEntries = (await repo.getWorkout(next.id))?.entries
+    expect(nextEntries).toEqual(entries)
+    expect(await repo.getWorkout(past.id)).toEqual(pastBefore)
+  })
+
+  it('creates a new template', async () => {
+    const plank = await exerciseId('Plank')
+    const t = await repo.saveTemplateEdit(undefined, {
+      name: ' Core ',
+      entries: [{ section: 'Strength', exerciseId: plank, sets: 3, start: { kind: 'last' } }],
+      exerciseEdits: {},
+    })
+    expect((await repo.getTemplate(t.id))?.name).toBe('Core')
+    expect((await repo.listTemplates()).map((x) => x.name)).toContain('Core')
+  })
+
+  it('drags an exercise within a section of today’s list', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const w = await repo.startWorkout(upper.id, T0)
+    await repo.reorderWorkoutEntry(w.id, await exerciseId('Side Plank'), await exerciseId('Stretch'))
+    const first = (await repo.getWorkout(w.id))?.entries[0]?.exerciseId
+    expect(first).toBe(await exerciseId('Side Plank'))
+  })
+})

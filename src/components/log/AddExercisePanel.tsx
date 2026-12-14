@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addEntry, addExercise } from '../../db/repo'
+import { addExercise } from '../../db/repo'
 import {
   BODY_PARTS,
   EXERCISE_TYPES,
@@ -8,13 +8,17 @@ import {
   type Exercise,
   type ExerciseType,
   type Section,
-  type Workout,
 } from '../../db/schema'
 import { BottomSheet } from '../BottomSheet'
 import { inputClass, PrimaryButton, Select } from '../Field'
 
 interface Props {
-  workout: Workout
+  /** Where exercises go: today's list in the log, or a template in the editor. */
+  target: 'today' | 'template'
+  /** Exercises already in the list; they cannot be added twice. */
+  existingIds: ReadonlySet<string>
+  /** Adds the chosen exercise to the list. */
+  onPick: (exerciseId: string, section: Section) => void | Promise<void>
   exercises: Exercise[]
   onClose: () => void
   /** Section Cardio goes to the cardio panel (R14). */
@@ -26,7 +30,7 @@ interface Props {
 const NEW_TYPES = EXERCISE_TYPES.filter((t) => t !== 'Cardio')
 
 /** Add exercise panel (R14): section, body part filter, search, or a new exercise. No catalog. */
-export function AddExercisePanel({ workout, exercises, onClose, onCardio, initialSection }: Props) {
+export function AddExercisePanel({ target, existingIds, onPick, exercises, onClose, onCardio, initialSection }: Props) {
   const [section, setSection] = useState<Section>(initialSection ?? 'Strength')
   const [bodyPart, setBodyPart] = useState<BodyPart | 'All'>('All')
   const [q, setQ] = useState('')
@@ -34,7 +38,6 @@ export function AddExercisePanel({ workout, exercises, onClose, onCardio, initia
   const [newType, setNewType] = useState<ExerciseType>('Weights')
 
   const query = q.trim().toLowerCase()
-  const inToday = new Set(workout.entries.map((e) => e.exerciseId))
   const items = exercises.filter(
     (e) =>
       e.type !== 'Cardio' &&
@@ -45,9 +48,10 @@ export function AddExercisePanel({ workout, exercises, onClose, onCardio, initia
   const showNew = !!query && !exact
 
   const pick = async (id: string) => {
-    await addEntry(workout.id, id, section)
+    await onPick(id, section)
     onClose()
   }
+  const where = target === 'today' ? 'today’s' : 'this template’s'
 
   const addNew = async () => {
     const ex = await addExercise({ name: q, bodyPart: newBodyPart, type: newType })
@@ -100,7 +104,7 @@ export function AddExercisePanel({ workout, exercises, onClose, onCardio, initia
             <div className="min-h-0 flex-1 overflow-y-auto">
               <ul aria-label="Exercises you have used" className="m-0 list-none p-0">
                 {items.map((e) => {
-                  const already = inToday.has(e.id)
+                  const already = existingIds.has(e.id)
                   return (
                     <li key={e.id}>
                       <button
@@ -111,7 +115,7 @@ export function AddExercisePanel({ workout, exercises, onClose, onCardio, initia
                       >
                         <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{e.name}</span>
                         <span className="shrink-0 text-[13px] text-muted-text">
-                          {already ? 'In today’s list' : `${bodyPart === 'All' ? `${e.bodyPart} · ` : ''}${e.type}`}
+                          {already ? (target === 'today' ? 'In today’s list' : 'In this template') : `${bodyPart === 'All' ? `${e.bodyPart} · ` : ''}${e.type}`}
                         </span>
                       </button>
                     </li>
@@ -137,13 +141,13 @@ export function AddExercisePanel({ workout, exercises, onClose, onCardio, initia
                       ))}
                     </Select>
                   </div>
-                  <PrimaryButton onClick={() => void addNew()}>Add to today</PrimaryButton>
+                  <PrimaryButton onClick={() => void addNew()}>{target === 'today' ? 'Add to today' : 'Add to template'}</PrimaryButton>
                 </div>
               )}
             </div>
             <span className="text-[13px] text-muted-text">
               {items.length
-                ? `Tap an exercise to add it to today’s ${section === 'Warm-up' ? 'warm-up' : 'strength list'}.`
+                ? `Tap an exercise to add it to ${where} ${section === 'Warm-up' ? 'warm-up' : 'strength list'}.`
                 : 'No match. Add it as a new exercise above.'}
             </span>
           </>

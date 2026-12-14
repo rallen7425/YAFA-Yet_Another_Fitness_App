@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, Clock, List } from 'lucide-react'
 import {
+  addEntry,
   beginWorkout,
   discardWorkout,
   finishWorkout,
@@ -14,6 +15,7 @@ import {
   moveWorkoutEntry,
   openWorkout,
   removeEntry,
+  reorderWorkoutEntry,
   setPlannedSets,
   setsForWorkout,
   switchTemplate,
@@ -150,7 +152,9 @@ export function WorkoutLog() {
     const back = panel.returnTo
     sheet = (
       <AddExercisePanel
-        workout={workout}
+        target="today"
+        existingIds={new Set(workout.entries.map((e) => e.exerciseId))}
+        onPick={(id, section) => addEntry(workout.id, id, section)}
         exercises={exerciseList}
         initialSection={back}
         onClose={back ? () => setPanel({ kind: 'section', section: back }) : close}
@@ -169,6 +173,7 @@ export function WorkoutLog() {
         section={panel.section}
         items={items}
         onMove={(id, dir) => void moveWorkoutEntry(workout.id, id, dir)}
+        onReorder={(from, to) => void reorderWorkoutEntry(workout.id, from, to)}
         onRemove={(id) => void removeEntry(workout.id, id)}
         onAdd={() =>
           setPanel(

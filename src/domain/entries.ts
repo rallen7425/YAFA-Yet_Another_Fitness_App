@@ -71,3 +71,16 @@ export function mergeTemplate(
   }
   return out
 }
+
+/** Drag and drop: moves one exercise to another's place, within the same section only. */
+export function reorderEntry<T extends WorkoutEntry>(entries: readonly T[], fromId: string, toId: string): T[] {
+  const from = entries.findIndex((e) => e.exerciseId === fromId)
+  const to = entries.findIndex((e) => e.exerciseId === toId)
+  const a = entries[from]
+  const b = entries[to]
+  if (!a || !b || a.section !== b.section || from === to) return [...entries]
+  const out = [...entries]
+  out.splice(from, 1)
+  out.splice(to, 0, a)
+  return out
+}

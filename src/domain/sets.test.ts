@@ -20,6 +20,11 @@ describe('set panel (R12)', () => {
     expect(prefill(0, [], last, { kind: 'value', weight: 50, reps: 10 })).toEqual({ weight: 50, reps: 10 })
   })
 
+  it('a start weight keeps last time’s reps (R7: the start value is one number)', () => {
+    expect(prefill(0, [], last, { kind: 'value', weight: 50 })).toEqual({ weight: 50, reps: 12 })
+    expect(prefill(0, [], [], { kind: 'value', weight: 50 })).toEqual({ weight: 50 })
+  })
+
   it('never invents a number the first time (F5, R9)', () => {
     expect(prefill(0, [], [], same)).toEqual({})
     expect(prefill(1, [{ reps: 15 }], [], same)).toEqual({ reps: 15 })

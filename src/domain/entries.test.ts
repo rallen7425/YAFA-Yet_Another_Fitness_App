@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Section, WorkoutEntry } from '../db/schema'
-import { groupBySection, insertEntry, mergeTemplate, moveEntry, removeEntryAt } from './entries'
+import { groupBySection, insertEntry, mergeTemplate, moveEntry, removeEntryAt, reorderEntry } from './entries'
 
 const e = (section: Section, exerciseId: string): WorkoutEntry => ({ section, exerciseId, sets: 1, start: { kind: 'last' } })
 const ids = (list: WorkoutEntry[]) => list.map((x) => x.exerciseId)
@@ -42,5 +42,13 @@ describe('today’s list (R13, R14)', () => {
     const template = [e('Warm-up', 'w9'), e('Strength', 's9')]
     const merged = mergeTemplate(base, template, new Set(['s1', 'w9']))
     expect(ids(merged)).toEqual(['w9', 's9', 's1'])
+  })
+
+  it('drags an exercise to another place in its section, never across sections', () => {
+    const list = [e('Warm-up', 'w1'), e('Warm-up', 'w2'), e('Warm-up', 'w3'), e('Strength', 's1')]
+    expect(ids(reorderEntry(list, 'w3', 'w1'))).toEqual(['w3', 'w1', 'w2', 's1'])
+    expect(ids(reorderEntry(list, 'w1', 'w3'))).toEqual(['w2', 'w3', 'w1', 's1'])
+    expect(ids(reorderEntry(list, 'w1', 's1'))).toEqual(ids(list))
+    expect(ids(reorderEntry(list, 'w1', 'missing'))).toEqual(ids(list))
   })
 })
