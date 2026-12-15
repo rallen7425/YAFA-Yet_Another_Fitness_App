@@ -36,7 +36,7 @@ Next session:
 
 Still open, carried forward:
 - F2 storage check: leave YAFA unopened for 8 days on the Home Screen and confirm the data is still there (intent/v1/acceptance.md).
-- REVIEW.md: write it before the first pull request for a new intent after v1.
+- REVIEW.md: drafted 2026-12-15, waiting on Rick's acceptance (and his call on one PR per intent or per milestone).
 - Open questions 6 to 8 from the intent: carried to named future intents (spec.md).
 - The playbook does not yet say how branches and pull requests map to milestones and intents. Rick's rule for YAFA (plan.md section 2) could be added to the skill.
 

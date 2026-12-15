@@ -6,4 +6,5 @@ A simple personal log for people getting back in shape: record workouts that ben
 - Problem brief (Stage 0): [framing/BRIEF.md](framing/BRIEF.md)
 - First version intent (Plan): [intent/v1/intent.md](intent/v1/intent.md)
 - Design inputs: [design/README.md](design/README.md)
+- Pull request review: [REVIEW.md](REVIEW.md)
 - Case study log: [CASE-STUDY-LOG.md](CASE-STUDY-LOG.md)
