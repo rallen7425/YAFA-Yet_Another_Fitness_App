@@ -218,7 +218,7 @@ As built (2026-12-15), where the build departs from or adds to the steps above:
 
 ## 8. Revision notes
 
-- 2026-12-15: Section 7c built, with the departures listed under "As built". 112 Vitest and 42 Playwright tests pass locally. Deployed to production at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production). Next: Rick tests item 9 on his iPhone.
+- 2026-12-15: Section 7c built, with the departures listed under "As built". 112 Vitest and 42 Playwright tests pass locally. Deployed to production at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-15.
 - 2026-12-15: Section 7c added: build steps for item 9 from workout 2 (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7b built: approved by Rick (go-ahead to build), with the departures listed under "As built". 108 Vitest and 41 Playwright tests pass locally. Deployed to production at Rick's request (index-BKI7flui.js to index-Bm2xex-x.js; 9 deep routes 200; 41 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-15.
 - 2026-12-15: Section 7b added: build steps for the approved feedback items 1, 2, 3, 4, 6 and 7 (Rick approved the spec wording and the canvas screens).

@@ -21,7 +21,8 @@ State on 2026-12-15, after workout 2:
 - Item 9 approved (spec wording and screens): Past workout hides exercises with no sets when viewing; Edit shows them all, with section pencils to remove, reorder or add; History counts only logged exercises.
 - Docs committed first (96bb13c). Plan section 7c built 2026-12-15: 112 Vitest and 42 Playwright tests pass locally; screens match design/feedback-round/ 7 to 9. Departures in plan.md 7c "As built".
 - Deployed to production 2026-12-15 at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production).
-- Next: Rick reopens the Home Screen app to pick up the new version and tests item 9 on his iPhone. Then workout 3 (success measure: 2 of 4 so far).
+- Item 9 tested and accepted by Rick on his iPhone 2026-12-15. Feedback round from workout 2 closed.
+- Next: Rick records workout 3 and reports it (success measure: 2 of 4 so far).
 
 State on 2026-12-15, feedback round from the first live workout:
 - 8 items logged in intent/v1/feedback.md. Approved for v1, with spec.md wording and canvas screens signed off by Rick: 1 Delete a past workout, 2 next-set row as a grey placeholder, 3 Done button, 4 exercise notes, 6 Weight Saved/Update/Delete, 7 History headers. Item 5 (one side at a time) pulled at the screen review and item 8 (timed countdown) both added to intent.md as future intents.
