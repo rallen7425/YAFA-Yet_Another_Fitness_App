@@ -16,6 +16,11 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 
 ## Resume here (next session)
 
+State on 2026-12-15, feedback round from the first live workout:
+- 8 items logged in intent/v1/feedback.md. Approved for v1, with spec.md wording and canvas screens signed off by Rick: 1 Delete a past workout, 2 next-set row as a grey placeholder, 3 Done button, 4 exercise notes, 6 Weight Saved/Update/Delete, 7 History headers. Item 5 (one side at a time) pulled at the screen review and item 8 (timed countdown) both added to intent.md as future intents.
+- Next: build plan.md section 7b in Claude Code, against the approved screens in design/feedback-round/. Commit the 2026-12-15 doc changes first (feedback.md, spec.md, intent.md, plan.md, CASE-STUDY-LOG.md, SDLC.md, design/feedback-round/). Then deploy the usual way and ask Rick to check on his phone.
+- Workout 1 logged: 2026-12-14, Lower Body Strength, with changes for the day (Split Squat added). Success measure: 1 of 4 workouts.
+
 State on 2026-12-14, end of the Build session:
 - Build development is wrapped up. M0 to M6 are built, deployed and accepted by Rick. Production: https://yafa-fitness.vercel.app, build index-BKI7flui.js. GitHub main matches local main.
 - Tests: 100 Vitest, 37 Playwright (WebKit, 390 x 844), all passing locally and against production. R1 to R29 mapped in intent/v1/acceptance.md.

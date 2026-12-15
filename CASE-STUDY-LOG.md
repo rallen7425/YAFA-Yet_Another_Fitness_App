@@ -50,6 +50,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-14 | Build M6 | Every requirement (R1 to R29) mapped to a passing test in acceptance.md. An automated accessibility sweep over 20 screens and panels found seven issues the screenshot reviews had missed, among them 41px log rows, 28px section pencils and a date field that made Safari zoom. All fixed. Offline use and "nothing leaves the phone" are now tested. | Measuring R29 instead of eyeballing it caught real problems in screens already accepted. One canvas detail (28px section headers) gave way to the 44px rule. | intent/v1/acceptance.md |
 | 2026-12-14 | Build M6 | Rick passed the airplane-mode and keyboard checks on his phone and started the success-measure week. The 8-day storage check was deferred: it needs the app left unopened, which conflicts with using it daily. | Two checks can't run at the same time on one phone. The deferral is recorded and carried forward instead of being quietly dropped. | intent/v1/acceptance.md |
 | 2026-12-14 | Build M6 | Rick accepted M3 to M6. All of v1 is live and accepted three days after the plan was approved. Build stays open for a week of real workouts; fixes from them go straight to main as part of the initial build, and new intents will use branches and pull requests. | The milestone checks were functional; the real test is using it at the gym. Drawing the line between "finishing v1" and "a new change" keeps the branch rule meaningful. | intent/v1/feedback.md |
+| 2026-12-15 | Build (feedback round) | Rick's feedback from a live workout: 8 items. 6 spec changes and 1 fix approved in words, then reviewed as revised screens on the design canvas. One side at a time was pulled at the screen review and deferred; a timed countdown became a future intent. | Seeing the screens changed decisions the wording had already approved. | intent/v1/feedback.md; canvas row "Feedback round" |
 
 ## Key decisions and pivots
 
@@ -68,6 +69,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 
 ## Lessons so far
 
+- Approving a change in words is not the same as approving it on screen. In the first feedback round, one side at a time was approved as spec wording, then pulled once Rick saw it on three screens; two smaller details (a Done check mark, where notes sit) also changed at the screen review. Mock up feedback changes before building them.
 - Asking the owner one question at a time and drawing each answer right away closed Design fast; an earlier attempt to design ahead of decisions produced screens that were later replaced.
 - A brief built from one question at a time, with facts and assumptions separated, surfaced the real problem (rigid logging) faster than starting with features.
 - The owner must own scope: the one AI misread was caught because answers were logged as facts with sources.

@@ -116,11 +116,14 @@ R11. Table layout:
 - Nothing scrolls sideways at iPhone portrait width.
 - The Today column shows the sets saved so far, then a dashed marker for the next set ("Log" or "Set 3").
 - AC: "Overhead DB Press" fits on one line at 390px width.
+- An exercise with a note shows it on its own line across the full row, below the exercise's sets ("Note: ..."), wrapping as needed. The note is edited only in the set panel. (Added 2026-12-15, feedback; revised at Rick's review of the screens.)
+- An exercise marked Done shows no next-set marker. (Added 2026-12-15, feedback; a check mark was dropped at Rick's review of the screens.)
 
 R12. Tapping an exercise opens the **set panel**:
-- a Set | Last | Today table, with the current set highlighted
+- a Set | Last | Today table. The next set's row (and any later unsaved row) is a grey placeholder: its number and Last in the same lighter grey, its Today cell empty until it is saved. The numbers to save show only in the steppers. (Revised 2026-12-15, feedback.)
 - large − and + buttons for weight and reps (or seconds), prefilled from the same set last time
-- one button, **Save set N**
+- two buttons, **Save set N** and **Done**. Done closes the panel without saving the numbers shown and marks the exercise done for today. With no sets saved, Done just closes. (Revised 2026-12-15, feedback; was one button, Save set N.)
+- a **Note** field below the table: free text for this exercise today, saved as you type (Added 2026-12-15, feedback.)
 - + Add set
 - an edit icon and a delete icon on every saved set (edit loads the set into the buttons; Save set N overwrites it)
 
@@ -169,6 +172,8 @@ R20. Tapping a workout opens **Past workout**, the workout log reused read-only:
 - the second column labeled with that date
 - Last means the session before it
 - an **Edit** button to fix mistakes with the same set panel
+- exercise notes under each exercise and in its set panel. The History list does not show them. (Added 2026-12-15, feedback.)
+- a **Delete workout** text link at the bottom. It asks first: "Delete this workout? Its sets are removed and this can't be undone." Delete removes the workout and its sets and opens History. (Added 2026-12-15, feedback round.)
 
 R21. There is no per-exercise history view in v1. The Last column covers it.
 
@@ -176,8 +181,10 @@ R21. There is no per-exercise history view in v1. The Last column covers it.
 
 R22. Weight can be recorded on any day, not on a set weigh-in day. The Weight screen:
 - starts from the last entry
-- has a Save weight button
+- has a button that follows the chosen date: **Save weight** when the date has no entry; **Saved ✓** (greyed out) when it is saved and the number is unchanged, with "Recorded for [day, date]" above it; **Update weight** when the number is changed on a recorded date. Opening the screen on a day already recorded shows Saved ✓. (Revised 2026-12-15, feedback; was a Save weight button.)
+- shows a **Delete entry** text link under the button for a recorded date. It asks first: "Delete the weight for [day, date]?" (Added 2026-12-15, feedback.)
 - lists recent entries with their change
+- tapping an entry picks its date, to edit or delete it (Added 2026-12-15, feedback.)
 
 ### 3.7 Menu
 
@@ -220,7 +227,7 @@ R28. Conceptual data model, for Build to plan against:
 |---|---|
 | Exercise | name, body part, type |
 | Template | name; for each section, ordered entries (exercise, sets, start value or "same as last time") |
-| Workout | date, template used (if any), start and end time, Watch numbers (time, Active Calories, average heart rate); entries (section, exercise, ordered sets) |
+| Workout | date, template used (if any), start and end time, Watch numbers (time, Active Calories, average heart rate); entries (section, exercise, ordered sets, done, note; added 2026-12-15) |
 | Weight entry | date, weight |
 | Goals | three targets, enabled flags, week start day |
 | Settings | name, units |
@@ -257,7 +264,7 @@ R29. Every list and panel works by touch at iPhone portrait width, with buttons 
 - **From the intent:** meals, how I feel, cloud data and accounts, native iOS, automatic Watch data, an exercise catalog, voice entry, workout suggestions, points.
 - **Deferred in Design:**
   - a per-exercise history view (R21)
-  - recording left and right sides separately, for example "Rx10 Lx10" for Side Plank and Single Leg Calf Raises
+  - recording left and right sides separately, for example "Rx10 Lx10" for Side Plank and Single Leg Calf Raises (briefly moved into v1 on 2026-12-15, then deferred again at Rick's review of the screens; now a future intent in intent.md)
   - interval details for cardio
   - a data export
   - the Upper push, Upper pull and Full body templates
@@ -278,9 +285,16 @@ All by Rick unless noted.
 - Starter templates, sets, no default weight, and two templates only.
 - No export in v1.
 - Bodyweight rows show reps only (Claude; noted without a drawing).
+- 2026-12-15: left and right sides recorded separately was approved for v1, then pulled at the screen review: the design needs more careful thought. Deferred to a future intent (Rick).
+- 2026-12-15: notes are per exercise per workout, not per workout. They are training notes, not the "how I feel" notes of the meals intent (Rick).
+- 2026-12-15: Done in the set panel closes without saving the numbers shown (Rick).
 
 ## 8. Revision notes
 
+- 2026-12-15: R22 revised at Rick's request (success-measure week feedback): the button shows Save, Saved or Update for the chosen date; Delete entry; tap an entry to pick its date.
+- 2026-12-15: One side at a time removed again from R1, R11, R12 and R28 and returned to section 6 (Rick, screen review). Items 6 and 7 screens approved.
+- 2026-12-15: R1, R11, R12, R20 and R28 revised at Rick's request (success-measure week feedback): next-set row shows no numbers until saved, a Done button, exercise notes, and One side at a time with right and left values. Section 6 updated.
+- 2026-12-15: R20 revised at Rick's request (success-measure week feedback): Past workout adds a Delete workout text link with a confirm prompt.
 - 2026-12-14: R13 revised at Rick's request (feedback round 1): the section pencil's editor also adds exercises.
 - 2026-12-14: R16 revised at Rick's request (feedback round 1): the Finish pop-up adds a Discard workout text link.
 - 2026-12-14: R10 revised at Rick's request (feedback round 1): + opens the workout to set up, with the timer stopped and a Start workout button; after Start the button becomes Finish workout.

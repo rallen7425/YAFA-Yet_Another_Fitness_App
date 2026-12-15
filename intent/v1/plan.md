@@ -172,8 +172,25 @@ Every record gets a stable id (UUID) and updatedAt, ready for the cloud intent. 
 
 Everything listed as out of scope in spec section 6. No backend, no auth, no analytics.
 
+## 7b. Feedback round build (success-measure week, 2026-12-15)
+
+Builds the approved items in intent/v1/feedback.md: 1, 2, 3, 4, 6 and 7. Item 5 (one side at a time) and item 8 (timed countdown) are future intents, not built here. Screens: design/feedback-round/ (approved PNGs and a README, captured from the canvas row "Feedback round"); build and screenshot-check against these. Work goes straight to main as part of the initial build (plan section 2), failing test first for anything that fixes a bug.
+
+| Step | Item | Files | Tests |
+|---|---|---|---|
+| 1 Data | 1, 3, 4, 6 | `src/db/schema.ts` (workout entry gains optional `done` and `note`; not indexed, so no new Dexie version), `src/db/repo.ts` (`deleteWorkout` removes the workout and its sets in one transaction; `deleteWeight`; `setEntryDone`; `setEntryNote`) | Vitest: deleting a workout removes its sets and "Last" falls back to the session before; old entries without `done` or `note` read as not done and no note |
+| 2 Set panel | 2, 3, 4 | `src/components/log/SetPanel.tsx`, `src/domain/sets.ts` | Vitest: `nextSetMarker` returns none when done. Playwright: unsaved rows show number and Last in the placeholder grey and an empty Today; Save set N and Done are equal width; Done closes without saving and the log drops the marker; the note saves as typed and survives a reload |
+| 3 Log and Past workout | 3, 4 | `LogTable.tsx`, `src/screens/history/PastWorkout.tsx` | Playwright: a note shows on its own full-width line ("Note: ..."), wraps, and is not editable in the table; no note in the History list |
+| 4 Delete workout | 1 | `PastWorkout.tsx`, `Popup.tsx` | Playwright: the link asks first; Cancel keeps it; Delete removes it, opens History, and updates the week count and Home |
+| 5 Weight | 6 | `src/screens/weight/Weight.tsx` | Playwright: Saved (disabled) on a recorded date with the number unchanged; Update weight after a change; Save weight on a new date; Delete entry asks first; tapping an entry picks its date; opening on a day already recorded shows Saved |
+| 6 History | 7 | `src/screens/history/History.tsx` | Playwright: Weight and Workouts headings (h2) with a divider; week labels are h3 |
+| 7 Check and deploy | all | intent/v1/acceptance.md (R11, R12, R20, R22 rows) | Full Vitest and Playwright pass, screenshot checks against the canvas, 390px no sideways scroll; deploy the usual way and run Playwright against production |
+
+New colour: a danger red for Delete workout and Delete entry (#B42318 on white, passes contrast). Placeholder grey for unsaved set rows is the existing muted-label token (#8B93A0), accepted for placeholders.
+
 ## 8. Revision notes
 
+- 2026-12-15: Section 7b added: build steps for the approved feedback items 1, 2, 3, 4, 6 and 7 (Rick approved the spec wording and the canvas screens).
 - 2026-12-14: Build session wrapped up by Rick. Development of M0 to M6 is complete; Build formally closes after the success-measure week and its feedback round, run in a new session from SDLC.md "Resume here". Carried forward: F2 storage check, REVIEW.md before the first post-v1 PR.
 - 2026-12-14: M3, M4, M5 and M6 accepted by Rick. Build stays open for the success-measure week: Rick records live workouts and his bug and usability fixes are made directly on main as part of the initial build (section 2), logged in `intent/v1/feedback.md`. New intents after v1 use a branch and a pull request each. The 8-day storage check (F2) is carried forward past Build.
 - 2026-12-14: M6 phone checks (Rick): airplane mode and the keyboard over panels pass. The 8-day storage check (F2) is deferred, since it needs the app left unopened for 8 days and the success-measure week needs it opened; it is carried forward. The success-measure week starts now and is monitored.
