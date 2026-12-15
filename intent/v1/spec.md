@@ -165,13 +165,15 @@ R18. From the top, Home shows:
 
 R19. History shows:
 - **At the top**, a weight card: latest weight, change since the first entry and a trend line. Tap opens Weight.
-- **Below**, workouts grouped by week, newest first, with the weekly goal count (for example "3 of 5"). Each row shows the day, workout name, time, Active Calories and number of exercises.
+- **Below**, workouts grouped by week, newest first, with the weekly goal count (for example "3 of 5"). Each row shows the day, workout name, time, Active Calories and number of exercises (counting only exercises with saved sets; revised 2026-12-15, feedback).
 
 R20. Tapping a workout opens **Past workout**, the workout log reused read-only:
 - tiles for time, Active Calories and average heart rate at the top
 - the second column labeled with that date
 - Last means the session before it
 - an **Edit** button to fix mistakes with the same set panel
+- viewing shows only the exercises with saved sets (or cardio data); a section with none is hidden (Added 2026-12-15, feedback.)
+- **Edit** shows every exercise of that workout, including the empty ones, so a forgotten set can be recorded later. Each section header gets the edit pencil, as during a workout (R13), to remove, reorder or + Add exercise. Removing an exercise that has saved sets asks first and deletes its sets. Changes apply to that workout only, never to the template (R8). (Added 2026-12-15, feedback.)
 - exercise notes under each exercise and in its set panel. The History list does not show them. (Added 2026-12-15, feedback.)
 - a **Delete workout** text link at the bottom. It asks first: "Delete this workout? Its sets are removed and this can't be undone." Delete removes the workout and its sets and opens History. (Added 2026-12-15, feedback round.)
 
@@ -291,6 +293,7 @@ All by Rick unless noted.
 
 ## 8. Revision notes
 
+- 2026-12-15: R19 and R20 revised at Rick's request (workout 2 feedback, item 9): Past workout hides exercises with no sets when viewing; Edit shows them all, with section pencils to remove, reorder or add; History counts only logged exercises.
 - 2026-12-15: R22 revised at Rick's request (success-measure week feedback): the button shows Save, Saved or Update for the chosen date; Delete entry; tap an entry to pick its date.
 - 2026-12-15: One side at a time removed again from R1, R11, R12 and R28 and returned to section 6 (Rick, screen review). Items 6 and 7 screens approved.
 - 2026-12-15: R1, R11, R12, R20 and R28 revised at Rick's request (success-measure week feedback): next-set row shows no numbers until saved, a Done button, exercise notes, and One side at a time with right and left values. Section 6 updated.

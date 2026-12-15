@@ -196,8 +196,20 @@ As built (2026-12-15), where the build departs from or adds to the steps above:
 - The Weight entries become a list of buttons (was a table) with the selected date highlighted; the card is titled Entries, as on the canvas.
 - Screens were checked against design/feedback-round/ from the Playwright screenshots in `test-results/feedback-round/`.
 
+## 7c. Workout 2 feedback build (item 9, 2026-12-15)
+
+Builds item 9 in intent/v1/feedback.md (R19, R20). Screens: design/feedback-round/ files 7, 8 and 9. Straight to main as part of the initial build.
+
+| Step | Files | Tests |
+|---|---|---|
+| 1 Logged-only view | `src/screens/history/PastWorkout.tsx`, `LogTable.tsx` (a filter for entries with saved sets or cardio data; a section with none is hidden) | Vitest: the filter keeps exercises with sets or cardio data. Playwright: viewing hides an exercise with no sets and an empty section; Edit shows them again with the Log marker |
+| 2 Section pencils in Edit | `PastWorkout.tsx` reuses `SectionEditPanel` and `AddExercisePanel` with the workout's id; subtitle "Changes apply to this workout only." | Playwright: in Edit, remove an empty exercise (no prompt), remove one with sets (asks, then deletes its sets), reorder, + Add exercise; the template is unchanged (R8); "Last" for a removed exercise falls back to the session before |
+| 3 History count | `src/domain/history.ts` (or wherever the row count is built) | Vitest: the exercise count counts only exercises with saved sets |
+| 4 Check and deploy | intent/v1/acceptance.md (R19, R20 rows) | Full Vitest and Playwright pass, screenshot checks against files 7 to 9; deploy the usual way and run Playwright against production |
+
 ## 8. Revision notes
 
+- 2026-12-15: Section 7c added: build steps for item 9 from workout 2 (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7b built: approved by Rick (go-ahead to build), with the departures listed under "As built". 108 Vitest and 41 Playwright tests pass locally. Deployed to production at Rick's request (index-BKI7flui.js to index-Bm2xex-x.js; 9 deep routes 200; 41 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-15.
 - 2026-12-15: Section 7b added: build steps for the approved feedback items 1, 2, 3, 4, 6 and 7 (Rick approved the spec wording and the canvas screens).
 - 2026-12-14: Build session wrapped up by Rick. Development of M0 to M6 is complete; Build formally closes after the success-measure week and its feedback round, run in a new session from SDLC.md "Resume here". Carried forward: F2 storage check, REVIEW.md before the first post-v1 PR.
