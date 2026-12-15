@@ -214,11 +214,11 @@ As built (2026-12-15), where the build departs from or adds to the steps above:
 - "Last falls back" is tested at the data layer (repo Vitest) and in Playwright (a later workout shows no Last for the removed exercise).
 - `SectionEditPanel` takes a subtitle; `AddExercisePanel` gains a `workout` target ("Add to this workout", "In this workout"). `CardioPanel` takes `before`, so cardio added or changed in Edit prefills from the time before that workout (R20).
 - Screens checked against design/feedback-round/ 7 to 9 from the Playwright screenshots in `test-results/feedback-round/`.
-- 112 Vitest and 42 Playwright tests pass locally. Not yet deployed.
+- 112 Vitest and 42 Playwright tests pass locally. Deployed to production 2026-12-15 at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production).
 
 ## 8. Revision notes
 
-- 2026-12-15: Section 7c built, with the departures listed under "As built". 112 Vitest and 42 Playwright tests pass locally. Waiting on Rick's go-ahead to deploy.
+- 2026-12-15: Section 7c built, with the departures listed under "As built". 112 Vitest and 42 Playwright tests pass locally. Deployed to production at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production). Next: Rick tests item 9 on his iPhone.
 - 2026-12-15: Section 7c added: build steps for item 9 from workout 2 (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7b built: approved by Rick (go-ahead to build), with the departures listed under "As built". 108 Vitest and 41 Playwright tests pass locally. Deployed to production at Rick's request (index-BKI7flui.js to index-Bm2xex-x.js; 9 deep routes 200; 41 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-15.
 - 2026-12-15: Section 7b added: build steps for the approved feedback items 1, 2, 3, 4, 6 and 7 (Rick approved the spec wording and the canvas screens).
