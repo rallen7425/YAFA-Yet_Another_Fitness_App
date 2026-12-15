@@ -474,3 +474,88 @@ describe('History and Past workout (M4)', () => {
     expect(new Set(sets.map((s) => s.workoutId))).toEqual(new Set([a.id, b.id]))
   })
 })
+
+describe('feedback round 2 (items 1, 3, 4, 6)', () => {
+  async function recordBench(day: number, weight: number) {
+    const upper = await templateByName('Upper Body Strength')
+    const bench = await exerciseId('Bench Press')
+    const at = T0 + day * DAY
+    const w = await repo.startWorkout(upper.id, at)
+    await repo.saveSet({ workoutId: w.id, exerciseId: bench, setNo: 1, weight, reps: 10 }, at)
+    await repo.finishWorkout(w.id, {}, at + 3600_000)
+    return w
+  }
+
+  it('Delete workout removes it and its sets; Last falls back to the session before (R20)', async () => {
+    const bench = await exerciseId('Bench Press')
+    await recordBench(0, 90)
+    const second = await recordBench(2, 95)
+    await repo.deleteWorkout(second.id)
+    expect(await repo.getWorkout(second.id)).toBeUndefined()
+    expect(await repo.setsForWorkout(second.id)).toEqual([])
+    expect((await repo.lastSets(bench)).map((s) => s.weight)).toEqual([90])
+    expect((await repo.listFinishedWorkouts()).length).toBe(1)
+  })
+
+  it('Delete workout moves the template’s last use back to the workout before', async () => {
+    const first = await recordBench(0, 90)
+    const second = await recordBench(2, 95)
+    await repo.deleteWorkout(second.id)
+    expect((await templateByName('Upper Body Strength')).lastUsedAt).toBe(first.startedAt)
+    await repo.deleteWorkout(first.id)
+    expect((await templateByName('Upper Body Strength')).lastUsedAt).toBeUndefined()
+  })
+
+  it('Delete workout never removes the workout being recorded', async () => {
+    const w = await repo.startWorkout(undefined, T0)
+    await repo.deleteWorkout(w.id)
+    expect(await repo.getWorkout(w.id)).toBeDefined()
+  })
+
+  it('Done marks an exercise for today; a new set or Add set clears it (R12)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const bench = await exerciseId('Bench Press')
+    const w = await repo.startWorkout(upper.id, T0)
+    const entry = async () => (await repo.getWorkout(w.id))?.entries.find((e) => e.exerciseId === bench)
+    expect((await entry())?.done).toBeUndefined()
+    await repo.setEntryDone(w.id, bench, true)
+    expect((await entry())?.done).toBe(true)
+    await repo.saveSet({ workoutId: w.id, exerciseId: bench, setNo: 1, weight: 95, reps: 10 }, T0)
+    expect((await entry())?.done).toBeFalsy()
+    await repo.setEntryDone(w.id, bench, true)
+    // Editing a saved set keeps Done.
+    const [set] = await repo.setsForWorkout(w.id)
+    if (!set) throw new Error('no set')
+    await repo.saveSet({ ...set, reps: 11 }, T0)
+    expect((await entry())?.done).toBe(true)
+    await repo.setPlannedSets(w.id, bench, 3)
+    expect((await entry())?.done).toBeFalsy()
+  })
+
+  it('saves an exercise note as typed, and an empty note removes it (R11, R28)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const bench = await exerciseId('Bench Press')
+    const w = await repo.startWorkout(upper.id, T0)
+    const entry = async () => (await repo.getWorkout(w.id))?.entries.find((e) => e.exerciseId === bench)
+    await repo.setEntryNote(w.id, bench, 'Seat on 4. ')
+    expect((await entry())?.note).toBe('Seat on 4. ')
+    await repo.setEntryNote(w.id, bench, '')
+    expect((await entry())?.note).toBeUndefined()
+    // The template never gets the note (R8).
+    expect((await templateByName('Upper Body Strength')).entries.some((e) => 'note' in e)).toBe(false)
+  })
+
+  it('old entries with no done or note read as not done and no note', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const w = await repo.startWorkout(upper.id, T0)
+    const e = (await repo.getWorkout(w.id))?.entries[0]
+    expect(e?.done ?? false).toBe(false)
+    expect(e?.note ?? '').toBe('')
+  })
+
+  it('deletes a weight entry (R22)', async () => {
+    const e = await repo.saveWeight('2026-12-15', 214.6)
+    await repo.deleteWeight(e.id)
+    expect(await repo.listWeights()).toEqual([])
+  })
+})

@@ -1,13 +1,23 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Pencil } from 'lucide-react'
+import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { NumberField, PrimaryButton } from '../../components/Field'
 import { CardioPanel } from '../../components/log/CardioPanel'
 import { LogTable } from '../../components/log/LogTable'
 import { SetPanel } from '../../components/log/SetPanel'
-import { getSettings, getWorkout, lastSetsFor, listExercises, setPlannedSets, setsForWorkout, updateWatch } from '../../db/repo'
+import {
+  deleteWorkout,
+  getSettings,
+  getWorkout,
+  lastSetsFor,
+  listExercises,
+  setPlannedSets,
+  setsForWorkout,
+  updateWatch,
+} from '../../db/repo'
 import type { WatchSummary, Workout, WorkoutSet } from '../../db/schema'
 import { formatCount } from '../../domain/format'
 import { workoutMinutes } from '../../domain/goals'
@@ -61,6 +71,8 @@ export function PastWorkout() {
   const settings = useLiveQuery(getSettings)
   const [editing, setEditing] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const navigate = useNavigate()
   const close = () => setPanel(null)
 
   const ids = workout?.entries.map((e) => e.exerciseId) ?? []
@@ -77,6 +89,8 @@ export function PastWorkout() {
     return map
   }, [sets])
 
+  // After Delete workout the record is gone; History is already on its way.
+  if (workout === null && confirmDelete) return null
   if (workout === null || workout?.status === 'draft' || workout?.status === 'active') {
     return (
       <div className="pt-6">
@@ -190,7 +204,31 @@ export function PastWorkout() {
           ? 'Tap an exercise to fix a set. Changes save as you go. Tap Done when finished.'
           : 'Last shows the time before this workout. Tap Edit to fix a mistake.'}
       </p>
+      <div className="mt-4 flex justify-center">
+        <button
+          type="button"
+          onClick={() => setConfirmDelete(true)}
+          className="flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-semibold text-danger"
+        >
+          <Trash2 size={16} aria-hidden />
+          Delete workout
+        </button>
+      </div>
       {sheet}
+      {confirmDelete && (
+        <ConfirmDialog
+          title="Delete this workout?"
+          subtitle={`${workout.templateName} · ${formatDayDate(workout.startedAt)}`}
+          body="Its sets are removed and this can't be undone."
+          confirmLabel="Delete workout"
+          danger
+          equal
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={() => {
+            void deleteWorkout(workout.id).then(() => navigate(paths.history, { replace: true }))
+          }}
+        />
+      )}
     </div>
   )
 }

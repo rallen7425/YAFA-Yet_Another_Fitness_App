@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { deleteSet, saveSet } from '../../db/repo'
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
+import { deleteSet, saveSet, setEntryDone, setEntryNote } from '../../db/repo'
 import type { Exercise, SetValues, WorkoutEntry, WorkoutSet } from '../../db/schema'
 import { formatNumber, formatSet, type DisplayUnits } from '../../domain/format'
 import { panelRowCount, prefill } from '../../domain/sets'
@@ -105,11 +105,15 @@ function Stepper({
   )
 }
 
-/** Set panel (R12): Set | Last | Today, steppers prefilled from last time, Save set N. */
+/**
+ * Set panel (R12): Set | Last | Today with unsaved rows as grey placeholders,
+ * the exercise note, steppers prefilled from last time, Save set N and Done.
+ */
 export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAddSet, onClose, dateLabel }: Props) {
   const type = exercise.type
   const [editing, setEditing] = useState<number | null>(null)
   const [draft, setDraft] = useState<Draft>(() => toDraft(prefill(saved.length, saved, last, entry.start), units))
+  const [note, setNote] = useState(entry.note ?? '')
 
   const current = editing ?? saved.length
   const rows = panelRowCount(entry.sets, last.length, saved.length)
@@ -142,9 +146,19 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
     load(next.length, next)
   }
 
+  const changeNote = (text: string) => {
+    setNote(text)
+    void setEntryNote(workoutId, exercise.id, text)
+  }
+
+  // Done closes without saving the numbers shown (Rick, 2026-12-15). With nothing saved it just closes.
+  const done = async () => {
+    if (saved.length > 0) await setEntryDone(workoutId, exercise.id, true)
+    onClose()
+  }
+
   const set = (key: keyof Draft) => (v: string) => setDraft((d) => ({ ...d, [key]: v }))
   const weightUnit = type === 'Assisted' ? `${units.weight} assist` : units.weight
-  const preview = values ? formatSet(type, values, units) : ''
 
   return (
     <BottomSheet label="Sets" title={exercise.name} subtitle="Edit or delete any saved set" onClose={onClose}>
@@ -157,23 +171,25 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
             <span className="w-[88px]" />
           </div>
           {Array.from({ length: rows }, (_, k) => {
-            const isCurrent = k === current
-            const done = k < saved.length
-            const today = isCurrent ? preview : done && saved[k] ? formatSet(type, saved[k], units) : ''
+            const isSaved = k < saved.length
+            const savedSet = saved[k]
+            // Unsaved rows are placeholders (R12): number and Last in light grey, Today empty.
+            // The numbers to save show only in the steppers.
             const prev = last[k]
             return (
               <div
                 key={k}
                 data-testid={`set-row-${k + 1}`}
+                data-placeholder={isSaved ? undefined : ''}
                 className={`flex min-h-11 items-center border-t border-border px-3 text-[15px] tabular-nums ${
-                  isCurrent ? 'bg-primary-tint' : ''
-                }`}
+                  editing === k ? 'bg-primary-tint' : ''
+                } ${isSaved ? '' : 'text-muted-label'}`}
               >
                 <span className="w-[52px] font-bold">{k + 1}</span>
-                <span className="flex-1 text-muted-text">{prev ? formatSet(type, prev, units) : ''}</span>
-                <span className="flex-1 font-bold">{today}</span>
+                <span className={`flex-1 ${isSaved ? 'text-muted-text' : ''}`}>{prev ? formatSet(type, prev, units) : ''}</span>
+                <span className="flex-1 font-bold">{isSaved && savedSet ? formatSet(type, savedSet, units) : ''}</span>
                 <span className="flex w-[88px] justify-end">
-                  {done && (
+                  {isSaved && (
                     <>
                       <button
                         type="button"
@@ -207,6 +223,18 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
           </button>
         </div>
 
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-semibold text-muted-text">Note</span>
+          <input
+            value={note}
+            onChange={(e) => changeNote(e.target.value)}
+            placeholder="Add a note for today"
+            enterKeyHint="done"
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            className="min-h-11 rounded-input border border-border bg-surface px-3 text-base text-ink outline-none focus:border-primary"
+          />
+        </label>
+
         {(type === 'Weights' || type === 'Assisted') && (
           <Stepper
             label="weight"
@@ -225,9 +253,19 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
           <Stepper label="reps" inputLabel="Reps" unit="reps" value={draft.reps} step={1} onChange={set('reps')} />
         )}
 
-        <PrimaryButton large onClick={() => void save()} disabled={!values}>
-          Save set {current + 1}
-        </PrimaryButton>
+        <div className="grid grid-cols-2 gap-2.5">
+          <PrimaryButton large onClick={() => void save()} disabled={!values}>
+            Save set {current + 1}
+          </PrimaryButton>
+          <button
+            type="button"
+            onClick={() => void done()}
+            className="flex min-h-14 items-center justify-center gap-2 rounded-pill border border-border bg-surface text-[17px] font-semibold text-ink"
+          >
+            <Check size={18} strokeWidth={2.5} aria-hidden />
+            Done
+          </button>
+        </div>
       </div>
     </BottomSheet>
   )

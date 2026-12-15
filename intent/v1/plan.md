@@ -188,8 +188,17 @@ Builds the approved items in intent/v1/feedback.md: 1, 2, 3, 4, 6 and 7. Item 5 
 
 New colour: a danger red for Delete workout and Delete entry (#B42318 on white, passes contrast). Placeholder grey for unsaved set rows is the existing muted-label token (#8B93A0), accepted for placeholders.
 
+As built (2026-12-15), where the build departs from or adds to the steps above:
+- The delete prompts use `ConfirmDialog.tsx` (the existing alertdialog), not `Popup.tsx`. It gains an optional subtitle and equal-width buttons. The danger red is a `danger` token in `src/styles/index.css`, so the Delete template prompt moves from #C2412D to #B42318 too.
+- Done is cleared again by a new set saved or by + Add set, so the marker comes back when there is more to do. Editing a saved set keeps Done. Done with nothing saved does not mark the exercise.
+- `deleteWorkout` only deletes a saved workout (Discard covers one being recorded), and moves the template's last use back to the workout before, so + opens the right template.
+- The accessibility test leaves the placeholder rows (`data-placeholder`) out of the axe check, since #8B93A0 is below 4.5:1 and is accepted here for placeholders. The Weight list's selected row uses a darker teal (#1A6B65) for the change, to pass contrast on the highlight.
+- The Weight entries become a list of buttons (was a table) with the selected date highlighted; the card is titled Entries, as on the canvas.
+- Screens were checked against design/feedback-round/ from the Playwright screenshots in `test-results/feedback-round/`.
+
 ## 8. Revision notes
 
+- 2026-12-15: Section 7b built: approved by Rick (go-ahead to build), with the departures listed under "As built". 108 Vitest and 41 Playwright tests pass locally. Not yet deployed.
 - 2026-12-15: Section 7b added: build steps for the approved feedback items 1, 2, 3, 4, 6 and 7 (Rick approved the spec wording and the canvas screens).
 - 2026-12-14: Build session wrapped up by Rick. Development of M0 to M6 is complete; Build formally closes after the success-measure week and its feedback round, run in a new session from SDLC.md "Resume here". Carried forward: F2 storage check, REVIEW.md before the first post-v1 PR.
 - 2026-12-14: M3, M4, M5 and M6 accepted by Rick. Build stays open for the success-measure week: Rick records live workouts and his bug and usability fixes are made directly on main as part of the initial build (section 2), logged in `intent/v1/feedback.md`. New intents after v1 use a branch and a pull request each. The 8-day storage check (F2) is carried forward past Build.

@@ -2,7 +2,7 @@
 
 - Status: automated checks pass (2026-12-14). Phone checks: offline and keyboard pass; the storage check is deferred; the success-measure week is in progress.
 - Source: spec.md R1 to R29, plan.md section 5.
-- Run: `npm test` (Vitest, 100 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 37 tests). Both also run against production with `E2E_BASE_URL=https://yafa-fitness.vercel.app`.
+- Run: `npm test` (Vitest, 108 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 41 tests; updated 2026-12-15 for the feedback round). Both also run against production with `E2E_BASE_URL=https://yafa-fitness.vercel.app`.
 
 ## Requirements
 
@@ -18,18 +18,18 @@
 | R8 | Changes while recording never change the template | repo: "changing today’s list does not touch the template (R8)"; e2e: full workout test checks the template afterwards | Pass |
 | R9 | Starter templates loaded once, in Rick's order, 2 strength sets, 1 warm-up set, no weights | repo: seed tests; e2e: "seeds the starter templates on first open, without errors" | Pass |
 | R10 | + opens the log; set-up until Start; Start then Finish (revised in feedback round 1) | e2e: "sets up the workout before Start…", "saving a set before Start starts the workout" | Pass |
-| R11 | Exercise, Last, Today table, one line per set; long names on one line at 390px | e2e: "long names stay on one line and nothing scrolls sideways at 390px (R11)" | Pass |
-| R12 | Set panel: steppers prefilled from last time, Save set N, edit and delete, add set | e2e: full workout test; repo: "overwrites an edited set and renumbers after a delete (R12)"; sets unit tests | Pass |
+| R11 | Exercise, Last, Today table, one line per set; long names on one line at 390px; note on its own line; no marker once Done (2026-12-15) | e2e: "long names stay on one line and nothing scrolls sideways at 390px (R11)", "set panel: placeholder rows, Note, Save set N and Done" | Pass |
+| R12 | Set panel: steppers prefilled from last time, Save set N and Done, unsaved rows as placeholders, Note, edit and delete, add set (revised 2026-12-15) | e2e: full workout test, "set panel: placeholder rows, Note, Save set N and Done"; repo: "Done marks an exercise for today…", "saves an exercise note as typed…"; repo: "overwrites an edited set and renumbers after a delete (R12)"; sets unit tests | Pass |
 | R13 | Section pencil: remove, reorder (drag and buttons), add (revised in feedback round 1) | e2e: "drags an exercise in the section editor of the log (R13)", "the section pencil can add an exercise…"; repo: "moves and resizes by exercise…" | Pass |
 | R14 | Add exercise: section, body part filter, search, new exercise | e2e: full workout test; keyboard tests (log and template editor) | Pass |
 | R15 | Cardio panel: type, time, distance; Last by type | e2e: full workout test; repo: "cardio saves to the exercise for its type, and Last follows the type (R15)" | Pass |
 | R16 | Finish pop-up with optional Watch numbers; Keep going; Discard (revised in feedback round 1) | e2e: full workout test, "Discard workout throws away an unfinished workout"; repo: discard tests | Pass |
 | R17 | Saved sets survive closing the app | e2e: "keeps saved sets when the app is closed mid-workout (R17)"; repo: "keeps saved sets and resumes the active workout…" | Pass |
 | R18 | Home: weight row, goal rings, activity chart with toggle, latest workout with All | e2e: "Home shows weekly goal rings, the activity chart and the latest workout", "records weight on any day…" | Pass |
-| R19 | History: weight card with trend; workouts by week with "N of M" | e2e: "History groups workouts by week with the goal count…"; history unit tests | Pass |
-| R20 | Past workout: tiles, date column, Last is the session before, Edit with the same panels | e2e: same History test; repo: "Past workout: Last is the session before it…", "editing a set in a saved workout keeps it saved…" | Pass |
+| R19 | History: Weight and Workouts headings with a divider; weight card with trend; workouts by week with "N of M" | e2e: "History groups workouts by week with the goal count…", "History has Weight and Workouts headings with a divider"; history unit tests | Pass |
+| R20 | Past workout: tiles, date column, Last is the session before, Edit with the same panels, notes, Delete workout (2026-12-15) | e2e: same History test, "Past workout shows notes read-only and deletes a workout after asking"; repo: "Delete workout removes it and its sets…"; repo: "Past workout: Last is the session before it…", "editing a set in a saved workout keeps it saved…" | Pass |
 | R21 | No per-exercise history view | By design: no such route or screen exists | Pass |
-| R22 | Weight on any day, starts from the last entry, Save weight, recent entries with change | e2e: "records weight on any day; Home, History and the list follow"; repo: "keeps one weight per day, newest first (R22)" | Pass |
+| R22 | Weight on any day, starts from the last entry, Save / Saved / Update weight, Delete entry, tap an entry to pick its date (revised 2026-12-15) | e2e: "records weight on any day; Home, History and the list follow", "Weight: Save, Saved, Update and Delete entry follow the date"; repo: "keeps one weight per day, newest first (R22)" | Pass |
 | R23 | Menu items in order; tap outside closes | e2e: "the Menu lists its items in order, opens each, and closes when tapped outside (R23)"; BottomBar unit test | Pass |
 | R24 | Three goals with targets, on or off, week start; Home and History use them | e2e: "Weekly goals: targets, on/off and week start drive Home and History"; goals unit tests | Pass |
 | R25 | Weekly goals, Profile (name), Units, About (version and data line) | e2e: the Weekly goals, Units, and "Profile name greets on Home; About shows the version…" tests | Pass |

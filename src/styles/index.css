@@ -13,6 +13,9 @@
   --color-primary-hover: #2C56C4;
   --color-primary-tint: #EAF0FD;
 
+  /* Delete workout and Delete entry (feedback 2026-12-15); passes contrast on white. */
+  --color-danger: #B42318;
+
   --color-accent-coral: #F0714B;
   --color-accent-teal: #2FA9A0;
   --color-accent-gold: #E3A73A;

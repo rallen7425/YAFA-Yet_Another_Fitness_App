@@ -139,7 +139,8 @@ test('records weight on any day; Home, History and the list follow (R18, R19, R2
   await page.getByLabel('Date', { exact: true }).fill('2026-12-04')
   await page.getByLabel('Pounds', { exact: true }).fill('216')
   await page.getByRole('button', { name: 'Save weight' }).tap()
-  await expect(page.getByRole('status')).toContainText('Saved 216 lb for Fri, Dec 4')
+  await expect(page.getByRole('status')).toContainText('Recorded for Fri, Dec 4')
+  await expect(page.getByRole('button', { name: 'Saved' })).toBeDisabled()
 
   await page.getByLabel('Date', { exact: true }).fill('2026-12-11')
   // Starts from the last entry.
@@ -148,13 +149,13 @@ test('records weight on any day; Home, History and the list follow (R18, R19, R2
   await expect(page.getByLabel('Pounds', { exact: true })).toHaveValue('215.8')
   await page.getByLabel('Pounds', { exact: true }).fill('214.6')
   await page.getByRole('button', { name: 'Save weight' }).tap()
-  await expect(page.getByRole('status')).toContainText('Saved 214.6 lb for Fri, Dec 11')
+  await expect(page.getByRole('status')).toContainText('Recorded for Fri, Dec 11')
 
-  const list = page.getByRole('table', { name: 'Weight entries' })
-  await expect(list.getByRole('row').nth(1)).toContainText('Dec 11')
-  await expect(list.getByRole('row').nth(1)).toContainText('214.6')
-  await expect(list.getByRole('row').nth(1)).toContainText('−1.4')
-  await expect(list.getByRole('row').nth(2)).toContainText('216')
+  const list = page.getByRole('list', { name: 'Weight entries' })
+  await expect(list.getByRole('button').nth(0)).toContainText('Dec 11')
+  await expect(list.getByRole('button').nth(0)).toContainText('214.6')
+  await expect(list.getByRole('button').nth(0)).toContainText('−1.4')
+  await expect(list.getByRole('button').nth(1)).toContainText('216')
   await page.screenshot({ path: `${shots}/4-weight.png`, fullPage: true })
 
   await page.getByRole('link', { name: 'Back to Home' }).tap()

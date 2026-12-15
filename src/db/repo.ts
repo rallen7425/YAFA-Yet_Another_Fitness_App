@@ -280,15 +280,44 @@ export async function reorderWorkoutEntry(workoutId: string, fromId: string, toI
   })
 }
 
-/** "+ Add set": how many sets are planned for an exercise today (R12). */
-export async function setPlannedSets(workoutId: string, exerciseId: string, sets: number): Promise<void> {
+/** Changes one exercise in a workout's list, read inside the transaction. */
+async function patchEntry(
+  workoutId: string,
+  exerciseId: string,
+  patch: (e: WorkoutEntry) => WorkoutEntry,
+): Promise<void> {
   await db.transaction('rw', db.workouts, async () => {
     const workout = await db.workouts.get(workoutId)
-    if (!workout) return
+    if (!workout || !workout.entries.some((e) => e.exerciseId === exerciseId)) return
     await db.workouts.update(workoutId, {
-      entries: workout.entries.map((e) => (e.exerciseId === exerciseId ? { ...e, sets } : e)),
+      entries: workout.entries.map((e) => (e.exerciseId === exerciseId ? patch(e) : e)),
       updatedAt: Date.now(),
     })
+  })
+}
+
+function withoutDone(e: WorkoutEntry): WorkoutEntry {
+  const rest = { ...e }
+  delete rest.done
+  return rest
+}
+
+/** "+ Add set": how many sets are planned for an exercise today (R12). More sets means it is not done yet. */
+export async function setPlannedSets(workoutId: string, exerciseId: string, sets: number): Promise<void> {
+  await patchEntry(workoutId, exerciseId, (e) => ({ ...withoutDone(e), sets }))
+}
+
+/** Done in the set panel (R12): the exercise shows no next-set marker. */
+export async function setEntryDone(workoutId: string, exerciseId: string, done: boolean): Promise<void> {
+  await patchEntry(workoutId, exerciseId, (e) => (done ? { ...e, done: true } : withoutDone(e)))
+}
+
+/** The exercise note for this workout (R11, R12), saved as typed. Empty removes it. */
+export async function setEntryNote(workoutId: string, exerciseId: string, note: string): Promise<void> {
+  await patchEntry(workoutId, exerciseId, (e) => {
+    const rest = { ...e }
+    delete rest.note
+    return note.trim() ? { ...rest, note } : rest
   })
 }
 
@@ -371,6 +400,31 @@ export async function discardWorkout(id: string): Promise<void> {
   })
 }
 
+/**
+ * Delete workout (R20, feedback 2026-12-15): removes a saved workout and its
+ * sets. The template's last use moves back to the workout before, if any.
+ * A workout being recorded is never deleted here (Discard covers it).
+ */
+export async function deleteWorkout(id: string): Promise<void> {
+  await db.transaction('rw', db.workouts, db.sets, db.templates, async () => {
+    const workout = await db.workouts.get(id)
+    if (!workout || workout.status !== 'done') return
+    await db.sets.where('workoutId').equals(id).delete()
+    await db.workouts.delete(id)
+    const templateId = workout.templateId
+    if (!templateId) return
+    const template = await db.templates.get(templateId)
+    if (!template) return
+    const previous = await db.workouts
+      .filter((w) => w.status === 'done' && w.templateId === templateId)
+      .toArray()
+    const lastUsedAt = previous.reduce<number | undefined>((m, w) => (m === undefined || w.startedAt > m ? w.startedAt : m), undefined)
+    const updated = { ...template, lastUsedAt }
+    if (lastUsedAt === undefined) delete updated.lastUsedAt
+    await db.templates.put(updated)
+  })
+}
+
 /** Watch numbers can be fixed later from Past workout (R20). */
 export async function updateWatch(id: string, watch: WatchSummary): Promise<void> {
   await db.workouts.update(id, { watch, updatedAt: Date.now() })
@@ -395,6 +449,13 @@ export async function saveSet(input: SaveSetInput, now = Date.now()): Promise<Wo
     const workout = await db.workouts.get(input.workoutId)
     if (workout?.status === 'draft') await beginWorkout(workout.id, now)
     const existing = input.id ? await db.sets.get(input.id) : undefined
+    // A new set means the exercise is not done yet (R12); editing a saved set keeps Done.
+    if (!existing && workout?.entries.some((e) => e.exerciseId === input.exerciseId && e.done)) {
+      await db.workouts.update(workout.id, {
+        entries: workout.entries.map((e) => (e.exerciseId === input.exerciseId ? withoutDone(e) : e)),
+        updatedAt: now,
+      })
+    }
     const set: WorkoutSet = {
       ...input,
       id: existing?.id ?? newId(),

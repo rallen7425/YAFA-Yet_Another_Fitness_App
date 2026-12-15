@@ -59,40 +59,51 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
             const prev = last.get(ex.id) ?? []
             const isCardio = ex.type === 'Cardio'
             const cl = isCardio ? cardioLabel(ex.name) : undefined
-            const marker = dateLabel ? null : isCardio ? (saved.length ? null : 'Log') : nextSetMarker(saved.length, entry.sets)
+            const cardioMarker = saved.length ? null : 'Log'
+            const marker = dateLabel ? null : isCardio ? cardioMarker : nextSetMarker(saved.length, entry.sets, entry.done)
             const Row = onOpen ? 'button' : 'div'
             return (
               <Row
                 key={`${entry.exerciseId}-${index}`}
                 data-testid="log-row"
                 {...(onOpen ? { type: 'button' as const, onClick: () => onOpen(index) } : {})}
-                className="flex min-h-11 w-full items-start gap-1.5 border-t border-border bg-surface px-3 py-2.5 text-left text-ink"
+                className="flex min-h-11 w-full flex-col gap-1 border-t border-border bg-surface px-3 py-2.5 text-left text-ink"
               >
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="h-6 truncate text-[15px] leading-6 font-semibold" data-testid="exercise-name">
-                    {cl ? cl.title : ex.name}
+                <span className="flex w-full items-start gap-1.5">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="h-6 truncate text-[15px] leading-6 font-semibold" data-testid="exercise-name">
+                      {cl ? cl.title : ex.name}
+                    </span>
+                    {cl?.sub && <span className="h-6 text-xs leading-6 text-muted-text">{cl.sub}</span>}
                   </span>
-                  {cl?.sub && <span className="h-6 text-xs leading-6 text-muted-text">{cl.sub}</span>}
-                </span>
-                <span className={col}>
-                  {(isCardio ? prev.slice(0, 1).flatMap((s) => cardioLines(s, units)) : prev.map((s) => formatSet(ex.type, s, units))).map(
-                    (t, i) => (
+                  <span className={col}>
+                    {(isCardio
+                      ? prev.slice(0, 1).flatMap((s) => cardioLines(s, units))
+                      : prev.map((s) => formatSet(ex.type, s, units))
+                    ).map((t, i) => (
                       <span key={i} className={`${line} text-muted-text`}>
                         {t}
                       </span>
-                    ),
-                  )}
-                </span>
-                <span className={col}>
-                  {(isCardio ? saved.slice(0, 1).flatMap((s) => cardioLines(s, units)) : saved.map((s) => formatSet(ex.type, s, units))).map(
-                    (t, i) => (
+                    ))}
+                  </span>
+                  <span className={col}>
+                    {(isCardio
+                      ? saved.slice(0, 1).flatMap((s) => cardioLines(s, units))
+                      : saved.map((s) => formatSet(ex.type, s, units))
+                    ).map((t, i) => (
                       <span key={i} className={`${line} font-bold`}>
                         {t}
                       </span>
-                    ),
-                  )}
-                  {marker && <Marker text={marker} />}
+                    ))}
+                    {marker && <Marker text={marker} />}
+                  </span>
                 </span>
+                {entry.note?.trim() && (
+                  // R11: the note on its own line across the row, wrapping. Edited only in the set panel.
+                  <span data-testid="exercise-note" className="text-xs leading-[18px] break-words text-muted-text">
+                    <span className="font-bold text-ink">Note:</span> {entry.note.trim()}
+                  </span>
+                )}
               </Row>
             )
           })}

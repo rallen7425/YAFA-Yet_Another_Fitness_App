@@ -29,7 +29,12 @@ async function recordOne(page: Page) {
 /** R29 checks on what is on screen now: axe (WCAG 2 A and AA, contrast included), 44px targets, 16px inputs, no sideways scroll. */
 async function check(page: Page, where: string) {
   await page.waitForTimeout(350) // let sheets finish sliding in
-  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  // Unsaved set rows are placeholders in the lighter grey #8B93A0, accepted in plan 7b
+  // (feedback 2026-12-15); they hold no information that is not in the steppers.
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .exclude('[data-placeholder]')
+    .analyze()
   const problems = axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
   expect.soft(problems, `axe on ${where}`).toEqual([])
 

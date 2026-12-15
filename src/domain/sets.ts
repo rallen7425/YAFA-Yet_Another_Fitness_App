@@ -34,9 +34,13 @@ export function prefill(
   return start.kind === 'value' ? { ...base, ...valuesOf(start) } : base
 }
 
-/** The dashed marker in the Today column: "Log", "Set N", or none once the planned sets are done. */
-export function nextSetMarker(savedCount: number, planned: number): string | null {
-  if (savedCount >= planned) return null
+/**
+ * The dashed marker in the Today column: "Log", "Set N", or none once the
+ * planned sets are saved or the exercise is marked Done (R12). Done with
+ * nothing saved still shows Log.
+ */
+export function nextSetMarker(savedCount: number, planned: number, done = false): string | null {
+  if (savedCount >= planned || (done && savedCount > 0)) return null
   return savedCount === 0 ? 'Log' : `Set ${savedCount + 1}`
 }
 

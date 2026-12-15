@@ -36,6 +36,12 @@ describe('set panel (R12)', () => {
     expect(nextSetMarker(2, 2)).toBeNull()
   })
 
+  it('shows no marker once the exercise is marked Done, unless nothing is saved yet (R11, R12)', () => {
+    expect(nextSetMarker(1, 3, true)).toBeNull()
+    expect(nextSetMarker(1, 3, false)).toBe('Set 2')
+    expect(nextSetMarker(0, 2, true)).toBe('Log')
+  })
+
   it('always offers one more row than saved in the panel', () => {
     expect(panelRowCount(2, 3, 0)).toBe(3)
     expect(panelRowCount(2, 0, 2)).toBe(3)

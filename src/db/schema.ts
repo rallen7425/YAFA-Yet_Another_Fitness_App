@@ -73,6 +73,10 @@ export interface WorkoutEntry {
   /** Sets planned for today, copied from the template. The log can add more. */
   sets: number
   start: StartWith
+  /** Done in the set panel (R12, feedback 2026-12-15): no next-set marker. Missing on older records means not done. */
+  done?: boolean
+  /** Free-text note for this exercise today (R11, feedback 2026-12-15). Missing means no note. */
+  note?: string
 }
 
 export interface WatchSummary {

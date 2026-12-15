@@ -7,7 +7,9 @@ import { exerciseCounts, formatShortDate, formatWeekday, groupByWeek, workoutSum
 import { useNow } from '../../hooks/useNow'
 import { paths } from '../../routes'
 
-/** History (R19): weight card, then finished workouts by week with the weekly goal count. */
+const sectionTitle = 'm-0 font-display text-[22px] font-bold tracking-[-0.01em]'
+
+/** History (R19): Weight with its card, a divider, then Workouts by week with the weekly goal count. */
 export function History() {
   const now = useNow()
   const settings = useLiveQuery(getSettings)
@@ -24,8 +26,19 @@ export function History() {
       <header className="pt-5 pb-1.5">
         <h1 className="m-0 font-display text-[28px] font-bold tracking-[-0.02em]">History</h1>
       </header>
-      <div className="flex flex-col gap-2.5 pt-1.5">
+      <section aria-labelledby="history-weight" className="flex flex-col gap-2.5 pt-1.5">
+        <h2 id="history-weight" className={sectionTitle}>
+          Weight
+        </h2>
         <WeightTrendCard entries={weights} units={settings.units} now={now} />
+      </section>
+
+      <hr className="-mx-4 my-5 border-0 border-t border-border" />
+
+      <section aria-labelledby="history-workouts" className="flex flex-col gap-2.5">
+        <h2 id="history-workouts" className={sectionTitle}>
+          Workouts
+        </h2>
 
         {weeks.length === 0 && (
           <p className="m-0 rounded-card border border-border bg-surface px-4 py-4 text-[15px] text-muted-text">
@@ -39,9 +52,9 @@ export function History() {
           return (
             <section key={week.start} aria-labelledby={headingId} className="flex flex-col gap-2.5">
               <div className="flex items-end justify-between px-1 pt-1">
-                <h2 id={headingId} className="m-0 text-[13px] font-bold tracking-[0.08em] text-muted-text uppercase">
+                <h3 id={headingId} className="m-0 text-[13px] font-bold tracking-[0.08em] text-muted-text uppercase">
                   {week.label}
-                </h2>
+                </h3>
                 <span className="text-xs text-muted-text">{count}</span>
               </div>
               <ul className="m-0 list-none overflow-hidden rounded-2xl border border-border bg-surface p-0">
@@ -68,7 +81,7 @@ export function History() {
           )
         })}
         {weeks.length > 0 && <p className="m-0 text-xs text-muted-text">Tap a workout to see its table.</p>}
-      </div>
+      </section>
     </div>
   )
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChevronLeft } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import { TrendLine } from '../../components/charts'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { PrimaryButton } from '../../components/Field'
-import { getSettings, listWeights, saveWeight } from '../../db/repo'
+import { deleteWeight, getSettings, listWeights, saveWeight } from '../../db/repo'
 import type { Settings, WeightEntry } from '../../db/schema'
 import { formatNumber, signed } from '../../domain/format'
 import {
@@ -30,7 +31,11 @@ const RANGES: { key: WeightRange; label: string }[] = [
   { key: 'all', label: 'All' },
 ]
 
-/** Weight (R22): record weight on any day, starting from the last entry; progress chart; recent entries. */
+/**
+ * Weight (R22): record weight on any day, starting from the last entry. The
+ * button follows the chosen date: Save weight, Saved (unchanged) or Update
+ * weight; a recorded date can be deleted. Progress chart; entries to pick.
+ */
 export function Weight() {
   const settings = useLiveQuery(getSettings)
   const weights = useLiveQuery(listWeights)
@@ -47,21 +52,25 @@ function WeightScreen({ settings, weights }: { settings: Settings; weights: Weig
   const today = dayKey(now)
 
   const [date, setDate] = useState(today)
-  const [value, setValue] = useState(stats.latest ? formatNumber(shown(stats.latest.lb)) : '')
-  const [saved, setSaved] = useState<string | null>(null)
+  const [value, setValue] = useState(() => {
+    // Opening on a day already recorded shows that entry, Saved.
+    const start = weights.find((e) => e.date === today) ?? stats.latest
+    return start ? formatNumber(shown(start.lb)) : ''
+  })
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [range, setRange] = useState<WeightRange>('10wk')
   const [showAll, setShowAll] = useState(false)
 
   const n = Number.parseFloat(value)
   const valid = Number.isFinite(n) && n > 0 && !!date
-  const change = (v: string) => {
-    setValue(v.replace(/[^0-9.]/g, ''))
-    setSaved(null)
-  }
+  const change = (v: string) => setValue(v.replace(/[^0-9.]/g, ''))
+  const recorded = weights.find((e) => e.date === date)
+  const dayLabel = date ? formatDayDate(dayKeyToTime(date)) : ''
+  // new: no entry for the date. saved: recorded and unchanged. changed: recorded, number changed.
+  const state = !recorded ? 'new' : valid && n === shown(recorded.lb) ? 'saved' : 'changed'
   const bump = (by: number) => change(formatNumber(Math.max(0, (Number.isFinite(n) ? n : 0) + by)))
   const pickDate = (d: string) => {
     setDate(d)
-    setSaved(null)
     // A day already recorded starts from its own entry, to fix it.
     const existing = weights.find((e) => e.date === d)
     if (existing) setValue(formatNumber(shown(existing.lb)))
@@ -69,7 +78,10 @@ function WeightScreen({ settings, weights }: { settings: Settings; weights: Weig
   const save = async () => {
     if (!valid) return
     await saveWeight(date, fromDisplayWeight(n, unit))
-    setSaved(`Saved ${formatNumber(n)} ${unit} for ${formatDayDate(dayKeyToTime(date))}`)
+  }
+  const pickEntry = (d: string) => {
+    pickDate(d)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const points = weightsInRange(weights, range, now).map((e) => ({ label: formatShortDate(dayKeyToTime(e.date)), value: shown(e.lb) }))
@@ -127,20 +139,44 @@ function WeightScreen({ settings, weights }: { settings: Settings; weights: Weig
               +
             </button>
           </div>
-          <p className="m-0 text-center text-[13px] text-muted-text">
-            {stats.latest
-              ? `Starts at your last entry, ${formatNumber(shown(stats.latest.lb))} ${unit}. Tap the number to type.`
-              : 'Tap the number to type your weight.'}
-          </p>
-          {saved && (
+          {state === 'saved' ? (
             <p role="status" className="m-0 flex items-center justify-center gap-1.5 text-sm font-semibold text-[#1F7A73]">
               <Check size={16} aria-hidden />
-              {saved}
+              Recorded for {dayLabel}
+            </p>
+          ) : (
+            <p role="status" className="m-0 text-center text-[13px] text-muted-text">
+              {recorded
+                ? `Recorded for ${dayLabel} as ${formatNumber(shown(recorded.lb))} ${unit}. Tap Update to change it.`
+                : stats.latest
+                  ? `Starts at your last entry, ${formatNumber(shown(stats.latest.lb))} ${unit}. Tap the number to type.`
+                  : 'Tap the number to type your weight.'}
             </p>
           )}
-          <PrimaryButton onClick={() => void save()} disabled={!valid}>
-            Save weight
-          </PrimaryButton>
+          {state === 'saved' ? (
+            <button
+              type="button"
+              disabled
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-pill bg-mist text-base font-semibold text-muted-text"
+            >
+              <Check size={18} aria-hidden />
+              Saved
+            </button>
+          ) : (
+            <PrimaryButton onClick={() => void save()} disabled={!valid}>
+              {state === 'changed' ? 'Update weight' : 'Save weight'}
+            </PrimaryButton>
+          )}
+          {recorded && (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="mx-auto flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-semibold text-danger"
+            >
+              <Trash2 size={16} aria-hidden />
+              Delete entry
+            </button>
+          )}
         </section>
 
         {stats.latest && (
@@ -198,39 +234,40 @@ function WeightScreen({ settings, weights }: { settings: Settings; weights: Weig
 
         {rows.length > 0 && (
           <section aria-labelledby="weight-history" className={card}>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h2 id="weight-history" className={cardTitle}>
-                History
+                Entries
               </h2>
-              <span className="text-xs text-muted-text">
-                {showAll ? 'All entries' : `Last ${Math.min(10, rows.length)} ${rows.length === 1 ? 'entry' : 'entries'}`} · {unit}
-              </span>
+              <span className="text-xs text-muted-text">Tap one to edit or delete · {unit}</span>
             </div>
-            <table aria-label="Weight entries" className="w-full border-collapse text-[15px] tabular-nums">
-              <thead>
-                <tr className="text-left text-xs text-muted-text">
-                  <th scope="col" className="pb-1 font-semibold">Day</th>
-                  <th scope="col" className="pb-1 font-semibold">Date</th>
-                  <th scope="col" className="pb-1 text-right font-semibold">Weight</th>
-                  <th scope="col" className="pb-1 text-right font-semibold">Change</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map(({ entry, change: c }) => {
-                  const t = dayKeyToTime(entry.date)
-                  return (
-                    <tr key={entry.id} className="border-t border-border">
-                      <td className="py-2 text-muted-text">{formatWeekday(t)}</td>
-                      <td className="py-2">{formatShortDate(t)}</td>
-                      <td className="py-2 text-right font-semibold">{formatNumber(shown(entry.lb))}</td>
-                      <td className={`py-2 text-right ${c !== undefined && c < 0 ? 'font-semibold text-[#1F7A73]' : 'text-muted-text'}`}>
+            <ul aria-label="Weight entries" className="m-0 -mx-2 flex list-none flex-col p-0">
+              {visibleRows.map(({ entry, change: c }, i) => {
+                const t = dayKeyToTime(entry.date)
+                const selected = entry.date === date
+                return (
+                  <li key={entry.id} className={i ? 'border-t border-border' : ''}>
+                    <button
+                      type="button"
+                      aria-current={selected ? 'true' : undefined}
+                      onClick={() => pickEntry(entry.date)}
+                      className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left text-[15px] tabular-nums text-ink ${
+                        selected ? 'bg-primary-tint' : ''
+                      }`}
+                    >
+                      <span className="w-9 text-muted-text">{formatWeekday(t)}</span>
+                      <span className="flex-1">{formatShortDate(t)}</span>
+                      <span className="font-semibold">{formatNumber(shown(entry.lb))}</span>
+                      <span
+                        className={`w-12 text-right ${c !== undefined && c < 0 ? 'font-semibold text-[#1A6B65]' : 'text-muted-text'}`}
+                      >
                         {c !== undefined ? signed(toDisplayWeight(c, unit)) : ''}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+                      </span>
+                      <ChevronRight size={16} aria-hidden className="shrink-0 text-muted-text" />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
             {rows.length > 10 && (
               <button type="button" onClick={() => setShowAll((s) => !s)} className="min-h-11 text-[15px] font-semibold text-primary">
                 {showAll ? 'Show recent entries' : 'View older entries'}
@@ -239,6 +276,20 @@ function WeightScreen({ settings, weights }: { settings: Settings; weights: Weig
           </section>
         )}
       </div>
+      {confirmDelete && recorded && (
+        <ConfirmDialog
+          title={`Delete the weight for ${dayLabel}?`}
+          body={`${formatNumber(shown(recorded.lb))} ${unit}. This can't be undone.`}
+          confirmLabel="Delete entry"
+          danger
+          equal
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={() => {
+            setConfirmDelete(false)
+            void deleteWeight(recorded.id)
+          }}
+        />
+      )}
     </div>
   )
 }
