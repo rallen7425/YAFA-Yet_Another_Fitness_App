@@ -559,3 +559,36 @@ describe('feedback round 2 (items 1, 3, 4, 6)', () => {
     expect(await repo.listWeights()).toEqual([])
   })
 })
+
+describe('Past workout Edit (R20, item 9)', () => {
+  async function recordBench(day: number, weight: number) {
+    const upper = await templateByName('Upper Body Strength')
+    const bench = await exerciseId('Bench Press')
+    const at = T0 + day * DAY
+    const w = await repo.startWorkout(upper.id, at)
+    await repo.saveSet({ workoutId: w.id, exerciseId: bench, setNo: 1, weight, reps: 10 }, at)
+    await repo.finishWorkout(w.id, {}, at + 3600_000)
+    return w
+  }
+
+  it('removing an exercise from a saved workout deletes its sets; Last falls back; the workout stays saved; the template is unchanged (R8)', async () => {
+    const bench = await exerciseId('Bench Press')
+    const press = await exerciseId('Overhead DB Press')
+    const before = structuredClone(await templateByName('Upper Body Strength'))
+    await recordBench(0, 90)
+    const second = await recordBench(2, 95)
+
+    await repo.removeEntry(second.id, bench)
+    await repo.removeEntry(second.id, press)
+    const after = await repo.getWorkout(second.id)
+    expect(after?.status).toBe('done')
+    expect(after?.entries.some((e) => e.exerciseId === bench || e.exerciseId === press)).toBe(false)
+    expect(await repo.setsForWorkout(second.id)).toEqual([])
+    expect((await repo.lastSets(bench)).map((s) => s.weight)).toEqual([90])
+
+    await repo.addEntry(second.id, press, 'Strength')
+    expect((await repo.getWorkout(second.id))?.entries.some((e) => e.exerciseId === press)).toBe(true)
+    const template = await templateByName('Upper Body Strength')
+    expect(template.entries).toEqual(before.entries)
+  })
+})

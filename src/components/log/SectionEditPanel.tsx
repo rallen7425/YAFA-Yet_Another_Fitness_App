@@ -21,6 +21,8 @@ interface Props {
   /** Opens Add exercise for this section (or the cardio panel). */
   onAdd: () => void
   onClose: () => void
+  /** Whose list changes: today's in a live workout, or a past workout's (R20). */
+  subtitle?: string
 }
 
 const iconBtn =
@@ -104,11 +106,20 @@ function Row({
   )
 }
 
-/** The section pencil (R13): drag, move up or down, remove, or add, for today only. */
-export function SectionEditPanel({ section, items, onMove, onReorder, onRemove, onAdd, onClose }: Props) {
+/** The section pencil (R13): drag, move up or down, remove, or add, for this workout only. */
+export function SectionEditPanel({
+  section,
+  items,
+  onMove,
+  onReorder,
+  onRemove,
+  onAdd,
+  onClose,
+  subtitle = 'Changes apply to today only.',
+}: Props) {
   const [confirming, setConfirming] = useState<string | null>(null)
   return (
-    <BottomSheet label={`Edit ${section}`} title={section} subtitle="Changes apply to today only." onClose={onClose}>
+    <BottomSheet label={`Edit ${section}`} title={section} subtitle={subtitle} onClose={onClose}>
       <div className="mb-3.5 overflow-hidden rounded-[14px] border border-border">
         <SortableGroup ids={items.map((i) => i.exerciseId)} onReorder={onReorder}>
           <ul className="m-0 list-none p-0">

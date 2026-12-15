@@ -13,8 +13,8 @@ import { BottomSheet } from '../BottomSheet'
 import { inputClass, PrimaryButton, Select } from '../Field'
 
 interface Props {
-  /** Where exercises go: today's list in the log, or a template in the editor. */
-  target: 'today' | 'template'
+  /** Where exercises go: today's list in the log, a past workout in Edit (R20), or a template in the editor. */
+  target: 'today' | 'workout' | 'template'
   /** Exercises already in the list; they cannot be added twice. */
   existingIds: ReadonlySet<string>
   /** Adds the chosen exercise to the list. */
@@ -51,7 +51,9 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
     await onPick(id, section)
     onClose()
   }
-  const where = target === 'today' ? 'today’s' : 'this template’s'
+  const where = { today: 'today’s', workout: 'this workout’s', template: 'this template’s' }[target]
+  const addLabel = { today: 'Add to today', workout: 'Add to this workout', template: 'Add to template' }[target]
+  const inList = { today: 'In today’s list', workout: 'In this workout', template: 'In this template' }[target]
 
   const addNew = async () => {
     const ex = await addExercise({ name: q, bodyPart: newBodyPart, type: newType })
@@ -120,7 +122,7 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
                     ))}
                   </Select>
                 </div>
-                <PrimaryButton compact onClick={() => void addNew()}>{target === 'today' ? 'Add to today' : 'Add to template'}</PrimaryButton>
+                <PrimaryButton compact onClick={() => void addNew()}>{addLabel}</PrimaryButton>
               </div>
             )}
             <div className="min-h-0 flex-1 overflow-y-auto">
@@ -137,7 +139,7 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
                       >
                         <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{e.name}</span>
                         <span className="shrink-0 text-[13px] text-muted-text">
-                          {already ? (target === 'today' ? 'In today’s list' : 'In this template') : `${bodyPart === 'All' ? `${e.bodyPart} · ` : ''}${e.type}`}
+                          {already ? inList : `${bodyPart === 'All' ? `${e.bodyPart} · ` : ''}${e.type}`}
                         </span>
                       </button>
                     </li>

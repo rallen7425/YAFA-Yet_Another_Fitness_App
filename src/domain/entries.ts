@@ -84,3 +84,13 @@ export function reorderEntry<T extends WorkoutEntry>(entries: readonly T[], from
   out.splice(to, 0, a)
   return out
 }
+
+/**
+ * Viewing a past workout (R20): only exercises with saved sets or cardio data
+ * (cardio is saved as a set too). A section left with none drops out.
+ */
+export function loggedOnly(groups: readonly SectionGroup[], loggedIds: ReadonlySet<string>): SectionGroup[] {
+  return groups
+    .map((g) => ({ ...g, items: g.items.filter(({ entry }) => loggedIds.has(entry.exerciseId)) }))
+    .filter((g) => g.items.length > 0)
+}

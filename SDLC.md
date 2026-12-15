@@ -19,7 +19,8 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 State on 2026-12-15, after workout 2:
 - Workout 2 logged: 2026-12-15, Upper Body Strength, on the 7b build. Success measure: 2 of 4 workouts.
 - Item 9 approved (spec wording and screens): Past workout hides exercises with no sets when viewing; Edit shows them all, with section pencils to remove, reorder or add; History counts only logged exercises.
-- Next: build plan.md section 7c in Claude Code against design/feedback-round/ files 7 to 9. Commit the doc changes first (feedback.md, spec.md, plan.md, SDLC.md, design/feedback-round/). Ask Rick before deploying.
+- Docs committed first (96bb13c). Plan section 7c built 2026-12-15: 112 Vitest and 42 Playwright tests pass locally; screens match design/feedback-round/ 7 to 9. Departures in plan.md 7c "As built".
+- Next: Rick's go-ahead to deploy (asset hash before and after, deep routes, Playwright against production), then Rick tests item 9 on his iPhone.
 
 State on 2026-12-15, feedback round from the first live workout:
 - 8 items logged in intent/v1/feedback.md. Approved for v1, with spec.md wording and canvas screens signed off by Rick: 1 Delete a past workout, 2 next-set row as a grey placeholder, 3 Done button, 4 exercise notes, 6 Weight Saved/Update/Delete, 7 History headers. Item 5 (one side at a time) pulled at the screen review and item 8 (timed countdown) both added to intent.md as future intents.

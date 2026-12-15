@@ -216,3 +216,79 @@ test('Weight: Save, Saved, Update and Delete entry follow the date (R22; item 6)
   await expect(page.getByRole('button', { name: 'Delete entry' })).toBeHidden()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('Past workout hides unlogged exercises; Edit shows them all with section pencils (R19, R20; item 9)', async ({ page }) => {
+  await page.clock.setFixedTime(day(15, 9))
+  await page.goto('/workout')
+  await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
+  await logRow(page, 'Bench Press').tap()
+  await saveBench(page, 1, '95', '10')
+  await saveBench(page, 2, '95', '8')
+  await sheet(page).getByRole('button', { name: 'Close' }).tap()
+  await logRow(page, 'Bend over DB Row').tap()
+  await saveBench(page, 1, '25', '15')
+  await sheet(page).getByRole('button', { name: 'Close' }).tap()
+  await finish(page)
+
+  // History counts only the two logged exercises, not the ten left empty.
+  const row = page.getByRole('region', { name: 'This week' }).getByRole('link').first()
+  await expect(row).toContainText('2 exercises')
+  await row.tap()
+
+  // Viewing: only logged exercises; Warm-up and Cardio have none and are hidden.
+  const log = page.getByRole('region', { name: 'Workout log' })
+  await expect(log.getByTestId('log-row')).toHaveCount(2)
+  await expect(log).not.toContainText('Overhead DB Press')
+  await expect(log).not.toContainText('Warm-up')
+  await expect(log).not.toContainText('Cardio')
+  await expect(log.getByRole('button')).toHaveCount(0)
+  await expect(page.getByText('Exercises you did not log are hidden; tap Edit to see them all.')).toBeVisible()
+  await page.screenshot({ path: `${shots}/7-past-workout-view.png`, fullPage: true })
+
+  // Edit: every exercise, the empty ones with Log, and a pencil on each section.
+  await page.getByRole('button', { name: 'Edit', exact: true }).tap()
+  await expect(log.getByTestId('log-row')).toHaveCount(12)
+  await expect(logRow(page, 'Overhead DB Press')).toContainText('Log')
+  await expect(logRow(page, 'Bench Press')).not.toContainText('Log')
+  for (const s of ['warm-up', 'strength', 'cardio']) await expect(page.getByRole('button', { name: `Edit ${s} list` })).toBeVisible()
+  await page.screenshot({ path: `${shots}/8-past-workout-edit.png`, fullPage: true })
+
+  await page.getByRole('button', { name: 'Edit strength list' }).tap()
+  const editor = page.getByRole('dialog', { name: 'Edit Strength' })
+  await expect(editor).toContainText('Changes apply to this workout only.')
+  await page.screenshot({ path: `${shots}/9-past-workout-section-pencil.png` })
+
+  // An empty exercise goes with no prompt.
+  await editor.getByRole('button', { name: 'Remove Overhead DB Press' }).tap()
+  await expect(editor).not.toContainText('Overhead DB Press')
+  // One with sets asks first, then deletes its sets.
+  await editor.getByRole('button', { name: 'Remove Bend over DB Row' }).tap()
+  await expect(editor).toContainText('Remove Bend over DB Row and its 1 saved set?')
+  await editor.getByRole('button', { name: 'Remove', exact: true }).tap()
+  await expect(editor).not.toContainText('Bend over DB Row')
+  // Reorder, then + Add exercise, which comes back to the editor.
+  await editor.getByRole('button', { name: 'Move Bench Press down' }).tap()
+  await editor.getByRole('button', { name: 'Add exercise' }).tap()
+  const add = page.getByRole('dialog', { name: 'Add exercise' })
+  await add.getByLabel('Search or type a new exercise').fill('Goblet')
+  await add.getByRole('button', { name: /Goblet Squat/ }).tap()
+  await expect(editor).toContainText('Goblet Squat')
+  await editor.getByRole('button', { name: 'Done' }).tap()
+  const strength = log.getByTestId('exercise-name')
+  await expect(strength).toContainText(['Bicep Curls EZ Curl', 'Bench Press', 'Bench Dips - Bodyweight', 'Goblet Squat'])
+
+  // Done: back to viewing, with only Bench Press logged.
+  await page.getByRole('button', { name: 'Done', exact: true }).tap()
+  await expect(log.getByTestId('log-row')).toHaveCount(1)
+  await page.getByRole('link', { name: 'Back to History' }).tap()
+  await expect(page.getByRole('region', { name: 'This week' }).getByRole('link').first()).toContainText('1 exercise')
+
+  // The template is unchanged (R8), and Last for the removed row falls back to nothing.
+  await page.clock.setFixedTime(day(16, 9))
+  await page.goto('/workout')
+  await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
+  await expect(logRow(page, 'Overhead DB Press')).toBeVisible()
+  await expect(logRow(page, 'Bend over DB Row')).not.toContainText('25')
+  await expect(logRow(page, 'Bench Press')).toContainText('95 ×10')
+  await expect(page.getByRole('region', { name: 'Workout log' })).not.toContainText('Goblet Squat')
+})

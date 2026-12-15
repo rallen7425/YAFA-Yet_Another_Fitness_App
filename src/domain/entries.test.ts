@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Section, WorkoutEntry } from '../db/schema'
-import { groupBySection, insertEntry, mergeTemplate, moveEntry, removeEntryAt, reorderEntry } from './entries'
+import { groupBySection, insertEntry, loggedOnly, mergeTemplate, moveEntry, removeEntryAt, reorderEntry } from './entries'
 
 const e = (section: Section, exerciseId: string): WorkoutEntry => ({ section, exerciseId, sets: 1, start: { kind: 'last' } })
 const ids = (list: WorkoutEntry[]) => list.map((x) => x.exerciseId)
@@ -50,5 +50,18 @@ describe('today’s list (R13, R14)', () => {
     expect(ids(reorderEntry(list, 'w1', 'w3'))).toEqual(['w2', 'w3', 'w1', 's1'])
     expect(ids(reorderEntry(list, 'w1', 's1'))).toEqual(ids(list))
     expect(ids(reorderEntry(list, 'w1', 'missing'))).toEqual(ids(list))
+  })
+})
+
+describe('past workout view (R20)', () => {
+  it('keeps exercises with saved sets or cardio data, with their positions', () => {
+    const groups = loggedOnly(groupBySection(base), new Set(['w2', 'c1']))
+    expect(groups.map((g) => g.section)).toEqual(['Warm-up', 'Cardio'])
+    expect(groups.map((g) => g.items.map((i) => [i.entry.exerciseId, i.index]))).toEqual([[['w2', 1]], [['c1', 3]]])
+  })
+
+  it('hides a section left with no logged exercises', () => {
+    expect(loggedOnly(groupBySection(base), new Set(['s1'])).map((g) => g.section)).toEqual(['Strength'])
+    expect(loggedOnly(groupBySection(base), new Set())).toEqual([])
   })
 })

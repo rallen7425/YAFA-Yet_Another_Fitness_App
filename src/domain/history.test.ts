@@ -72,12 +72,20 @@ describe('History groups workouts by week, newest first (R19)', () => {
 })
 
 describe('workout rows', () => {
+  const set = (workoutId: string, exerciseId: string): WorkoutSet =>
+    ({ id: `${workoutId}${exerciseId}${Math.random()}`, workoutId, exerciseId, setNo: 1, savedAt: 0, updatedAt: 0 })
+
   it('counts the exercises with saved sets', () => {
-    const set = (workoutId: string, exerciseId: string): WorkoutSet =>
-      ({ id: `${workoutId}${exerciseId}${Math.random()}`, workoutId, exerciseId, setNo: 1, savedAt: 0, updatedAt: 0 })
     const counts = exerciseCounts([set('a', 'x'), set('a', 'x'), set('a', 'y'), set('b', 'x')])
     expect(counts.get('a')).toBe(2)
     expect(counts.get('b')).toBe(1)
+  })
+
+  it('counts only exercises with saved sets, not ones left empty in the list (R19, item 9)', () => {
+    // Workout c planned five exercises but only two have sets; d has none.
+    const counts = exerciseCounts([set('c', 'row'), set('c', 'row'), set('c', 'bench')])
+    expect(counts.get('c')).toBe(2)
+    expect(counts.get('d') ?? 0).toBe(0)
   })
 
   it('shows time, Active Calories and exercises, leaving out what is missing', () => {

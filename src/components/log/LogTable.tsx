@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import type { Exercise, WorkoutEntry, WorkoutSet } from '../../db/schema'
 import { cardioLabel } from '../../domain/cardio'
-import { groupBySection } from '../../domain/entries'
+import { groupBySection, loggedOnly } from '../../domain/entries'
 import { cardioLines, formatSet, type DisplayUnits } from '../../domain/format'
 import { nextSetMarker } from '../../domain/sets'
 import { SectionHeader } from './SectionHeader'
@@ -21,6 +21,8 @@ interface Props {
   onAdd?: () => void
   /** A past workout labels the second column with its date and shows no next-set markers (R20). */
   dateLabel?: string
+  /** Viewing a past workout: hide exercises with no saved sets and sections left empty (R20). */
+  loggedOnly?: boolean
 }
 
 const line = 'h-6 leading-6 whitespace-nowrap tabular-nums text-sm'
@@ -35,13 +37,14 @@ function Marker({ text }: { text: string }) {
 }
 
 /** One table: Exercise | Last | Today, one line per set (R11). */
-export function LogTable({ entries, exercises, today, last, units, onOpen, onEditSection, onAdd, dateLabel }: Props) {
-  const groups = groupBySection(entries)
+export function LogTable({ entries, exercises, today, last, units, onOpen, onEditSection, onAdd, dateLabel, loggedOnly: logged }: Props) {
+  const all = groupBySection(entries)
+  const groups = logged ? loggedOnly(all, new Set([...today].filter(([, s]) => s.length).map(([id]) => id))) : all
   return (
     <section aria-label="Workout log" className="overflow-hidden rounded-2xl border border-border bg-surface">
       {groups.length === 0 && (
         <p className="m-0 px-3 py-4 text-sm text-muted-text">
-          No exercises yet. Pick a template above, or add an exercise.
+          {logged ? 'No sets were logged. Tap Edit to add them.' : 'No exercises yet. Pick a template above, or add an exercise.'}
         </p>
       )}
       {groups.map((g, gi) => (
@@ -60,7 +63,9 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
             const isCardio = ex.type === 'Cardio'
             const cl = isCardio ? cardioLabel(ex.name) : undefined
             const cardioMarker = saved.length ? null : 'Log'
-            const marker = dateLabel ? null : isCardio ? cardioMarker : nextSetMarker(saved.length, entry.sets, entry.done)
+            // A past workout shows no next-set markers; in Edit an empty exercise shows Log (R20).
+            const pastMarker = onOpen && !saved.length ? 'Log' : null
+            const marker = dateLabel ? pastMarker : isCardio ? cardioMarker : nextSetMarker(saved.length, entry.sets, entry.done)
             const Row = onOpen ? 'button' : 'div'
             return (
               <Row

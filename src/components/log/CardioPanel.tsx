@@ -19,6 +19,8 @@ interface Props {
   todaySet?: WorkoutSet
   units: DisplayUnits
   onClose: () => void
+  /** A past workout: prefill from the time before it (R20). */
+  before?: number
 }
 
 interface Typed {
@@ -27,7 +29,7 @@ interface Typed {
 }
 
 /** Cardio panel (R15): type, time and distance, prefilled from the last time of that type. */
-export function CardioPanel({ workoutId, rowExerciseId, exerciseName, todaySet, units, onClose }: Props) {
+export function CardioPanel({ workoutId, rowExerciseId, exerciseName, todaySet, units, onClose, before }: Props) {
   const start = exerciseName ? parseCardio(exerciseName) : { kind: 'Treadmill' as const, treadmillWorkout: 'Walk' as const }
   const [kind, setKind] = useState<CardioKind>(start.kind)
   const [tw, setTw] = useState<TreadmillWorkout>(start.treadmillWorkout ?? 'Walk')
@@ -43,8 +45,8 @@ export function CardioPanel({ workoutId, rowExerciseId, exerciseName, todaySet, 
     if (!name) return null
     const ex = await findExerciseByName(name)
     if (!ex) return null
-    return (await lastSets(ex.id, { excludeWorkoutId: workoutId }))[0] ?? null
-  }, [name, workoutId])
+    return (await lastSets(ex.id, { excludeWorkoutId: workoutId, before }))[0] ?? null
+  }, [name, workoutId, before])
 
   // Today's numbers if this row is already saved as this type, else last time's.
   const sameAsToday = todaySet && exerciseName && exerciseName.toLowerCase() === key

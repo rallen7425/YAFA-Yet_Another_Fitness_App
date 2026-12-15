@@ -5,26 +5,38 @@ import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { NumberField, PrimaryButton } from '../../components/Field'
+import { AddExercisePanel } from '../../components/log/AddExercisePanel'
 import { CardioPanel } from '../../components/log/CardioPanel'
 import { LogTable } from '../../components/log/LogTable'
+import { SectionEditPanel } from '../../components/log/SectionEditPanel'
 import { SetPanel } from '../../components/log/SetPanel'
 import {
+  addEntry,
   deleteWorkout,
   getSettings,
   getWorkout,
   lastSetsFor,
   listExercises,
+  moveWorkoutEntry,
+  removeEntry,
+  reorderWorkoutEntry,
   setPlannedSets,
   setsForWorkout,
   updateWatch,
 } from '../../db/repo'
-import type { WatchSummary, Workout, WorkoutSet } from '../../db/schema'
+import type { Section, WatchSummary, Workout, WorkoutSet } from '../../db/schema'
 import { formatCount } from '../../domain/format'
 import { workoutMinutes } from '../../domain/goals'
 import { formatDayDate, formatShortDate } from '../../domain/history'
 import { paths } from '../../routes'
 
-type Panel = { kind: 'set'; index: number } | { kind: 'cardio'; index: number } | { kind: 'watch' }
+type Panel =
+  | { kind: 'set'; index: number }
+  // returnTo: opened from a section's pencil, so closing goes back to it.
+  | { kind: 'cardio'; index?: number; returnTo?: Section }
+  | { kind: 'add'; returnTo: Section }
+  | { kind: 'section'; section: Section }
+  | { kind: 'watch' }
 
 const opt = (s: string): number | undefined => (s === '' ? undefined : Number.parseInt(s, 10))
 const text = (n: number | undefined) => (n === undefined ? '' : String(n))
@@ -62,7 +74,10 @@ function Tile({ label, value }: { label: string; value: string }) {
   )
 }
 
-/** Past workout (R20): the log, read-only, with that day's sets, Last as the session before it, and Edit. */
+/**
+ * Past workout (R20): the log, read-only, with only the exercises logged that day,
+ * Last as the session before it, and Edit, which shows every exercise and the section pencils.
+ */
 export function PastWorkout() {
   const { id = '' } = useParams()
   const workout = useLiveQuery(async () => (await getWorkout(id)) ?? null, [id])
@@ -130,20 +145,60 @@ export function PastWorkout() {
         />
       )
   } else if (panel?.kind === 'cardio') {
-    const entry = workout.entries[panel.index]
+    const back = panel.returnTo
+    const entry = panel.index !== undefined ? workout.entries[panel.index] : undefined
     const ex = entry && exercises.get(entry.exerciseId)
-    if (ex)
-      sheet = (
-        <CardioPanel
-          key={`${panel.index}-${ex.id}`}
-          workoutId={workout.id}
-          rowExerciseId={ex.id}
-          exerciseName={ex.name}
-          todaySet={today.get(ex.id)?.[0]}
-          units={units}
-          onClose={close}
-        />
-      )
+    sheet = (
+      <CardioPanel
+        key={`${panel.index ?? 'new'}-${ex?.id ?? ''}`}
+        workoutId={workout.id}
+        rowExerciseId={ex?.id}
+        exerciseName={ex?.name}
+        todaySet={ex ? today.get(ex.id)?.[0] : undefined}
+        units={units}
+        before={workout.startedAt}
+        onClose={back ? () => setPanel({ kind: 'section', section: back }) : close}
+      />
+    )
+  } else if (panel?.kind === 'add') {
+    const back = panel.returnTo
+    sheet = (
+      <AddExercisePanel
+        target="workout"
+        existingIds={new Set(workout.entries.map((e) => e.exerciseId))}
+        onPick={(exId, section) => addEntry(workout.id, exId, section)}
+        exercises={exerciseList}
+        initialSection={back}
+        onClose={() => setPanel({ kind: 'section', section: back })}
+        onCardio={() => setPanel({ kind: 'cardio', returnTo: back })}
+      />
+    )
+  } else if (panel?.kind === 'section') {
+    // R20: the same section editor as a live workout (R13), for this workout only (R8).
+    const items = workout.entries.flatMap((e) => {
+      const ex = exercises.get(e.exerciseId)
+      return e.section === panel.section && ex
+        ? [{ exerciseId: ex.id, name: ex.name, savedCount: today.get(ex.id)?.length ?? 0 }]
+        : []
+    })
+    sheet = (
+      <SectionEditPanel
+        section={panel.section}
+        items={items}
+        subtitle="Changes apply to this workout only."
+        onMove={(exId, dir) => void moveWorkoutEntry(workout.id, exId, dir)}
+        onReorder={(from, to) => void reorderWorkoutEntry(workout.id, from, to)}
+        onRemove={(exId) => void removeEntry(workout.id, exId)}
+        onAdd={() =>
+          setPanel(
+            panel.section === 'Cardio'
+              ? { kind: 'cardio', returnTo: 'Cardio' }
+              : { kind: 'add', returnTo: panel.section },
+          )
+        }
+        onClose={close}
+      />
+    )
   } else if (panel?.kind === 'watch') {
     sheet = <WatchPanel workout={workout} onClose={close} />
   }
@@ -198,11 +253,13 @@ export function PastWorkout() {
         units={units}
         dateLabel={formatShortDate(workout.startedAt)}
         onOpen={editing ? openRow : undefined}
+        onEditSection={editing ? (section) => setPanel({ kind: 'section', section }) : undefined}
+        loggedOnly={!editing}
       />
       <p className="mx-0 mt-2 text-xs text-muted-text">
         {editing
-          ? 'Tap an exercise to fix a set. Changes save as you go. Tap Done when finished.'
-          : 'Last shows the time before this workout. Tap Edit to fix a mistake.'}
+          ? 'Tap an exercise to fix or add a set. Use a section pencil to remove, reorder or add exercises. Changes save as you go and never change the template. Tap Done when finished.'
+          : 'Last shows the time before this workout. Exercises you did not log are hidden; tap Edit to see them all.'}
       </p>
       <div className="mt-4 flex justify-center">
         <button
