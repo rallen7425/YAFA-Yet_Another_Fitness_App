@@ -18,8 +18,8 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 
 State on 2026-12-15, feedback round from the first live workout:
 - 8 items logged in intent/v1/feedback.md. Approved for v1, with spec.md wording and canvas screens signed off by Rick: 1 Delete a past workout, 2 next-set row as a grey placeholder, 3 Done button, 4 exercise notes, 6 Weight Saved/Update/Delete, 7 History headers. Item 5 (one side at a time) pulled at the screen review and item 8 (timed countdown) both added to intent.md as future intents.
-- Plan section 7b built 2026-12-15 (docs committed first): 108 Vitest and 41 Playwright tests pass locally, and the screens match design/feedback-round/. Departures are listed in plan.md 7b "As built". Not yet deployed.
-- Next: deploy with Rick's OK (asset hash before and after, deep routes, Playwright against production, record it in plan.md section 8), then Rick checks items 1, 2, 3, 4, 6 and 7 on his phone (reopen the Home Screen app to pick up the update).
+- Plan section 7b built 2026-12-15 (docs committed first): 108 Vitest and 41 Playwright tests pass locally, and the screens match design/feedback-round/. Departures are listed in plan.md 7b "As built". Deployed to production 2026-12-15 at Rick's request (index-BKI7flui.js to index-Bm2xex-x.js; 9 deep routes 200; 41 Playwright tests pass against production).
+- Next: Rick checks items 1, 2, 3, 4, 6 and 7 on his phone (reopen the Home Screen app to pick up the update), then records workout 2.
 - Workout 1 logged: 2026-12-14, Lower Body Strength, with changes for the day (Split Squat added). Success measure: 1 of 4 workouts.
 
 State on 2026-12-14, end of the Build session:
