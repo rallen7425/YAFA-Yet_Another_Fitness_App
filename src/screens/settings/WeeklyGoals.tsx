@@ -4,6 +4,7 @@ import { inputClass, PrimaryButton, Select } from '../../components/Field'
 import { getSettings, updateSettings } from '../../db/repo'
 import type { Settings, WeekDay } from '../../db/schema'
 import { parseTarget } from '../../domain/goals'
+import { Switch } from '../../components/Switch'
 import { Saved, SettingsPage } from './SettingsPage'
 
 type Key = keyof Settings['goals']
@@ -52,21 +53,14 @@ function Form({ settings }: { settings: Settings }) {
             <label htmlFor={`goal-${key}`} className={`text-[15px] font-semibold ${on[key] ? '' : 'text-muted-text'}`}>
               {label}
             </label>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={on[key]}
-              aria-label={`${label} goal`}
-              onClick={() => {
+            <Switch
+              on={on[key]}
+              label={`${label} goal`}
+              onChange={() => {
                 setOn((o) => ({ ...o, [key]: !o[key] }))
                 changed()
               }}
-              className="-my-1.5 flex h-11 w-[60px] shrink-0 items-center justify-center"
-            >
-              <span aria-hidden className={`relative h-8 w-[52px] rounded-pill transition-colors ${on[key] ? 'bg-primary' : 'bg-[#8B93A0]'}`}>
-                <span className={`absolute top-1 h-6 w-6 rounded-pill bg-white shadow transition-all ${on[key] ? 'left-[24px]' : 'left-1'}`} />
-              </span>
-            </button>
+            />
           </div>
           <div className="relative">
             <input

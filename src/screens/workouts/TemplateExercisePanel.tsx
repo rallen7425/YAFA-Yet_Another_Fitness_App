@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { inputClass, PrimaryButton, Select } from '../../components/Field'
+import { SwitchRow } from '../../components/Switch'
 import {
   BODY_PARTS,
   CARDIO_KINDS,
@@ -22,8 +23,8 @@ import { fromDisplayDistance, fromDisplayWeight, toDisplayDistance, toDisplayWei
 
 export interface TemplateExerciseResult {
   entry: TemplateEntry
-  /** Changed type or body part, saved to the exercise with the template. */
-  exerciseEdit?: Pick<Exercise, 'type' | 'bodyPart'>
+  /** Changed type, body part or One side at a time, saved to the exercise with the template. */
+  exerciseEdit?: Pick<Exercise, 'type' | 'bodyPart' | 'oneSide'>
   /** Cardio only: the chosen cardio, which decides the row's exercise. */
   cardio?: CardioChoice
 }
@@ -147,6 +148,7 @@ export function TemplateExercisePanel({
   const isCardio = exercise.type === 'Cardio'
   const [type, setType] = useState<ExerciseType>(exercise.type)
   const [bodyPart, setBodyPart] = useState<BodyPart>(exercise.bodyPart)
+  const [oneSide, setOneSide] = useState(!!exercise.oneSide)
   const [sets, setSets] = useState(Math.max(1, entry.sets))
   const [useValue, setUseValue] = useState(entry.start.kind === 'value')
   const [values, setValues] = useState<Values>(() => toValues(entry.start, units))
@@ -165,10 +167,10 @@ export function TemplateExercisePanel({
 
   const save = () => {
     if (!start) return
-    const changed = type !== exercise.type || bodyPart !== exercise.bodyPart
+    const changed = type !== exercise.type || bodyPart !== exercise.bodyPart || oneSide !== !!exercise.oneSide
     onSave({
       entry: { ...entry, sets: isCardio ? entry.sets : sets, start },
-      exerciseEdit: !isCardio && changed ? { type, bodyPart } : undefined,
+      exerciseEdit: !isCardio && changed ? { type, bodyPart, oneSide } : undefined,
       cardio,
     })
   }
@@ -240,6 +242,7 @@ export function TemplateExercisePanel({
             <span className="-mt-1.5 text-xs text-muted-text">
               Type and body part belong to the exercise, so they change everywhere it is used.
             </span>
+            <SwitchRow label="One side at a time" on={oneSide} onChange={setOneSide} />
             <div className="flex items-center gap-3">
               <span className="flex-1 text-[15px] font-semibold">Sets</span>
               <button

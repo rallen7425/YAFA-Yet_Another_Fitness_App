@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration, formatSet } from './format'
+import { formatDuration, formatSet, formatSetLine } from './format'
 
 describe('formatSet (R11)', () => {
   it('writes each exercise type as the spec shows it', () => {
@@ -26,5 +26,30 @@ describe('formatSet (R11)', () => {
     expect(formatDuration(300)).toBe('5:00')
     expect(formatDuration(65)).toBe('1:05')
     expect(formatDuration(3725)).toBe('1:02:05')
+  })
+})
+
+describe('formatSetLine (R11, E1)', () => {
+  const both = (R: object, L: object) => ({ setNo: 1, R, L })
+  it('a two-sided set reads as before', () => {
+    expect(formatSetLine('Weights', { setNo: 1, both: { weight: 95, reps: 12 } })).toBe('95 ×12')
+  })
+  it('matching sides show once', () => {
+    expect(formatSetLine('Bodyweight', both({ reps: 10 }, { reps: 10 }))).toBe('×10')
+    expect(formatSetLine('Timed', both({ seconds: 20 }, { seconds: 20 }))).toBe('0:20')
+  })
+  it('different sides show both, right first, for each type', () => {
+    expect(formatSetLine('Weights', both({ weight: 25, reps: 10 }, { weight: 25, reps: 8 }))).toBe('25 ×10/8')
+    expect(formatSetLine('Weights', both({ weight: 25, reps: 10 }, { weight: 20, reps: 10 }))).toBe('25/20 ×10')
+    expect(formatSetLine('Assisted', both({ weight: 60, reps: 10 }, { weight: 60, reps: 8 }))).toBe('A60 ×10/8')
+    expect(formatSetLine('Bodyweight', both({ reps: 10 }, { reps: 8 }))).toBe('×10/8')
+    expect(formatSetLine('Timed', both({ seconds: 20 }, { seconds: 25 }))).toBe('0:20/0:25')
+  })
+  it('one side saved shows that side', () => {
+    expect(formatSetLine('Bodyweight', { setNo: 1, R: { reps: 10 } })).toBe('×10')
+    expect(formatSetLine('Bodyweight', { setNo: 1, L: { reps: 8 } })).toBe('×8')
+  })
+  it('converts units on both sides', () => {
+    expect(formatSetLine('Weights', both({ weight: 22.0462, reps: 10 }, { weight: 22.0462, reps: 8 }), { weight: 'kg', distance: 'km' })).toBe('10 ×10/8')
   })
 })

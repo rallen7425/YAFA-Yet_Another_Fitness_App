@@ -17,12 +17,24 @@ async function logSet(page: Page, values: { weight?: string; reps?: string; seco
   const sheet = page.getByRole('dialog', { name: 'Sets' })
   if (values.weight !== undefined) await sheet.getByLabel('Weight (lb)', { exact: true }).fill(values.weight)
   if (values.reps !== undefined) await sheet.getByLabel('Reps', { exact: true }).fill(values.reps)
-  if (values.seconds !== undefined) await sheet.getByLabel('Time (seconds)', { exact: true }).fill(values.seconds)
+  if (values.seconds !== undefined) {
+    // E2: set the countdown with − and +, run it to zero; it waits for Save.
+    const want = Number(values.seconds)
+    const shown = async () => {
+      const [m, ss] = ((await sheet.getByTestId('countdown-time').textContent()) ?? '0:00').split(':')
+      return Number(m) * 60 + Number(ss)
+    }
+    while ((await shown()) > want) await sheet.getByRole('button', { name: 'Less time' }).tap()
+    while ((await shown()) < want) await sheet.getByRole('button', { name: 'More time' }).tap()
+    await sheet.getByRole('button', { name: /^Start/ }).tap()
+    await page.clock.runFor(want * 1000 + 500)
+  }
   await sheet.getByRole('button', { name: `Save set ${setNo}` }).tap()
   await expect(sheet.getByRole('button', { name: `Edit set ${setNo}` })).toBeVisible()
 }
 
 test('records a full workout from a template (R10 to R16)', async ({ page }) => {
+  await page.clock.install() // time flows as usual; the timed set fast-forwards its countdown
   await page.goto('/workout')
   // First time ever: Blank workout, timer running.
   await expect(page.locator('#template')).toHaveValue('')

@@ -16,6 +16,10 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 
 ## Resume here (next session)
 
+State on 2026-12-16, E1 and E2 built:
+- Doc changes committed first (dd41ebc). Plan sections 7d (E1 One side at a time) and 7e (E2 Timed exercise countdown) built: 138 Vitest and 48 Playwright tests pass locally; screens match design/e1-one-side/ and design/e2-timed-countdown/. Departures in plan.md 7d and 7e "As built".
+- Next: Rick's go-ahead to deploy (asset hash before and after, deep routes, Playwright against production). Then Rick checks E1 and E2 on his iPhone, including beeps (unlocked and locked) and the screen staying awake (plan 7e risk); record what the phone does in acceptance.md R12.
+
 State on 2026-12-15, end of day:
 - Item 9 built, deployed and accepted on Rick's iPhone (plan.md 7c). All v1 feedback items so far are closed.
 - REVIEW.md accepted: one branch and one pull request per intent after v1.

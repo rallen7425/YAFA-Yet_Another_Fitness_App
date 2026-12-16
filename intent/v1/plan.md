@@ -229,6 +229,16 @@ Builds E1 (spec.md section 7b; R1, R11, R12, R28), path 4 of the playbook. Scree
 | 5 Exercise setup | `TemplateExercisePanel.tsx` and the New exercise form in `AddExercisePanel.tsx`: One side at a time switch (exercise-wide, like type and body part) | Playwright: switching it on in the template shows side rows in the next workout; the template's other fields are unchanged |
 | 6 Check and deploy | intent/v1/acceptance.md (R1, R11, R12, R28 rows) | Full Vitest and Playwright pass, screenshot checks against design/e1-one-side/; deploy the usual way and run Playwright against production |
 
+As built (2026-12-16), where the build departs from or adds to the steps above:
+
+- Both sides of a set share its set number; `bySetOrder` puts right before left. `deleteSet` renumbers later sets only when no side of that set is left, so deleting one side keeps the other.
+- Domain helpers in `src/domain/sets.ts`: `groupSets`, `completeCount`, `nextSide`, `sideOf`. `nextSetMarker` gained a `started` flag, so a set with only the right side saved shows "Set 1", not "Log". `formatSetLine` in `format.ts` writes each part once when the sides match: 25 ×10/8, 25/20 ×10 when weights differ, A60 ×10/8, ×10/8, 0:20/0:25.
+- A set saved before Log each side has no side. In the set panel it stays one whole row with no tag, and the next set gets side rows. Last fills both side rows from it, as the README says.
+- If right is deleted while left is kept, the next Save goes to that set's right side first.
+- The switch is a shared `src/components/Switch.tsx`. Weekly goals now uses it too, with no visible change.
+- The New exercise switch is in + Add exercise in a live workout and in Past workout Edit. The template editor's Add exercise uses the same panel, so it has the switch too.
+- Screens checked against design/e1-one-side/ from the Playwright screenshots in `test-results/e1-one-side/`.
+
 ## 7e. Design enhancement E2: Timed exercise countdown (2026-12-15)
 
 Builds E2 (spec.md section 7b; R12), path 4 of the playbook. Screens: design/e2-timed-countdown/ (approved PNGs and a README with the behavior not visible in them). Straight to main as part of the v1 build. If E1 (7d) is built first, include Start · Right and Start · Left; otherwise add them with E1.
@@ -241,10 +251,24 @@ Builds E2 (spec.md section 7b; R12), path 4 of the playbook. Screens: design/e2-
 | 4 Beeps and screen awake | `src/hooks/useBeep.ts` (Web Audio, unlocked by the Start tap), `src/hooks/useWakeLock.ts` (Screen Wake Lock, released on Stop, zero or close) | Unit tests with mocks: three beeps in the last 3 seconds; wake lock requested and released. Rick checks sound and screen on his iPhone |
 | 5 Check and deploy | intent/v1/acceptance.md (R12 row) | Full Vitest and Playwright pass, screenshot checks against design/e2-timed-countdown/; deploy the usual way and run Playwright against production |
 
+As built (2026-12-16), where the build departs from or adds to the steps above:
+
+- The beep hook is `useCountdownBeeps` in `src/hooks/useBeep.ts`: one 880 Hz beep on each of 3, 2 and 1 seconds left, reset for a Restart.
+- The countdown keeps only its start time. A 200 ms tick, plus a check when the app comes to the front, works out the time left. At zero it switches to stopped at the full time and waits for Save.
+- With no planned time (no start value, no Last, no set today) the ring shows 0:00 and Start is disabled until + sets a time.
+- Edit on a saved timed set opens it held (stopped), with − and +, Restart and Save. Fixing a time needs no new run. This is not in the README; it keeps R12's "edit loads the set into the buttons".
+- Restart runs the planned time again straight away. It does not go back to Ready.
+- While running, the panel subtitle reads "Beeps for the last 3 seconds", as on the canvas.
+- The Timed stepper with a typed seconds field is gone; − and + move in 5 second steps. The full-workout Playwright test now sets the time with − and + and runs the countdown under a mocked clock.
+- The accessibility sweep (`e2e/hardening.spec.ts`) now covers the one-side set panel, the countdown's three states and the R+L tag.
+- Screens checked against design/e2-timed-countdown/ from the Playwright screenshots in `test-results/e2-timed-countdown/`.
+- Not yet checked on the phone: beeps while unlocked and locked, and the screen staying awake. Record the results in acceptance.md (R12).
+
 Risk: Safari may not play sound while the phone is locked, and the Wake Lock API needs iOS 16.4 or later in a Home Screen app. Record what the phone actually does in acceptance.md.
 
 ## 8. Revision notes
 
+- 2026-12-16: Sections 7d (E1) and 7e (E2) built, with the departures listed under each "As built". 138 Vitest and 48 Playwright tests pass locally. Not yet deployed.
 - 2026-12-15: Section 7e added: build steps for design enhancement E2, timed exercise countdown (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7d added: build steps for design enhancement E1, one side at a time (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7c built, with the departures listed under "As built". 112 Vitest and 42 Playwright tests pass locally. Deployed to production at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-15.

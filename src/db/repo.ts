@@ -2,6 +2,7 @@ import Dexie from 'dexie'
 import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
 import { insertEntry, mergeTemplate, moveEntry, reorderEntry } from '../domain/entries'
 import { findLast, type LastOptions } from '../domain/last'
+import { bySetOrder } from '../domain/sets'
 import {
   YafaDB,
   type Exercise,
@@ -39,6 +40,11 @@ export async function getExercise(id: string): Promise<Exercise | undefined> {
 export async function findExerciseByName(name: string): Promise<Exercise | undefined> {
   const key = name.trim().toLowerCase()
   return db.exercises.filter((e) => e.name.toLowerCase() === key).first()
+}
+
+/** One side at a time (E1): on from the set panel's Log each side link, or the exercise panels. */
+export async function setOneSide(id: string, on: boolean): Promise<void> {
+  await db.exercises.update(id, { oneSide: on, updatedAt: Date.now() })
 }
 
 /** Adds a new exercise, or returns the existing one with the same name (R1: stored once). */
@@ -86,8 +92,8 @@ export async function updateTemplate(
 export interface TemplateEdit {
   name: string
   entries: TemplateEntry[]
-  /** Type and body part belong to the exercise (R1), so they change everywhere it is used. */
-  exerciseEdits: Record<string, Pick<Exercise, 'type' | 'bodyPart'>>
+  /** Type, body part and One side at a time belong to the exercise (R1), so they change everywhere it is used. */
+  exerciseEdits: Record<string, Partial<Pick<Exercise, 'type' | 'bodyPart' | 'oneSide'>>>
 }
 
 /**
@@ -440,7 +446,7 @@ export async function listFinishedWorkouts(): Promise<Workout[]> {
 
 export type SaveSetInput = SetValues &
   Pick<WorkoutSet, 'workoutId' | 'exerciseId' | 'setNo'> &
-  Partial<Pick<WorkoutSet, 'id' | 'cardioKind' | 'treadmillWorkout' | 'cardioName'>>
+  Partial<Pick<WorkoutSet, 'id' | 'side' | 'cardioKind' | 'treadmillWorkout' | 'cardioName'>>
 
 /** Saves one set as soon as it is entered (R17). Pass an id to overwrite a saved set. */
 export async function saveSet(input: SaveSetInput, now = Date.now()): Promise<WorkoutSet> {
@@ -467,12 +473,21 @@ export async function saveSet(input: SaveSetInput, now = Date.now()): Promise<Wo
   })
 }
 
-/** Deletes a set and renumbers the later sets of that exercise. */
+/**
+ * Deletes a set and renumbers the later sets of that exercise. Deleting one
+ * side of a one-side set (E1) keeps the other side, so nothing is renumbered.
+ */
 export async function deleteSet(id: string): Promise<void> {
   await db.transaction('rw', db.sets, async () => {
     const set = await db.sets.get(id)
     if (!set) return
     await db.sets.delete(id)
+    const sameSet = await db.sets
+      .where('workoutId')
+      .equals(set.workoutId)
+      .filter((s) => s.exerciseId === set.exerciseId && s.setNo === set.setNo)
+      .count()
+    if (sameSet > 0) return
     const later = await db.sets
       .where('workoutId')
       .equals(set.workoutId)
@@ -483,10 +498,10 @@ export async function deleteSet(id: string): Promise<void> {
   })
 }
 
-/** All sets of a workout, in set order within each exercise. */
+/** All sets of a workout, in set order within each exercise (right before left, E1). */
 export async function setsForWorkout(workoutId: string): Promise<WorkoutSet[]> {
   const sets = await db.sets.where('workoutId').equals(workoutId).toArray()
-  return sets.sort((a, b) => a.setNo - b.setNo)
+  return sets.sort(bySetOrder)
 }
 
 /** R2: the sets from the most recent finished workout that included this exercise. */

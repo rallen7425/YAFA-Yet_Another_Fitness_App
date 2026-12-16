@@ -592,3 +592,35 @@ describe('Past workout Edit (R20, item 9)', () => {
     expect(template.entries).toEqual(before.entries)
   })
 })
+
+describe('one side at a time (E1)', () => {
+  it('old exercises and sets read unchanged, with no side', async () => {
+    const bench = await repo.getExercise(await exerciseId('Bench Press'))
+    expect(bench?.oneSide).toBeUndefined()
+    const w = await repo.startWorkout(undefined, T0)
+    const s = await repo.saveSet({ workoutId: w.id, exerciseId: bench?.id ?? '', setNo: 1, weight: 95, reps: 10 })
+    expect(s.side).toBeUndefined()
+  })
+
+  it('switches an exercise on and saves each side; deleting one side keeps the other and does not renumber', async () => {
+    const plank = await exerciseId('Plank')
+    await repo.setOneSide(plank, true)
+    expect((await repo.getExercise(plank))?.oneSide).toBe(true)
+    const w = await repo.startWorkout(undefined, T0)
+    const save = (setNo: number, side: 'R' | 'L', seconds: number) =>
+      repo.saveSet({ workoutId: w.id, exerciseId: plank, setNo, side, seconds })
+    // Saved out of order on purpose: the list still comes back right before left.
+    const l1 = await save(1, 'L', 25)
+    await save(1, 'R', 20)
+    await save(2, 'R', 30)
+    await save(2, 'L', 30)
+    expect((await repo.setsForWorkout(w.id)).map((s) => `${s.setNo}${s.side}`)).toEqual(['1R', '1L', '2R', '2L'])
+
+    await repo.deleteSet(l1.id)
+    expect((await repo.setsForWorkout(w.id)).map((s) => `${s.setNo}${s.side}`)).toEqual(['1R', '2R', '2L'])
+    // The last side of set 1 goes: set 2 becomes set 1.
+    const r1 = (await repo.setsForWorkout(w.id))[0]
+    await repo.deleteSet(r1?.id ?? '')
+    expect((await repo.setsForWorkout(w.id)).map((s) => `${s.setNo}${s.side}`)).toEqual(['1R', '1L'])
+  })
+})

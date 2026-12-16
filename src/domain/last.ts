@@ -1,4 +1,5 @@
 import type { Workout, WorkoutSet } from '../db/schema'
+import { bySetOrder } from './sets'
 
 // R2: "Last" is the most recent time an exercise was done in any finished
 // workout, not the last use of the template. Workouts are ordered by when
@@ -30,5 +31,5 @@ export function findLast(
   }
   if (!best) return []
   const id = best.id
-  return sets.filter((s) => s.workoutId === id).sort((a, b) => a.setNo - b.setNo)
+  return sets.filter((s) => s.workoutId === id).sort(bySetOrder)
 }

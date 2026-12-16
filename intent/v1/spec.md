@@ -306,8 +306,8 @@ Found in the success-measure week. Within v1's scope and data model, but each ne
 
 | # | Enhancement | Source | Status |
 |---|---|---|---|
-| E1 | **One side at a time**: mark an exercise as done one side at a time (dumbbell work, Single Leg Calf Raises, Lunge, Side Plank) and record right and left. A first design (R1, R11, R12, R28, 2026-12-15) was pulled at the screen review; it needs more careful thought. Evidence: workout 1 logged Side Plank and Single Leg Calf Raises as two sets, one per side; workout 2 used a note, "Right, left". | feedback.md item 5 | Designed and approved 2026-12-15 (R1, R11, R12, R28; design/e1-one-side/). To build (plan.md 7d). |
-| E2 | **Timed exercise countdown**: when a timed exercise starts (for example a 60 second plank), the log shows a countdown, a circle that fills with the seconds in the middle, as in tabata and other timed workout apps. | feedback.md item 8 | Designed and approved 2026-12-15 (R12; design/e2-timed-countdown/). To build (plan.md 7e). |
+| E1 | **One side at a time**: mark an exercise as done one side at a time (dumbbell work, Single Leg Calf Raises, Lunge, Side Plank) and record right and left. A first design (R1, R11, R12, R28, 2026-12-15) was pulled at the screen review; it needs more careful thought. Evidence: workout 1 logged Side Plank and Single Leg Calf Raises as two sets, one per side; workout 2 used a note, "Right, left". | feedback.md item 5 | Designed and approved 2026-12-15 (R1, R11, R12, R28; design/e1-one-side/). Built 2026-12-16 (plan.md 7d). |
+| E2 | **Timed exercise countdown**: when a timed exercise starts (for example a 60 second plank), the log shows a countdown, a circle that fills with the seconds in the middle, as in tabata and other timed workout apps. | feedback.md item 8 | Designed and approved 2026-12-15 (R12; design/e2-timed-countdown/). Built 2026-12-16 (plan.md 7e). |
 
 ## 8. Revision notes
 

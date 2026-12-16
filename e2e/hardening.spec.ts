@@ -95,6 +95,18 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   await logRow(page, 'Bench Press').tap()
   await check(page, 'Set panel')
   await page.getByRole('dialog', { name: 'Sets' }).getByRole('button', { name: 'Close' }).tap()
+  // E1 and E2: a one-side Timed exercise, and the countdown's three states.
+  const sets = page.getByRole('dialog', { name: 'Sets' })
+  await logRow(page, 'Side Plank').tap()
+  await sets.getByRole('button', { name: 'Log each side' }).tap()
+  await sets.getByRole('button', { name: 'More time' }).tap()
+  await check(page, 'Set panel, one side, countdown ready')
+  await sets.getByRole('button', { name: /^Start/ }).tap()
+  await check(page, 'Countdown running')
+  await sets.getByRole('button', { name: 'Stop' }).tap()
+  await check(page, 'Countdown stopped')
+  await sets.getByRole('button', { name: 'Close' }).tap()
+  await check(page, 'Workout log with R+L tag')
   await logRow(page, 'Hill intervals').tap()
   await check(page, 'Cardio panel')
   await page.getByRole('dialog', { name: 'Cardio' }).getByRole('button', { name: 'Close' }).tap()
@@ -104,7 +116,7 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   await page.getByRole('button', { name: 'Edit strength list' }).tap()
   await check(page, 'Section editor')
   await page.getByRole('dialog', { name: 'Edit Strength' }).getByRole('button', { name: 'Close' }).tap()
-  await page.getByRole('button', { name: 'Start workout' }).tap()
+  // The countdown's Start already started the workout (R10).
   await page.getByRole('button', { name: 'Finish workout' }).tap()
   await check(page, 'Finish pop-up')
 

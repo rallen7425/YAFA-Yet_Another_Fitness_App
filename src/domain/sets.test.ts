@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextSetMarker, panelRowCount, prefill } from './sets'
+import { completeCount, groupSets, nextSetMarker, nextSide, panelRowCount, prefill, sideOf } from './sets'
 import { formatElapsed } from './timer'
 
 const last = [{ weight: 95, reps: 12 }, { weight: 95, reps: 10 }]
@@ -50,5 +50,47 @@ describe('set panel (R12)', () => {
   it('formats the timer', () => {
     expect(formatElapsed(34_000)).toBe('00:34')
     expect(formatElapsed(65 * 60_000 + 5000)).toBe('1:05:05')
+  })
+})
+
+describe('one side at a time (E1)', () => {
+  const s = (setNo: number, side?: 'R' | 'L', reps = 10) => ({ setNo, side, reps })
+
+  it('groups sets by number, right before left, keeping old sets with no side whole', () => {
+    const g = groupSets([s(2, 'L', 8), s(1), s(2, 'R')])
+    expect(g.map((x) => x.setNo)).toEqual([1, 2])
+    expect(g[0]?.both?.reps).toBe(10)
+    expect([g[1]?.R?.reps, g[1]?.L?.reps]).toEqual([10, 8])
+  })
+
+  it('a set is done once both sides are saved; a set with no side counts whole', () => {
+    expect(completeCount([s(1, 'R')])).toBe(0)
+    expect(completeCount([s(1, 'R'), s(1, 'L')])).toBe(1)
+    expect(completeCount([s(1), s(2, 'R'), s(2, 'L'), s(3, 'R')])).toBe(2)
+  })
+
+  it('the next side is right, then left, then the next set; a deleted side is filled first', () => {
+    expect(nextSide([])).toEqual({ setNo: 1, side: 'R' })
+    expect(nextSide([s(1, 'R')])).toEqual({ setNo: 1, side: 'L' })
+    expect(nextSide([s(1, 'R'), s(1, 'L')])).toEqual({ setNo: 2, side: 'R' })
+    expect(nextSide([s(1, 'L'), s(2, 'R'), s(2, 'L')])).toEqual({ setNo: 1, side: 'R' })
+    expect(nextSide([s(1)])).toEqual({ setNo: 2, side: 'R' })
+  })
+
+  it('the marker counts sets, not side rows', () => {
+    expect(nextSetMarker(completeCount([]), 2, false, false)).toBe('Log')
+    // Set 1 right saved: set 1 is begun, not done.
+    expect(nextSetMarker(completeCount([s(1, 'R')]), 2, false, true)).toBe('Set 1')
+    expect(nextSetMarker(completeCount([s(1, 'R'), s(1, 'L')]), 2, false, true)).toBe('Set 2')
+    expect(nextSetMarker(completeCount([s(1, 'R'), s(1, 'L'), s(2, 'R'), s(2, 'L')]), 2, false, true)).toBeNull()
+    expect(nextSetMarker(0, 2, true, true)).toBeNull()
+    expect(panelRowCount(2, 0, completeCount([s(1, 'R'), s(1, 'L'), s(2, 'R')]))).toBe(2)
+  })
+
+  it('Last is per side; a set saved before the switch shows on both sides', () => {
+    const g = groupSets([s(1), s(2, 'R', 12), s(2, 'L', 9)])
+    expect([sideOf(g[0], 'R')?.reps, sideOf(g[0], 'L')?.reps]).toEqual([10, 10])
+    expect([sideOf(g[1], 'R')?.reps, sideOf(g[1], 'L')?.reps]).toEqual([12, 9])
+    expect(sideOf(undefined, 'R')).toBeUndefined()
   })
 })

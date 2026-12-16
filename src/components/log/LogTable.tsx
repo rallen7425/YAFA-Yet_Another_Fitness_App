@@ -2,8 +2,8 @@ import { Plus } from 'lucide-react'
 import type { Exercise, WorkoutEntry, WorkoutSet } from '../../db/schema'
 import { cardioLabel } from '../../domain/cardio'
 import { groupBySection, loggedOnly } from '../../domain/entries'
-import { cardioLines, formatSet, type DisplayUnits } from '../../domain/format'
-import { nextSetMarker } from '../../domain/sets'
+import { cardioLines, formatSetLine, type DisplayUnits } from '../../domain/format'
+import { completeCount, groupSets, nextSetMarker } from '../../domain/sets'
 import { SectionHeader } from './SectionHeader'
 
 interface Props {
@@ -65,7 +65,13 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
             const cardioMarker = saved.length ? null : 'Log'
             // A past workout shows no next-set markers; in Edit an empty exercise shows Log (R20).
             const pastMarker = onOpen && !saved.length ? 'Log' : null
-            const marker = dateLabel ? pastMarker : isCardio ? cardioMarker : nextSetMarker(saved.length, entry.sets, entry.done)
+            // One line per set; a one-side set counts once both sides are saved (E1).
+            const doneSets = ex.oneSide ? completeCount(saved) : saved.length
+            const marker = dateLabel
+              ? pastMarker
+              : isCardio
+                ? cardioMarker
+                : nextSetMarker(doneSets, entry.sets, entry.done, saved.length > 0)
             const Row = onOpen ? 'button' : 'div'
             return (
               <Row
@@ -76,15 +82,27 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
               >
                 <span className="flex w-full items-start gap-1.5">
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="h-6 truncate text-[15px] leading-6 font-semibold" data-testid="exercise-name">
-                      {cl ? cl.title : ex.name}
+                    <span className="flex h-6 min-w-0 items-center gap-1.5">
+                      <span className="min-w-0 truncate text-[15px] leading-6 font-semibold" data-testid="exercise-name">
+                        {cl ? cl.title : ex.name}
+                      </span>
+                      {ex.oneSide && !isCardio && (
+                        // E1: the tag never wraps; the name truncates first.
+                        <span
+                          data-testid="side-tag"
+                          aria-label="one side at a time"
+                          className="shrink-0 rounded-md bg-primary-tint px-1.5 text-[11px] leading-[18px] font-bold whitespace-nowrap text-primary-hover"
+                        >
+                          R+L
+                        </span>
+                      )}
                     </span>
                     {cl?.sub && <span className="h-6 text-xs leading-6 text-muted-text">{cl.sub}</span>}
                   </span>
                   <span className={col}>
                     {(isCardio
                       ? prev.slice(0, 1).flatMap((s) => cardioLines(s, units))
-                      : prev.map((s) => formatSet(ex.type, s, units))
+                      : groupSets(prev).map((g) => formatSetLine(ex.type, g, units))
                     ).map((t, i) => (
                       <span key={i} className={`${line} text-muted-text`}>
                         {t}
@@ -94,7 +112,7 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
                   <span className={col}>
                     {(isCardio
                       ? saved.slice(0, 1).flatMap((s) => cardioLines(s, units))
-                      : saved.map((s) => formatSet(ex.type, s, units))
+                      : groupSets(saved).map((g) => formatSetLine(ex.type, g, units))
                     ).map((t, i) => (
                       <span key={i} className={`${line} font-bold`}>
                         {t}

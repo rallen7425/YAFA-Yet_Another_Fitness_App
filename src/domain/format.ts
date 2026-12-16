@@ -1,4 +1,5 @@
 import type { ExerciseType, SetValues } from '../db/schema'
+import type { SetGroup } from './sets'
 import { toDisplayDistance, toDisplayWeight, type DistanceUnit, type WeightUnit } from './units'
 
 // R11: how one set is written in the log.
@@ -70,4 +71,41 @@ export function cardioLines(set: SetValues, units: DisplayUnits = DEFAULT_UNITS)
   if (set.distance !== undefined)
     lines.push(`${toDisplayDistance(set.distance, units.distance).toFixed(2)} ${units.distance}`)
   return lines
+}
+
+/** One side's value and the other's: "10" when they match, "10/8" when not, right first (E1). */
+function pair(prefix: string, r: string | undefined, l: string | undefined): string {
+  if (r === undefined && l === undefined) return ''
+  if (r === l) return `${prefix}${r}`
+  return `${prefix}${r ?? '–'}/${l ?? '–'}`
+}
+
+/**
+ * One line of the log for one set (R11, E1). A two-sided set reads as formatSet.
+ * A one-side set shows each number once when right and left match, or both,
+ * right first: 25 ×10/8, A60 ×10/8, ×10/8, 0:20/0:25. With one side saved, that side.
+ */
+export function formatSetLine(
+  type: ExerciseType,
+  group: SetGroup<SetValues>,
+  units: DisplayUnits = DEFAULT_UNITS,
+): string {
+  if (group.both) return formatSet(type, group.both, units)
+  const { R: r, L: l } = group
+  if (!r || !l) return r || l ? formatSet(type, (r ?? l) as SetValues, units) : ''
+  const w = (s: SetValues) => (s.weight !== undefined ? formatNumber(toDisplayWeight(s.weight, units.weight)) : undefined)
+  const reps = (s: SetValues) => (s.reps !== undefined ? String(s.reps) : undefined)
+  const time = (s: SetValues) => (s.seconds !== undefined ? formatDuration(s.seconds) : undefined)
+  switch (type) {
+    case 'Weights':
+      return [pair('', w(r), w(l)), pair('×', reps(r), reps(l))].filter(Boolean).join(' ')
+    case 'Assisted':
+      return [pair('A', w(r), w(l)), pair('×', reps(r), reps(l))].filter(Boolean).join(' ')
+    case 'Bodyweight':
+      return pair('×', reps(r), reps(l))
+    case 'Timed':
+      return pair('', time(r), time(l))
+    case 'Cardio':
+      return formatSet(type, r, units)
+  }
 }

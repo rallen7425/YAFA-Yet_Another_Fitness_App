@@ -33,8 +33,13 @@ export interface Exercise {
   name: string
   bodyPart: BodyPart
   type: ExerciseType
+  /** One side at a time (E1, R1): sets are saved per side. Missing on older records means two-sided. Not indexed. */
+  oneSide?: boolean
   updatedAt: number
 }
+
+/** Right or left, for a one-side exercise (E1). */
+export type Side = 'R' | 'L'
 
 /** The numbers recorded for one set. Which fields are used depends on the exercise type. */
 export interface SetValues {
@@ -103,8 +108,10 @@ export interface WorkoutSet extends SetValues {
   id: string
   workoutId: string
   exerciseId: string
-  /** 1-based */
+  /** 1-based. Both sides of a one-side set share it. */
   setNo: number
+  /** One-side exercises only (E1). Sets saved before the switch have none and count for both sides. Not indexed. */
+  side?: Side
   cardioKind?: CardioKind
   treadmillWorkout?: TreadmillWorkout
   /** Cardio "Other": the name typed in. */

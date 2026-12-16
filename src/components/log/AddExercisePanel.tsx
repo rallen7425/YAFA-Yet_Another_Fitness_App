@@ -11,6 +11,7 @@ import {
 } from '../../db/schema'
 import { BottomSheet } from '../BottomSheet'
 import { inputClass, PrimaryButton, Select } from '../Field'
+import { SwitchRow } from '../Switch'
 
 interface Props {
   /** Where exercises go: today's list in the log, a past workout in Edit (R20), or a template in the editor. */
@@ -36,6 +37,7 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
   const [q, setQ] = useState('')
   const [newBodyPart, setNewBodyPart] = useState<BodyPart>('Other')
   const [newType, setNewType] = useState<ExerciseType>('Weights')
+  const [newOneSide, setNewOneSide] = useState(false)
 
   const query = q.trim().toLowerCase()
   const items = exercises.filter(
@@ -56,7 +58,7 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
   const inList = { today: 'In today’s list', workout: 'In this workout', template: 'In this template' }[target]
 
   const addNew = async () => {
-    const ex = await addExercise({ name: q, bodyPart: newBodyPart, type: newType })
+    const ex = await addExercise({ name: q, bodyPart: newBodyPart, type: newType, ...(newOneSide ? { oneSide: true } : {}) })
     await pick(ex.id)
   }
 
@@ -122,6 +124,7 @@ export function AddExercisePanel({ target, existingIds, onPick, exercises, onClo
                     ))}
                   </Select>
                 </div>
+                <SwitchRow label="One side at a time" on={newOneSide} onChange={setNewOneSide} />
                 <PrimaryButton compact onClick={() => void addNew()}>{addLabel}</PrimaryButton>
               </div>
             )}
