@@ -100,8 +100,6 @@ Each line becomes its own intent.md, drafted and accepted on its own, when Rick 
 | Exercise database | A built-in list of exercises, categorized by body part (chest, biceps and so on) and workout type (upper body strength, full body bodyweight, cardio), so Rick picks from existing exercises instead of typing them, and can still add his own. Must balance easy adding without typing against a catalog that overwhelms when scrolled (Rick, 2026-12-12) | v1 |
 | Voice and natural-language workout entry | "What do you want to do today?": create today's workout, or add an exercise, by voice or typed prompt. Linked to the exercise database, so "add barbell bench press" is already understood (Rick, 2026-12-12) | Exercise database |
 | Workout plan and suggested next workout | A simple, flexible plan: Rick says what today is about ("upper body strength training", "lower body strength") and the app generates the list of exercises, plus a suggested next workout. Not a trainer program built on a particular philosophy (Rick, 2026-12-12) | v1; exercise database; enough workout history |
-| One side at a time | Mark exercises done one side at a time (dumbbell work, single leg calf raise, lunge, side plank) and record right and left separately. Tried in the v1 feedback round and pulled: needs more careful thought on how to design it (Rick, 2026-12-15) | v1 |
-| Timed exercise countdown | When a timed exercise starts (for example a 60 second plank), the workout log shows a countdown: a circle that fills, with the seconds in the middle, as in tabata and other timed workout apps. (Rick, 2026-12-15). Note (Claude): the Timed type already stores seconds per set, so the timer could start from the set's planned time. | v1 |
 | Later ideas, not committed | Photo meal capture (F24); an AI-written workout or weekly recap, like GameChanger's game recap; App Store release (F2); points (F27) | Varies |
 
 Design note for v1: keep the data model and screens ready for these without building any of them. For example: records that can later sync; a + menu that can grow; and each exercise stored as a named item with a body part and workout type, so a later exercise database and voice entry can map to Rick's own exercises.
@@ -151,6 +149,7 @@ Carried into Design (answer in spec.md or carry forward):
 
 ## Revision notes
 
+- 2026-12-15: One side at a time and Timed exercise countdown removed from future intents: Rick reclassified both as v1 design enhancements (spec.md section 7b), not new intents.
 - 2026-12-15: One side at a time added as a future intent after it was pulled from the v1 feedback round (Rick).
 - 2026-12-15: Timed exercise countdown added as a future intent, from the success-measure week feedback (Rick).
 - 2026-12-12: Accepted by Rick. "Successfully" definition confirmed. Plan gate passed; the repo's first commit records it.

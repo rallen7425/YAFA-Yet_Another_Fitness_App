@@ -16,6 +16,15 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 
 ## Resume here (next session)
 
+State on 2026-12-15, end of day:
+- Item 9 built, deployed and accepted on Rick's iPhone (plan.md 7c). All v1 feedback items so far are closed.
+- REVIEW.md accepted: one branch and one pull request per intent after v1.
+- Left for later, by Rick's choice: the success measure (2 of 4 workouts) and the F2 storage check. Build stays open until both are done.
+- Rick reclassified one side at a time and the timed countdown as v1 design enhancements (path 4), not new intents: spec.md section 7b (E1, E2), status To design. The five paths after a build are now in rcl-sdlc-playbook 1.2 (proposed) and feedback.md.
+- E1 One side at a time designed and approved 2026-12-15 (spec.md R1, R11, R12, R28; design/e1-one-side/).
+- E2 Timed exercise countdown designed and approved 2026-12-15 (spec.md R12; design/e2-timed-countdown/).
+- Next: build plan.md sections 7d (E1) then 7e (E2) in Claude Code, against design/e1-one-side/ and design/e2-timed-countdown/. Commit the doc changes first. Ask Rick before deploying. With E1 and E2 built, every v1 feedback item is closed; the success measure (2 of 4 workouts) and the F2 storage check remain.
+
 State on 2026-12-15, after workout 2:
 - Workout 2 logged: 2026-12-15, Upper Body Strength, on the 7b build. Success measure: 2 of 4 workouts.
 - Item 9 approved (spec wording and screens): Past workout hides exercises with no sets when viewing; Edit shows them all, with section pencils to remove, reorder or add; History counts only logged exercises.
@@ -44,7 +53,7 @@ Next session:
 
 Still open, carried forward:
 - F2 storage check: leave YAFA unopened for 8 days on the Home Screen and confirm the data is still there (intent/v1/acceptance.md).
-- REVIEW.md: drafted 2026-12-15, waiting on Rick's acceptance (and his call on one PR per intent or per milestone).
+- REVIEW.md: accepted by Rick 2026-12-15; one pull request per intent.
 - Open questions 6 to 8 from the intent: carried to named future intents (spec.md).
 - The playbook does not yet say how branches and pull requests map to milestones and intents. Rick's rule for YAFA (plan.md section 2) could be added to the skill.
 

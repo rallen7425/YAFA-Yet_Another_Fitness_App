@@ -216,8 +216,37 @@ As built (2026-12-15), where the build departs from or adds to the steps above:
 - Screens checked against design/feedback-round/ 7 to 9 from the Playwright screenshots in `test-results/feedback-round/`.
 - 112 Vitest and 42 Playwright tests pass locally. Deployed to production 2026-12-15 at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production).
 
+## 7d. Design enhancement E1: One side at a time (2026-12-15)
+
+Builds E1 (spec.md section 7b; R1, R11, R12, R28), path 4 of the playbook. Screens: design/e1-one-side/ (approved PNGs and a README with the behavior not visible in them). Straight to main as part of the v1 build.
+
+| Step | Files | Tests |
+|---|---|---|
+| 1 Data | `src/db/schema.ts`: exercise gains optional `oneSide`; set gains optional `side` ('R' or 'L'). Neither is indexed, so no new Dexie version; old records read as two-sided with no side. `src/db/repo.ts`: `setOneSide(exerciseId, on)` | Vitest: old exercises and sets read unchanged; a one-side set saves with its side |
+| 2 Domain | `src/domain/sets.ts`, `src/domain/last.ts`, `src/domain/format.ts`: group sets by set number and side; a set is done when both sides are saved; `nextSetMarker` and `panelRowCount` count sets, not side rows; Last per side (a set with no side fills both rows); format a set line as ×10, or ×10/8 when the sides differ (right first), for each type (weights 25 ×10/8, timed 0:20/0:25) | Vitest: grouping, done, marker, Last per side including old sets with no side, and every format case |
+| 3 Set panel | `src/components/log/SetPanel.tsx`: a row per side with a small R or L tag; Save set N · Right, then the button moves to Left with the same numbers; unsaved side rows as grey placeholders; edit and delete per side row; Log each side link in the Add set row for other exercises (turns `oneSide` on) | Playwright: save Right then Left in two taps; the set counts once; edit and delete one side; Log each side switches the exercise on |
+| 4 Log and Past workout | `LogTable.tsx`: R+L tag after the name (never wraps; the name truncates first); one line per set; ×10/8 when sides differ | Playwright: tag shows; Overhead DB Press rule still holds for two-sided names; a long one-side name stays on one line at 390px |
+| 5 Exercise setup | `TemplateExercisePanel.tsx` and the New exercise form in `AddExercisePanel.tsx`: One side at a time switch (exercise-wide, like type and body part) | Playwright: switching it on in the template shows side rows in the next workout; the template's other fields are unchanged |
+| 6 Check and deploy | intent/v1/acceptance.md (R1, R11, R12, R28 rows) | Full Vitest and Playwright pass, screenshot checks against design/e1-one-side/; deploy the usual way and run Playwright against production |
+
+## 7e. Design enhancement E2: Timed exercise countdown (2026-12-15)
+
+Builds E2 (spec.md section 7b; R12), path 4 of the playbook. Screens: design/e2-timed-countdown/ (approved PNGs and a README with the behavior not visible in them). Straight to main as part of the v1 build. If E1 (7d) is built first, include Start · Right and Start · Left; otherwise add them with E1.
+
+| Step | Files | Tests |
+|---|---|---|
+| 1 Countdown logic | `src/domain/countdown.ts`: state from a start timestamp and a planned length (ready, running, stopped, at zero); time held; remaining | Vitest: remaining and held from timestamps, including a gap while the app was in the background; zero; Stop early; adjust after stop |
+| 2 Ring | `src/components/CountdownRing.tsx` (SVG ring like the goal rings: track, clockwise progress, centre text) | Vitest or Playwright: progress share at 0, part and full; no dot drawn at 0 |
+| 3 Set panel | `src/components/log/SetPanel.tsx` for the Timed type: ring between − and +; Start, Stop (ink), Restart; Save set N after Stop or zero; Done disabled while running; Start starts the workout (R10) | Playwright with a mocked clock: Start, run to zero, panel waits; Stop early saves nothing until Save; − and + adjust; Restart; Start starts the workout |
+| 4 Beeps and screen awake | `src/hooks/useBeep.ts` (Web Audio, unlocked by the Start tap), `src/hooks/useWakeLock.ts` (Screen Wake Lock, released on Stop, zero or close) | Unit tests with mocks: three beeps in the last 3 seconds; wake lock requested and released. Rick checks sound and screen on his iPhone |
+| 5 Check and deploy | intent/v1/acceptance.md (R12 row) | Full Vitest and Playwright pass, screenshot checks against design/e2-timed-countdown/; deploy the usual way and run Playwright against production |
+
+Risk: Safari may not play sound while the phone is locked, and the Wake Lock API needs iOS 16.4 or later in a Home Screen app. Record what the phone actually does in acceptance.md.
+
 ## 8. Revision notes
 
+- 2026-12-15: Section 7e added: build steps for design enhancement E2, timed exercise countdown (Rick approved the spec wording and the canvas screens).
+- 2026-12-15: Section 7d added: build steps for design enhancement E1, one side at a time (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7c built, with the departures listed under "As built". 112 Vitest and 42 Playwright tests pass locally. Deployed to production at Rick's request (index-Bm2xex-x.js to index-CNZNwyI2.js; 14 deep routes 200; 42 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-15.
 - 2026-12-15: Section 7c added: build steps for item 9 from workout 2 (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7b built: approved by Rick (go-ahead to build), with the departures listed under "As built". 108 Vitest and 41 Playwright tests pass locally. Deployed to production at Rick's request (index-BKI7flui.js to index-Bm2xex-x.js; 9 deep routes 200; 41 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-15.

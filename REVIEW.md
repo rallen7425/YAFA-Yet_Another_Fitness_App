@@ -1,6 +1,6 @@
 # REVIEW.md: how YAFA pull requests are reviewed
 
-- Status: Draft, for Rick to accept
+- Status: Accepted 2026-12-15 by Rick Allen
 - Author: Claude (agentic AI), for Rick Allen
 - Date: 2026-12-15
 - Applies to: every pull request for an intent after v1 (plan.md section 2). Live-workout fixes during the v1 Build still go straight to main.
@@ -8,7 +8,7 @@
 ## 1. Branches and pull requests
 
 - One branch per intent, named `intent/<short-name>` (for example `intent/cloud-data`), cut from main.
-- One pull request per intent. If that intent's plan.md splits the work into milestones, it may name one pull request per milestone instead. **Decision for Rick:** confirm this rule.
+- One pull request per intent, covering all of its milestones (Rick, 2026-12-15).
 - The PR description links the intent's intent.md, spec.md and plan.md, lists the requirements it covers, and says how it was tested.
 - Bug fixes found while the PR is open go on the same branch.
 
@@ -73,4 +73,5 @@ Each finding is marked:
 
 ## 5. Revision notes
 
+- 2026-12-15: Accepted by Rick. Rule set: one pull request per intent (the per-milestone option removed).
 - 2026-12-15: First draft (Claude), before the first PR for an intent after v1.

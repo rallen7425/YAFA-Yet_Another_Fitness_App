@@ -60,6 +60,7 @@ R1. Every exercise is stored once, as a named item with a **body part** and a **
 | Cardio | time and distance (no sets) |
 
 - AC: the same exercise used in two templates shares one history.
+- An exercise can be marked **One side at a time** (for example Single Leg Calf Raises, Lunge, Side Plank, DB Row). It is set in New exercise (R14) and in the template's exercise panel, and applies to every workout. (Added 2026-12-15, design enhancement E1.)
 
 R2. **"Last"** for an exercise is the most recent time it was done, in any workout. It is not the last time this template was used.
 - AC: if Lat Pulldown was skipped in the last Upper Body Strength session but done in another workout two days ago, Last shows the sets from two days ago.
@@ -117,6 +118,7 @@ R11. Table layout:
 - The Today column shows the sets saved so far, then a dashed marker for the next set ("Log" or "Set 3").
 - AC: "Overhead DB Press" fits on one line at 390px width.
 - An exercise with a note shows it on its own line across the full row, below the exercise's sets ("Note: ..."), wrapping as needed. The note is edited only in the set panel. (Added 2026-12-15, feedback; revised at Rick's review of the screens.)
+- A one-side exercise shows a small **R+L** tag after its name. Each line is still one set, with the number per side. When right and left differ, the line shows both, right first: ×10/8. (Added 2026-12-15, design enhancement E1.)
 - An exercise marked Done shows no next-set marker. (Added 2026-12-15, feedback; a check mark was dropped at Rick's review of the screens.)
 
 R12. Tapping an exercise opens the **set panel**:
@@ -124,6 +126,14 @@ R12. Tapping an exercise opens the **set panel**:
 - large − and + buttons for weight and reps (or seconds), prefilled from the same set last time
 - two buttons, **Save set N** and **Done**. Done closes the panel without saving the numbers shown and marks the exercise done for today. With no sets saved, Done just closes. (Revised 2026-12-15, feedback; was one button, Save set N.)
 - a **Note** field below the table: free text for this exercise today, saved as you type (Added 2026-12-15, feedback.)
+- for a one-side exercise, a row per side for each set (1 R, 1 L, 2 R...). **Save set N · Right** saves that side and the button moves to Left with the same numbers filled in. A set counts as done once both sides are saved. Unsaved side rows are grey placeholders like other unsaved rows. Last is per side. (Added 2026-12-15, design enhancement E1.)
+- for any other exercise, a grey **Log each side** link in the Add set row, which turns One side at a time on for that exercise from then on (Added 2026-12-15, design enhancement E1.)
+- for a Timed exercise, a countdown ring (like the goal rings) in place of the time stepper, between − and + (Added 2026-12-15, design enhancement E2.):
+  - Ready: the ring shows the planned time for the next set (the template's start value, else Last); − and + change it. **Start** begins the countdown, and starts the workout if it has not started (as saving a set does, R10).
+  - Running: the ring fills clockwise and the seconds left show in the middle. It beeps for the last 3 seconds and keeps the screen awake. **Stop** ends it early; Done waits.
+  - Stopped or at zero: nothing is saved yet. The ring shows the time held; − and + adjust it; Restart starts over; **Save set N** saves it.
+  - With One side at a time (E1), Start runs for Right, then the button reads **Start · Left**.
+  - AC: the countdown keeps correct time if the phone sleeps or the app goes to the background; it counts from its start time, like the workout timer.
 - + Add set
 - an edit icon and a delete icon on every saved set (edit loads the set into the buttons; Save set N overwrites it)
 
@@ -227,9 +237,9 @@ R28. Conceptual data model, for Build to plan against:
 
 | Record | Fields |
 |---|---|
-| Exercise | name, body part, type |
+| Exercise | name, body part, type, one side at a time (added 2026-12-15, E1) |
 | Template | name; for each section, ordered entries (exercise, sets, start value or "same as last time") |
-| Workout | date, template used (if any), start and end time, Watch numbers (time, Active Calories, average heart rate); entries (section, exercise, ordered sets, done, note; added 2026-12-15) |
+| Workout | date, template used (if any), start and end time, Watch numbers (time, Active Calories, average heart rate); entries (section, exercise, ordered sets, done, note; added 2026-12-15); a set of a one-side exercise stores its side, right or left (E1). Sets saved before the switch have no side, and Last shows them on both side rows |
 | Weight entry | date, weight |
 | Goals | three targets, enabled flags, week start day |
 | Settings | name, units |
@@ -266,7 +276,6 @@ R29. Every list and panel works by touch at iPhone portrait width, with buttons 
 - **From the intent:** meals, how I feel, cloud data and accounts, native iOS, automatic Watch data, an exercise catalog, voice entry, workout suggestions, points.
 - **Deferred in Design:**
   - a per-exercise history view (R21)
-  - recording left and right sides separately, for example "Rx10 Lx10" for Side Plank and Single Leg Calf Raises (briefly moved into v1 on 2026-12-15, then deferred again at Rick's review of the screens; now a future intent in intent.md)
   - interval details for cardio
   - a data export
   - the Upper push, Upper pull and Full body templates
@@ -291,8 +300,20 @@ All by Rick unless noted.
 - 2026-12-15: notes are per exercise per workout, not per workout. They are training notes, not the "how I feel" notes of the meals intent (Rick).
 - 2026-12-15: Done in the set panel closes without saving the numbers shown (Rick).
 
+## 7b. Design enhancements from user testing (path 4, back to Design for v1)
+
+Found in the success-measure week. Within v1's scope and data model, but each needs design work before it is built. Each gets options on the canvas, Rick's sign-off on the screens and the wording here, then a plan.md section and a Build round with review.
+
+| # | Enhancement | Source | Status |
+|---|---|---|---|
+| E1 | **One side at a time**: mark an exercise as done one side at a time (dumbbell work, Single Leg Calf Raises, Lunge, Side Plank) and record right and left. A first design (R1, R11, R12, R28, 2026-12-15) was pulled at the screen review; it needs more careful thought. Evidence: workout 1 logged Side Plank and Single Leg Calf Raises as two sets, one per side; workout 2 used a note, "Right, left". | feedback.md item 5 | Designed and approved 2026-12-15 (R1, R11, R12, R28; design/e1-one-side/). To build (plan.md 7d). |
+| E2 | **Timed exercise countdown**: when a timed exercise starts (for example a 60 second plank), the log shows a countdown, a circle that fills with the seconds in the middle, as in tabata and other timed workout apps. | feedback.md item 8 | Designed and approved 2026-12-15 (R12; design/e2-timed-countdown/). To build (plan.md 7e). |
+
 ## 8. Revision notes
 
+- 2026-12-15: E2 Timed exercise countdown designed and approved by Rick (path 4): R12 revised. Ring with Start, Stop, review and Save; beeps for the last 3 seconds; screen kept awake. No data model change.
+- 2026-12-15: E1 One side at a time designed and approved by Rick (path 4): R1, R11, R12 and R28 revised; removed from section 6. A row per side in the set panel, R+L tag in the log, ×10/8 when sides differ, set on the exercise with a Log each side fallback.
+- 2026-12-15: Section 7b added: one side at a time (E1) and the timed exercise countdown (E2) are v1 design enhancements, back to Design (Rick).
 - 2026-12-15: R19 and R20 revised at Rick's request (workout 2 feedback, item 9): Past workout hides exercises with no sets when viewing; Edit shows them all, with section pencils to remove, reorder or add; History counts only logged exercises.
 - 2026-12-15: R22 revised at Rick's request (success-measure week feedback): the button shows Save, Saved or Update for the chosen date; Delete entry; tap an entry to pick its date.
 - 2026-12-15: One side at a time removed again from R1, R11, R12 and R28 and returned to section 6 (Rick, screen review). Items 6 and 7 screens approved.
