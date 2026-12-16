@@ -19,7 +19,9 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 State on 2026-12-16, E1 and E2 built:
 - Doc changes committed first (dd41ebc). Plan sections 7d (E1 One side at a time) and 7e (E2 Timed exercise countdown) built: 138 Vitest and 48 Playwright tests pass locally; screens match design/e1-one-side/ and design/e2-timed-countdown/. Departures in plan.md 7d and 7e "As built".
 - Deployed to production 2026-12-16 at Rick's request (index-CNZNwyI2.js to index-CMuTiV8Y.js; 11 deep routes 200; 48 Playwright tests pass against production).
-- Next: Rick reopens the Home Screen app to pick up the new version, then checks E1 and E2 on his iPhone, including beeps (unlocked and locked) and the screen staying awake (plan 7e risk); record what the phone does in acceptance.md R12.
+- E1 and E2 tested and accepted by Rick on his iPhone 2026-12-16. Every v1 feedback item is now closed.
+- Still to record: what the phone did for beeps while locked and the screen staying awake (acceptance.md R12, plan 7e risk).
+- Left before Build closes: the success measure (2 of 4 workouts) and the F2 storage check. Next: Rick records workout 3 and reports it.
 
 State on 2026-12-15, end of day:
 - Item 9 built, deployed and accepted on Rick's iPhone (plan.md 7c). All v1 feedback items so far are closed.
