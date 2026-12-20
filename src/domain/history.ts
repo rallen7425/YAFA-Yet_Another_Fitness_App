@@ -38,6 +38,14 @@ export function weekRangeLabel(start: number): string {
   return `${formatShortDate(start)}–${end}`
 }
 
+type Named = Pick<Workout, 'name' | 'templateId' | 'templateName'>
+
+/** The name to edit: its own, else its template's (older workouts), else empty (Blank workout). */
+export const workoutName = (w: Named): string => w.name ?? (w.templateId ? w.templateName : '')
+
+/** The name to show on Past workout, History and Home (item 11). */
+export const workoutTitle = (w: Named): string => workoutName(w).trim() || 'Workout'
+
 export interface WeekGroup {
   start: number
   label: string

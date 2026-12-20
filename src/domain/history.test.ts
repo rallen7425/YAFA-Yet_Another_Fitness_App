@@ -11,7 +11,9 @@ import {
   weightRows,
   weightsInRange,
   weightStats,
+  workoutName,
   workoutSummaryLine,
+  workoutTitle,
 } from './history'
 
 // Local times. 2026-12-06 is a Sunday; 12-11 a Friday.
@@ -140,5 +142,20 @@ describe('weight (R18, R19, R22)', () => {
     const now = at(12, 11)
     expect(weightsInRange(entries, '10wk', now).map((e) => e.date)).toEqual(['2026-11-07', '2026-11-28', '2026-12-05'])
     expect(weightsInRange(entries, 'all', now)).toHaveLength(4)
+  })
+})
+
+describe('workout title (item 11)', () => {
+  const old = { templateId: 't1', templateName: 'Upper Body Strength' }
+  const blank = { templateName: 'Blank workout' }
+  it('is the name, else the template name, else Workout', () => {
+    expect(workoutTitle({ ...old, name: 'Upper + Walk' })).toBe('Upper + Walk')
+    expect(workoutTitle(old)).toBe('Upper Body Strength')
+    expect(workoutTitle(blank)).toBe('Workout')
+    expect(workoutTitle({ ...blank, name: 'Treadmill walk' })).toBe('Treadmill walk')
+  })
+  it('the name field starts with the template name, or empty for Blank workout', () => {
+    expect(workoutName(old)).toBe('Upper Body Strength')
+    expect(workoutName(blank)).toBe('')
   })
 })

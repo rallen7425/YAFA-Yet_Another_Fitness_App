@@ -31,16 +31,23 @@ async function finish(page: Page) {
   await expect(page).toHaveURL(/\/history$/)
 }
 
-test('Log each side switches an exercise on; each set saves right then left and counts once (R11, R12)', async ({ page }) => {
+/** Exercise settings from the set panel (R12, item 10). */
+async function switchOneSide(page: Page) {
+  await page.getByRole('dialog', { name: 'Sets' }).getByRole('button', { name: 'Exercise settings' }).tap()
+  const settings = page.getByRole('dialog', { name: 'Exercise settings' })
+  await settings.getByRole('switch', { name: 'One side at a time' }).tap()
+  await settings.getByRole('button', { name: 'Save', exact: true }).tap()
+  await expect(settings).toBeHidden()
+}
+
+test('Exercise settings switch One side at a time on; each set saves right then left and counts once (R11, R12)', async ({ page }) => {
   await openLower(page)
   await logRow(page, 'Lunge - Bodyweight').tap()
   await saveReps(page, 'Save set 1', '10')
   await expect(sheet(page).getByTestId('set-row-1')).toContainText('×10')
-  await expect(sheet(page).getByRole('button', { name: 'Log each side' })).toBeVisible()
-  await page.screenshot({ path: `${shots}/4-log-each-side-link.png` })
 
-  // The link turns it on for this exercise: set 1 (saved before) stays whole, set 2 has a row per side.
-  await sheet(page).getByRole('button', { name: 'Log each side' }).tap()
+  // The exercise's settings turn it on for this exercise: set 1 (saved before) stays whole, set 2 has a row per side.
+  await switchOneSide(page)
   await expect(sheet(page).getByRole('button', { name: 'Log each side' })).toHaveCount(0)
   await expect(sheet(page)).toContainText('One side at a time')
   await expect(sheet(page).getByTestId('set-row-2R')).toHaveAttribute('data-placeholder', '')

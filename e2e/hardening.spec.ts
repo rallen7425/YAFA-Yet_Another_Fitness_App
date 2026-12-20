@@ -60,6 +60,15 @@ async function check(page: Page, where: string) {
   expect.soft(small, `touch targets and inputs on ${where}`).toEqual([])
 }
 
+/** Exercise settings from the set panel (R12, item 10). */
+async function switchOneSide(page: Page) {
+  await page.getByRole('dialog', { name: 'Sets' }).getByRole('button', { name: 'Exercise settings' }).tap()
+  const settings = page.getByRole('dialog', { name: 'Exercise settings' })
+  await settings.getByRole('switch', { name: 'One side at a time' }).tap()
+  await settings.getByRole('button', { name: 'Save', exact: true }).tap()
+  await expect(settings).toBeHidden()
+}
+
 test('every screen and panel passes the accessibility checks (R29)', async ({ page }) => {
   test.setTimeout(120_000)
   await recordOne(page)
@@ -86,6 +95,7 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
   await check(page, 'Past workout')
   await page.getByRole('button', { name: 'Edit', exact: true }).tap()
+  await check(page, 'Past workout, Edit')
   await page.getByRole('button', { name: 'Edit Watch numbers' }).tap()
   await check(page, 'Watch numbers')
 
@@ -98,7 +108,10 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   // E1 and E2: a one-side Timed exercise, and the countdown's three states.
   const sets = page.getByRole('dialog', { name: 'Sets' })
   await logRow(page, 'Side Plank').tap()
-  await sets.getByRole('button', { name: 'Log each side' }).tap()
+  await sets.getByRole('button', { name: 'Exercise settings' }).tap()
+  await check(page, 'Exercise settings')
+  await page.getByRole('dialog', { name: 'Exercise settings' }).getByRole('button', { name: 'Close' }).tap()
+  await switchOneSide(page)
   await sets.getByRole('button', { name: 'More time' }).tap()
   await check(page, 'Set panel, one side, countdown ready')
   await sets.getByRole('button', { name: /^Start/ }).tap()

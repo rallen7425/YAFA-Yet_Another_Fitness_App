@@ -279,8 +279,21 @@ Builds items 10 and 11 in intent/v1/feedback.md (R12, R16, R20, R28), path 3 of 
 
 Not in this build: item 12 (portrait lock), deferred to the Native iOS app intent.
 
+As built (2026-12-20), where the build departs from or adds to the steps above:
+
+- The shared fields are `src/components/ExerciseFields.tsx` (Type, Body part, One side at a time), used by the template exercise panel and the new `src/components/log/ExerciseSettingsPanel.tsx`. Save or Close goes back to the set panel.
+- One side at a time can now be switched off during a workout, which the old link could not do. Sides already saved stay as side rows and count as one set, not two (`doneSetCount` in `src/domain/sets.ts`).
+- Switching One side keeps numbers entered but not saved. Changing Type starts the panel's numbers again.
+- The settings button is disabled while a countdown runs, like Done.
+- In Past workout Edit, Type is locked while that workout has saved sets for the exercise.
+- The name is copied from the template when the workout starts and follows the Template dropdown. An emptied name goes back to the template's name, or to "Workout" for a Blank workout. Older Blank workouts now show "Workout".
+- `setOneSide` in `repo.ts` is gone; settings use `updateExercise`.
+- To match the approved screens: the Finish pop-up's corner button is an X, Discard workout is grey and underlined, the note hint reads "Add a note for this exercise today", and the Past workout Edit help text is the shorter one, which no longer mentions the section pencils.
+- The new tests are in `e2e/settings-and-name.spec.ts`. The accessibility sweep also covers Exercise settings and Past workout Edit.
+
 ## 8. Revision notes
 
+- 2026-12-20: Section 7f built, with the departures listed under "As built". 144 Vitest and 52 Playwright tests pass locally. Not deployed yet.
 - 2026-12-20: Section 7f added: build steps for items 10 and 11 from workouts 3 to 5 (Rick approved the spec wording and the canvas screens).
 - 2026-12-16: Sections 7d (E1) and 7e (E2) built, with the departures listed under each "As built". 138 Vitest and 48 Playwright tests pass locally. Deployed to production 2026-12-16 at Rick's request (index-CNZNwyI2.js to index-CMuTiV8Y.js; 11 deep routes 200; 48 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-16.
 - 2026-12-15: Section 7e added: build steps for design enhancement E2, timed exercise countdown (Rick approved the spec wording and the canvas screens).

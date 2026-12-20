@@ -94,6 +94,16 @@ export function completeCount(sets: readonly Sided[]): number {
   return groupSets(sets).filter(isComplete).length
 }
 
+/**
+ * Sets that count toward the plan. With One side at a time off, sides saved
+ * before it was switched off still make one set, not two (item 10).
+ */
+export const doneSetCount = (sets: readonly Sided[], oneSide: boolean): number =>
+  oneSide ? completeCount(sets) : groupSets(sets).length
+
+/** One set of numbers for a whole set: the set itself, or its right side (else left). */
+export const wholeOf = <T>(g: SetGroup<T> | undefined): T | undefined => g?.both ?? g?.R ?? g?.L
+
 /** One side of a set; a set with no side counts for both (Last per side, E1). */
 export const sideOf = <T>(g: SetGroup<T> | undefined, side: Side): T | undefined => (g ? (g[side] ?? g.both) : undefined)
 

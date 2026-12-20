@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Check, Pencil, Play, Plus, Square, Trash2 } from 'lucide-react'
-import { beginWorkout, deleteSet, saveSet, setEntryDone, setEntryNote, setOneSide } from '../../db/repo'
+import { Check, Pencil, Play, Plus, SlidersHorizontal, Square, Trash2 } from 'lucide-react'
+import { beginWorkout, deleteSet, saveSet, setEntryDone, setEntryNote } from '../../db/repo'
 import type { Exercise, Side, SetValues, WorkoutEntry, WorkoutSet } from '../../db/schema'
 import { atZero, heldSeconds, remainingSeconds, ringShare, runningShare, type Countdown } from '../../domain/countdown'
 import { formatDuration, formatNumber, formatSet, formatSetLine, type DisplayUnits } from '../../domain/format'
 import {
   bySetOrder,
-  completeCount,
+  doneSetCount,
   groupSets,
   nextSide,
   panelRowCount,
@@ -15,6 +15,7 @@ import {
   SIDES,
   sideOf,
   valuesOf,
+  wholeOf,
 } from '../../domain/sets'
 import { fromDisplayWeight, toDisplayWeight } from '../../domain/units'
 import { useCountdownBeeps } from '../../hooks/useBeep'
@@ -22,6 +23,7 @@ import { useWakeLock } from '../../hooks/useWakeLock'
 import { BottomSheet } from '../BottomSheet'
 import { CountdownRing } from '../CountdownRing'
 import { PrimaryButton } from '../Field'
+import { ExerciseSettingsPanel } from './ExerciseSettingsPanel'
 
 interface Props {
   workoutId: string
@@ -233,16 +235,20 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
   const oneSide = !!exercise.oneSide
   const [editing, setEditing] = useState<Target | null>(null)
   const [note, setNote] = useState(entry.note ?? '')
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const lastGroups = groupSets(last)
 
   /** The next set (and side) to save after `list`. */
   const nextTarget = (list: readonly WorkoutSet[]): Target =>
-    oneSide ? nextSide(list) : { setNo: list.length + 1 }
+    oneSide ? nextSide(list) : { setNo: groupSets(list).length + 1 }
 
   /** The numbers to start a target with: the same set (and side) last time, as before (R12). */
   const prefillFor = (t: Target, list: readonly WorkoutSet[]): SetValues => {
-    if (!t.side) return prefill(t.setNo - 1, list, last, entry.start)
+    if (!t.side) {
+      const whole = (sets: readonly WorkoutSet[]) => groupSets(sets).flatMap((g) => wholeOf(g) ?? [])
+      return prefill(t.setNo - 1, whole(list), whole(last), entry.start)
+    }
     const side = t.side
     const before = groupSets(list)
       .filter((g) => g.setNo < t.setNo)
@@ -283,24 +289,21 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
   useWakeLock(running && !reachedZero)
 
   const target = editing ?? nextTarget(saved)
-  const doneCount = oneSide ? completeCount(saved) : saved.length
+  const doneCount = doneSetCount(saved, oneSide)
   const rowCount = Math.max(
-    panelRowCount(entry.sets, oneSide ? lastGroups.length : last.length, doneCount),
+    panelRowCount(entry.sets, lastGroups.length, doneCount),
     target.setNo,
     ...saved.map((s) => s.setNo),
   )
   const savedGroups = groupSets(saved)
   const rows: Row[] = Array.from({ length: rowCount }, (_, k): Row[] => {
     const setNo = k + 1
-    if (!oneSide) {
-      const prev = last[k]
-      return [{ setNo, saved: saved[k], lastText: prev ? formatSet(type, prev, units) : '' }]
-    }
     const g = savedGroups.find((x) => x.setNo === setNo)
     const lg = lastGroups[k]
-    // A set saved before the switch has no side: it stays one whole row.
-    if (g?.both) return [{ setNo, saved: g.both, lastText: lg ? formatSetLine(type, lg, units) : '' }]
-    return SIDES.map((side) => {
+    // A set saved with no side stays one whole row, also after One side at a time is switched on.
+    if (g?.both || (!oneSide && !g)) return [{ setNo, saved: g?.both, lastText: lg ? formatSetLine(type, lg, units) : '' }]
+    // Switched off after saving sides: those rows stay as saved, with nothing left to fill in.
+    return SIDES.filter((side) => oneSide || g?.[side]).map((side) => {
       const prev = sideOf(lg, side)
       return { setNo, side, saved: g?.[side], lastText: prev ? formatSet(type, prev, units) : '' }
     })
@@ -381,6 +384,9 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
   }
   const bumpSeconds = (dir: 1 | -1) => setDraft((d) => ({ ...d, seconds: String(Math.max(0, (num(d.seconds) ?? 0) + dir * 5)) }))
 
+  if (settingsOpen)
+    return <ExerciseSettingsPanel exercise={exercise} typeLocked={saved.length > 0} onClose={() => setSettingsOpen(false)} />
+
   return (
     <BottomSheet
       label="Sets"
@@ -393,6 +399,17 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
             : 'Edit or delete any saved set'
       }
       onClose={onClose}
+      action={
+        <button
+          type="button"
+          aria-label="Exercise settings"
+          onClick={() => setSettingsOpen(true)}
+          disabled={running}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-border bg-surface disabled:opacity-40"
+        >
+          <SlidersHorizontal size={18} aria-hidden />
+        </button>
+      }
     >
       <div className="flex flex-col gap-3.5">
         <div className="overflow-hidden rounded-[14px] border border-border">
@@ -456,16 +473,6 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
               <Plus size={16} strokeWidth={2.5} aria-hidden />
               Add set
             </button>
-            {!oneSide && (
-              // E1 fallback: turns One side at a time on for this exercise from then on.
-              <button
-                type="button"
-                onClick={() => void setOneSide(exercise.id, true)}
-                className="min-h-11 px-3 text-sm font-semibold text-muted-text"
-              >
-                Log each side
-              </button>
-            )}
           </div>
         </div>
 
@@ -474,7 +481,7 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
           <input
             value={note}
             onChange={(e) => changeNote(e.target.value)}
-            placeholder="Add a note for today"
+            placeholder="Add a note for this exercise today"
             enterKeyHint="done"
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             className="min-h-11 rounded-input border border-border bg-surface px-3 text-base text-ink outline-none focus:border-primary"

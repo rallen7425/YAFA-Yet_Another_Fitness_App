@@ -2,13 +2,10 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { inputClass, PrimaryButton, Select } from '../../components/Field'
-import { SwitchRow } from '../../components/Switch'
+import { ExerciseFields } from '../../components/ExerciseFields'
 import {
-  BODY_PARTS,
   CARDIO_KINDS,
-  EXERCISE_TYPES,
   TREADMILL_WORKOUTS,
-  type BodyPart,
   type CardioKind,
   type Exercise,
   type ExerciseType,
@@ -18,6 +15,7 @@ import {
   type TreadmillWorkout,
 } from '../../db/schema'
 import { cardioExerciseName, parseCardio, type CardioChoice } from '../../domain/cardio'
+import { sameSettings, settingsOf } from '../../domain/exercise'
 import { formatNumber, type DisplayUnits } from '../../domain/format'
 import { fromDisplayDistance, fromDisplayWeight, toDisplayDistance, toDisplayWeight } from '../../domain/units'
 
@@ -57,7 +55,6 @@ const SET_LABEL: Record<ExerciseType, string> = {
   Timed: 'Set a time',
   Cardio: 'Set values',
 }
-const STRENGTH_TYPES = EXERCISE_TYPES.filter((t) => t !== 'Cardio')
 
 interface Values {
   weight: string
@@ -146,9 +143,8 @@ export function TemplateExercisePanel({
   onClose,
 }: Props) {
   const isCardio = exercise.type === 'Cardio'
-  const [type, setType] = useState<ExerciseType>(exercise.type)
-  const [bodyPart, setBodyPart] = useState<BodyPart>(exercise.bodyPart)
-  const [oneSide, setOneSide] = useState(!!exercise.oneSide)
+  const [settings, setSettings] = useState(() => settingsOf(exercise))
+  const type = settings.type
   const [sets, setSets] = useState(Math.max(1, entry.sets))
   const [useValue, setUseValue] = useState(entry.start.kind === 'value')
   const [values, setValues] = useState<Values>(() => toValues(entry.start, units))
@@ -167,10 +163,10 @@ export function TemplateExercisePanel({
 
   const save = () => {
     if (!start) return
-    const changed = type !== exercise.type || bodyPart !== exercise.bodyPart || oneSide !== !!exercise.oneSide
+    const changed = !sameSettings(settings, settingsOf(exercise))
     onSave({
       entry: { ...entry, sets: isCardio ? entry.sets : sets, start },
-      exerciseEdit: !isCardio && changed ? { type, bodyPart, oneSide } : undefined,
+      exerciseEdit: !isCardio && changed ? settings : undefined,
       cardio,
     })
   }
@@ -223,26 +219,16 @@ export function TemplateExercisePanel({
           </>
         ) : (
           <>
-            <div className="flex gap-2.5">
-              <Select id="tpl-type" label="Type" value={type} onChange={(v) => setType(v as ExerciseType)}>
-                {STRENGTH_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </Select>
-              <Select id="tpl-bodypart" label="Body part" value={bodyPart} onChange={(v) => setBodyPart(v as BodyPart)}>
-                {BODY_PARTS.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <span className="-mt-1.5 text-xs text-muted-text">
-              Type and body part belong to the exercise, so they change everywhere it is used.
-            </span>
-            <SwitchRow label="One side at a time" on={oneSide} onChange={setOneSide} />
+            <ExerciseFields
+              idPrefix="tpl"
+              value={settings}
+              onChange={setSettings}
+              hint={
+                <span className="-mt-1.5 text-xs text-muted-text">
+                  Type and body part belong to the exercise, so they change everywhere it is used.
+                </span>
+              }
+            />
             <div className="flex items-center gap-3">
               <span className="flex-1 text-[15px] font-semibold">Sets</span>
               <button

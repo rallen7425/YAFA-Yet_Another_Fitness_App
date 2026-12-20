@@ -29,6 +29,15 @@ async function setTo(page: Page, seconds: number) {
   }
 }
 
+/** Exercise settings from the set panel (R12, item 10). */
+async function switchOneSide(page: Page) {
+  await page.getByRole('dialog', { name: 'Sets' }).getByRole('button', { name: 'Exercise settings' }).tap()
+  const settings = page.getByRole('dialog', { name: 'Exercise settings' })
+  await settings.getByRole('switch', { name: 'One side at a time' }).tap()
+  await settings.getByRole('button', { name: 'Save', exact: true }).tap()
+  await expect(settings).toBeHidden()
+}
+
 test('ready, running, stopped: Start starts the workout; zero waits for Save; Stop early; adjust; Restart (R10, R12)', async ({ page }) => {
   await openPlank(page)
   // No planned time yet: Start waits for one.
@@ -119,7 +128,7 @@ test('a saved time opens held to fix; one side runs Start · Right then Start ·
   await page.goto('/workout')
   await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
   await logRow(page, 'Side Plank').tap()
-  await sheet(page).getByRole('button', { name: 'Log each side' }).tap()
+  await switchOneSide(page)
   await setTo(page, 20)
   await expect(btn(page, 'Start · Right')).toBeVisible()
   await expect(sheet(page).getByRole('timer', { name: '0:20, Set 1 · Right' })).toBeVisible()

@@ -12,6 +12,7 @@ export function Select({
   onChange,
   children,
   hideLabel,
+  disabled,
 }: {
   id: string
   label: string
@@ -19,6 +20,7 @@ export function Select({
   onChange: (value: string) => void
   children: ReactNode
   hideLabel?: boolean
+  disabled?: boolean
 }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -29,8 +31,9 @@ export function Select({
         <select
           id={id}
           value={value}
+          disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          className={`${inputClass} appearance-none pr-10 font-semibold`}
+          className={`${inputClass} appearance-none pr-10 font-semibold disabled:bg-mist disabled:opacity-50`}
         >
           {children}
         </select>

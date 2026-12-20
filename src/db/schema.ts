@@ -95,6 +95,8 @@ export interface Workout {
   /** Kept for display only. The workout never reads the template again (R5, R8). */
   templateId?: string
   templateName: string
+  /** The workout's own name (R16, item 11), from the template at first. Missing on Blank and older workouts: see workoutName(). Not indexed. */
+  name?: string
   /** draft: opened and being set up, timer not started. active: started. done: saved. */
   status: 'draft' | 'active' | 'done'
   startedAt: number

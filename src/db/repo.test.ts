@@ -604,7 +604,7 @@ describe('one side at a time (E1)', () => {
 
   it('switches an exercise on and saves each side; deleting one side keeps the other and does not renumber', async () => {
     const plank = await exerciseId('Plank')
-    await repo.setOneSide(plank, true)
+    await repo.updateExercise(plank, { oneSide: true })
     expect((await repo.getExercise(plank))?.oneSide).toBe(true)
     const w = await repo.startWorkout(undefined, T0)
     const save = (setNo: number, side: 'R' | 'L', seconds: number) =>
@@ -622,5 +622,32 @@ describe('one side at a time (E1)', () => {
     const r1 = (await repo.setsForWorkout(w.id))[0]
     await repo.deleteSet(r1?.id ?? '')
     expect((await repo.setsForWorkout(w.id)).map((s) => `${s.setNo}${s.side}`)).toEqual(['1R', '1L'])
+  })
+})
+
+describe('workout name (R16, R20, R28; item 11)', () => {
+  it('a new workout takes the template name; Blank workout has none; the dropdown follows', async () => {
+    const lower = await templateByName('Lower Body Strength')
+    const w = await repo.openWorkout(T0)
+    expect(w.name).toBeUndefined()
+    await repo.switchTemplate(w.id, lower.id)
+    expect((await repo.getWorkout(w.id))?.name).toBe('Lower Body Strength')
+    await repo.switchTemplate(w.id, undefined)
+    expect((await repo.getWorkout(w.id))?.name).toBeUndefined()
+    await repo.discardWorkout(w.id)
+    expect((await repo.startWorkout(lower.id, T0)).name).toBe('Lower Body Strength')
+  })
+
+  it('renames the workout only, trimmed; empty removes the name', async () => {
+    const lower = await templateByName('Lower Body Strength')
+    const w = await repo.startWorkout(lower.id, T0)
+    await repo.setWorkoutName(w.id, ' Lower Body + Walk ')
+    await repo.finishWorkout(w.id, {}, T0 + 3600_000)
+    const saved = await repo.getWorkout(w.id)
+    expect(saved?.name).toBe('Lower Body + Walk')
+    expect(saved?.templateName).toBe('Lower Body Strength')
+    expect((await repo.getTemplate(lower.id))?.name).toBe('Lower Body Strength')
+    await repo.setWorkoutName(w.id, '  ')
+    expect((await repo.getWorkout(w.id))?.name).toBeUndefined()
   })
 })

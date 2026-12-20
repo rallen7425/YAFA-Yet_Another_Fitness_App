@@ -17,10 +17,12 @@ import {
   removeEntry,
   reorderWorkoutEntry,
   setPlannedSets,
+  setWorkoutName,
   setsForWorkout,
   switchTemplate,
 } from '../../db/repo'
 import type { Section, WatchSummary, WorkoutSet } from '../../db/schema'
+import { workoutName, workoutTitle } from '../../domain/history'
 import { formatElapsed } from '../../domain/timer'
 import { paths } from '../../routes'
 import { AddExercisePanel } from '../../components/log/AddExercisePanel'
@@ -107,7 +109,8 @@ export function WorkoutLog() {
     setPanel(ex.type === 'Cardio' ? { kind: 'cardio', index } : { kind: 'set', index })
   }
 
-  const finish = async (watch: WatchSummary) => {
+  const finish = async (watch: WatchSummary, name: string) => {
+    await setWorkoutName(workout.id, name)
     await finishWorkout(workout.id, watch)
     navigate(paths.history)
   }
@@ -121,7 +124,8 @@ export function WorkoutLog() {
     if (entry && ex)
       sheet = (
         <SetPanel
-          key={`${panel.index}-${ex.id}`}
+          // A new type starts the panel again, with the numbers that type uses.
+          key={`${panel.index}-${ex.id}-${ex.type}`}
           workoutId={workout.id}
           entry={entry}
           exercise={ex}
@@ -188,9 +192,11 @@ export function WorkoutLog() {
   } else if (panel?.kind === 'finish') {
     sheet = (
       <FinishPopup
+        name={workoutName(workout)}
+        fallbackName={workoutTitle({ ...workout, name: undefined })}
         elapsedMinutes={Math.max(1, Math.round((panel.at - workout.startedAt) / 60000))}
         savedCount={sets?.length ?? 0}
-        onSave={(watch) => void finish(watch)}
+        onSave={(watch, name) => void finish(watch, name)}
         onKeepGoing={close}
         onDiscard={() => void discardWorkout(workout.id).then(() => navigate(paths.home))}
       />

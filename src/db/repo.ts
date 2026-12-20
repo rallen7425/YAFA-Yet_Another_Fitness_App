@@ -42,11 +42,6 @@ export async function findExerciseByName(name: string): Promise<Exercise | undef
   return db.exercises.filter((e) => e.name.toLowerCase() === key).first()
 }
 
-/** One side at a time (E1): on from the set panel's Log each side link, or the exercise panels. */
-export async function setOneSide(id: string, on: boolean): Promise<void> {
-  await db.exercises.update(id, { oneSide: on, updatedAt: Date.now() })
-}
-
 /** Adds a new exercise, or returns the existing one with the same name (R1: stored once). */
 export async function addExercise(input: Omit<Exercise, 'id' | 'updatedAt'>): Promise<Exercise> {
   return db.transaction('rw', db.exercises, async () => {
@@ -146,6 +141,7 @@ function newWorkout(status: Workout['status'], template: Template | undefined, n
     id: newId(),
     templateId: template?.id,
     templateName: template?.name ?? BLANK_WORKOUT_NAME,
+    ...(template ? { name: template.name } : {}),
     status,
     // For a draft this is when it was opened; Start resets it.
     startedAt: now,
@@ -234,6 +230,7 @@ export async function switchTemplate(workoutId: string, templateId: string | und
     await db.workouts.update(workoutId, {
       templateId: template?.id,
       templateName: template?.name ?? BLANK_WORKOUT_NAME,
+      name: template?.name,
       entries: mergeTemplate(workout.entries, template?.entries ?? [], keep),
       updatedAt: Date.now(),
     })
@@ -429,6 +426,11 @@ export async function deleteWorkout(id: string): Promise<void> {
     if (lastUsedAt === undefined) delete updated.lastUsedAt
     await db.templates.put(updated)
   })
+}
+
+/** The workout's own name (R16, R20; item 11). Empty removes it. Never changes the template (R8). */
+export async function setWorkoutName(id: string, name: string): Promise<void> {
+  await db.workouts.update(id, { name: name.trim() || undefined, updatedAt: Date.now() })
 }
 
 /** Watch numbers can be fixed later from Past workout (R20). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completeCount, groupSets, nextSetMarker, nextSide, panelRowCount, prefill, sideOf } from './sets'
+import { completeCount, doneSetCount, groupSets, nextSetMarker, nextSide, panelRowCount, prefill, sideOf, wholeOf } from './sets'
 import { formatElapsed } from './timer'
 
 const last = [{ weight: 95, reps: 12 }, { weight: 95, reps: 10 }]
@@ -92,5 +92,17 @@ describe('one side at a time (E1)', () => {
     expect([sideOf(g[0], 'R')?.reps, sideOf(g[0], 'L')?.reps]).toEqual([10, 10])
     expect([sideOf(g[1], 'R')?.reps, sideOf(g[1], 'L')?.reps]).toEqual([12, 9])
     expect(sideOf(undefined, 'R')).toBeUndefined()
+  })
+})
+
+describe('One side at a time switched off mid-workout (item 10)', () => {
+  const sides = [{ setNo: 1, side: 'R' as const }, { setNo: 1, side: 'L' as const }, { setNo: 2, side: 'R' as const }]
+  it('saved sides of one set count as one set, not two', () => {
+    expect(doneSetCount(sides, true)).toBe(1)
+    expect(doneSetCount(sides, false)).toBe(2)
+    expect(doneSetCount([{ setNo: 1 }, { setNo: 2 }], false)).toBe(2)
+  })
+  it('a whole set starts from the right side', () => {
+    expect(groupSets(sides).map(wholeOf)).toEqual([sides[0], sides[2]])
   })
 })

@@ -17,6 +17,7 @@ import {
   weekRangeLabel,
   weightStats,
   workoutSummaryLine,
+  workoutTitle,
 } from '../../domain/history'
 import { toDisplayWeight } from '../../domain/units'
 import { useNow } from '../../hooks/useNow'
@@ -250,7 +251,7 @@ export function Home() {
                 <Dumbbell size={20} aria-hidden />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <span className="truncate text-base font-semibold">{latest.templateName}</span>
+                <span className="truncate text-base font-semibold">{workoutTitle(latest)}</span>
                 <span className="truncate text-[13px] text-muted-text">
                   {formatDayDate(latest.startedAt)} · {workoutSummaryLine(latest, latestCount ?? 0)}
                 </span>

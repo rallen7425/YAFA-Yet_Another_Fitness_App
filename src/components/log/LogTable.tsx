@@ -3,7 +3,7 @@ import type { Exercise, WorkoutEntry, WorkoutSet } from '../../db/schema'
 import { cardioLabel } from '../../domain/cardio'
 import { groupBySection, loggedOnly } from '../../domain/entries'
 import { cardioLines, formatSetLine, type DisplayUnits } from '../../domain/format'
-import { completeCount, groupSets, nextSetMarker } from '../../domain/sets'
+import { doneSetCount, groupSets, nextSetMarker } from '../../domain/sets'
 import { SectionHeader } from './SectionHeader'
 
 interface Props {
@@ -66,7 +66,7 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
             // A past workout shows no next-set markers; in Edit an empty exercise shows Log (R20).
             const pastMarker = onOpen && !saved.length ? 'Log' : null
             // One line per set; a one-side set counts once both sides are saved (E1).
-            const doneSets = ex.oneSide ? completeCount(saved) : saved.length
+            const doneSets = doneSetCount(saved, !!ex.oneSide)
             const marker = dateLabel
               ? pastMarker
               : isCardio

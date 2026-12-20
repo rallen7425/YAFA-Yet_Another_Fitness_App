@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronRight } from 'lucide-react'
 import { WeightTrendCard } from '../../components/WeightTrendCard'
 import { getSettings, listFinishedWorkouts, listWeights, setsForWorkouts } from '../../db/repo'
-import { exerciseCounts, formatShortDate, formatWeekday, groupByWeek, workoutSummaryLine } from '../../domain/history'
+import { exerciseCounts, formatShortDate, formatWeekday, groupByWeek, workoutSummaryLine, workoutTitle } from '../../domain/history'
 import { useNow } from '../../hooks/useNow'
 import { paths } from '../../routes'
 
@@ -69,7 +69,7 @@ export function History() {
                         <span className="text-[13px] font-semibold whitespace-nowrap">{formatShortDate(w.startedAt)}</span>
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-px">
-                        <span className="truncate text-[15px] font-semibold">{w.templateName}</span>
+                        <span className="truncate text-[15px] font-semibold">{workoutTitle(w)}</span>
                         <span className="truncate text-[13px] text-muted-text">{workoutSummaryLine(w, counts.get(w.id) ?? 0)}</span>
                       </span>
                       <ChevronRight size={18} aria-hidden className="shrink-0 text-muted-text" />

@@ -21,13 +21,14 @@ import {
   removeEntry,
   reorderWorkoutEntry,
   setPlannedSets,
+  setWorkoutName,
   setsForWorkout,
   updateWatch,
 } from '../../db/repo'
 import type { Section, WatchSummary, Workout, WorkoutSet } from '../../db/schema'
 import { formatCount } from '../../domain/format'
 import { workoutMinutes } from '../../domain/goals'
-import { formatDayDate, formatShortDate } from '../../domain/history'
+import { formatDayDate, formatShortDate, workoutName, workoutTitle } from '../../domain/history'
 import { paths } from '../../routes'
 
 type Panel =
@@ -62,6 +63,26 @@ function WatchPanel({ workout, onClose }: { workout: Workout; onClose: () => voi
         <PrimaryButton onClick={() => void save()}>Save</PrimaryButton>
       </div>
     </BottomSheet>
+  )
+}
+
+/** The title in Edit (R20, item 11): the workout's name, saved as typed. Left empty, the title falls back (workoutTitle). */
+function NameField({ workout }: { workout: Workout }) {
+  const [name, setName] = useState(() => workoutName(workout))
+  return (
+    <input
+      aria-label="Workout name"
+      value={name}
+      placeholder={workoutTitle({ ...workout, name: undefined })}
+      enterKeyHint="done"
+      autoComplete="off"
+      onChange={(e) => {
+        setName(e.target.value)
+        void setWorkoutName(workout.id, e.target.value)
+      }}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      className="min-h-11 w-full min-w-0 rounded-input border border-primary bg-surface px-2.5 outline-none focus:ring-1 focus:ring-primary font-display text-[22px] font-bold tracking-[-0.02em] text-ink"
+    />
   )
 }
 
@@ -132,7 +153,8 @@ export function PastWorkout() {
     if (entry && ex)
       sheet = (
         <SetPanel
-          key={`${panel.index}-${ex.id}`}
+          // A new type starts the panel again, with the numbers that type uses.
+          key={`${panel.index}-${ex.id}-${ex.type}`}
           workoutId={workout.id}
           entry={entry}
           exercise={ex}
@@ -211,7 +233,14 @@ export function PastWorkout() {
           <ChevronLeft size={24} aria-hidden />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="m-0 truncate font-display text-2xl font-bold tracking-[-0.02em]">{workout.templateName}</h1>
+          {editing ? (
+            <>
+              <h1 className="sr-only">Edit workout</h1>
+              <NameField workout={workout} />
+            </>
+          ) : (
+            <h1 className="m-0 truncate font-display text-2xl font-bold tracking-[-0.02em]">{workoutTitle(workout)}</h1>
+          )}
           <span className="text-[13px] text-muted-text">{formatDayDate(workout.startedAt)}</span>
         </div>
         <button
@@ -258,7 +287,7 @@ export function PastWorkout() {
       />
       <p className="mx-0 mt-2 text-xs text-muted-text">
         {editing
-          ? 'Tap an exercise to fix or add a set. Use a section pencil to remove, reorder or add exercises. Changes save as you go and never change the template. Tap Done when finished.'
+          ? 'Tap the name to change it. Tap an exercise to fix or add a set. Changes save as you go and never change the template.'
           : 'Last shows the time before this workout. Exercises you did not log are hidden; tap Edit to see them all.'}
       </p>
       <div className="mt-4 flex justify-center">
@@ -275,7 +304,7 @@ export function PastWorkout() {
       {confirmDelete && (
         <ConfirmDialog
           title="Delete this workout?"
-          subtitle={`${workout.templateName} · ${formatDayDate(workout.startedAt)}`}
+          subtitle={`${workoutTitle(workout)} · ${formatDayDate(workout.startedAt)}`}
           body="Its sets are removed and this can't be undone."
           confirmLabel="Delete workout"
           danger

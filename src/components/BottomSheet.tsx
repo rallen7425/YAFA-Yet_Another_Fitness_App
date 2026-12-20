@@ -7,13 +7,15 @@ interface Props {
   title: ReactNode
   subtitle?: ReactNode
   onClose: () => void
+  /** Optional round button beside Close. */
+  action?: ReactNode
   /** Fixed tall sheet (Add exercise) instead of fitting its content. */
   tall?: boolean
   children: ReactNode
 }
 
 /** A panel that slides up from the bottom (set, cardio, Add exercise). Tap outside or Escape closes it. */
-export function BottomSheet({ label, title, subtitle, onClose, tall, children }: Props) {
+export function BottomSheet({ label, title, subtitle, onClose, action, tall, children }: Props) {
   const { bottom, visibleHeight } = useKeyboardInset()
   // With the keyboard up, the home bar is covered, so its margin is not needed,
   // and a short screen keeps only a small gap above the sheet.
@@ -47,6 +49,7 @@ export function BottomSheet({ label, title, subtitle, onClose, tall, children }:
             <h2 className="m-0 truncate font-display text-[22px] font-bold">{title}</h2>
             {subtitle && <span className="text-[13px] text-muted-text">{subtitle}</span>}
           </div>
+          {action}
           <button
             type="button"
             aria-label="Close"
