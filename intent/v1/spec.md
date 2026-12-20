@@ -127,7 +127,7 @@ R12. Tapping an exercise opens the **set panel**:
 - two buttons, **Save set N** and **Done**. Done closes the panel without saving the numbers shown and marks the exercise done for today. With no sets saved, Done just closes. (Revised 2026-12-15, feedback; was one button, Save set N.)
 - a **Note** field below the table: free text for this exercise today, saved as you type (Added 2026-12-15, feedback.)
 - for a one-side exercise, a row per side for each set (1 R, 1 L, 2 R...). **Save set N · Right** saves that side and the button moves to Left with the same numbers filled in. A set counts as done once both sides are saved. Unsaved side rows are grey placeholders like other unsaved rows. Last is per side. (Added 2026-12-15, design enhancement E1.)
-- for any other exercise, a grey **Log each side** link in the Add set row, which turns One side at a time on for that exercise from then on (Added 2026-12-15, design enhancement E1.)
+- a **settings** button (sliders) beside Close opens the exercise's settings, as in the template: Type, Body part and One side at a time. Changes apply everywhere the exercise is used; sets already saved keep their numbers. Type cannot change while the exercise has sets saved today. (Revised 2026-12-20, item 10; replaces the Log each side link.)
 - for a Timed exercise, a countdown ring (like the goal rings) in place of the time stepper, between − and + (Added 2026-12-15, design enhancement E2.):
   - Ready: the ring shows the planned time for the next set (the template's start value, else Last); − and + change it. **Start** begins the countdown, and starts the workout if it has not started (as saving a set does, R10).
   - Running: the ring fills clockwise and the seconds left show in the middle. It beeps for the last 3 seconds and keeps the screen awake. **Stop** ends it early; Done waits.
@@ -155,6 +155,7 @@ R15. Cardio panel:
 - Interval details are not tracked.
 
 R16. **Finish workout** opens a pop-up for the Apple Watch summary:
+- **Workout name** first, prefilled with the template's name, or empty for Blank workout. (Added 2026-12-20, item 11.)
 - Time (min), Active Calories and Average heart rate (bpm), all optional.
 - **Save workout** saves and opens History.
 - **Keep going** returns to the log.
@@ -182,6 +183,7 @@ R20. Tapping a workout opens **Past workout**, the workout log reused read-only:
 - the second column labeled with that date
 - Last means the session before it
 - an **Edit** button to fix mistakes with the same set panel
+- in Edit, the title becomes the workout name field (Added 2026-12-20, item 11.)
 - viewing shows only the exercises with saved sets (or cardio data); a section with none is hidden (Added 2026-12-15, feedback.)
 - **Edit** shows every exercise of that workout, including the empty ones, so a forgotten set can be recorded later. Each section header gets the edit pencil, as during a workout (R13), to remove, reorder or + Add exercise. Removing an exercise that has saved sets asks first and deletes its sets. Changes apply to that workout only, never to the template (R8). (Added 2026-12-15, feedback.)
 - exercise notes under each exercise and in its set panel. The History list does not show them. (Added 2026-12-15, feedback.)
@@ -239,7 +241,7 @@ R28. Conceptual data model, for Build to plan against:
 |---|---|
 | Exercise | name, body part, type, one side at a time (added 2026-12-15, E1) |
 | Template | name; for each section, ordered entries (exercise, sets, start value or "same as last time") |
-| Workout | date, template used (if any), start and end time, Watch numbers (time, Active Calories, average heart rate); entries (section, exercise, ordered sets, done, note; added 2026-12-15); a set of a one-side exercise stores its side, right or left (E1). Sets saved before the switch have no side, and Last shows them on both side rows |
+| Workout | date, name (defaults to the template name; added 2026-12-20, item 11), template used (if any), start and end time, Watch numbers (time, Active Calories, average heart rate); entries (section, exercise, ordered sets, done, note; added 2026-12-15); a set of a one-side exercise stores its side, right or left (E1). Sets saved before the switch have no side, and Last shows them on both side rows |
 | Weight entry | date, weight |
 | Goals | three targets, enabled flags, week start day |
 | Settings | name, units |
@@ -311,6 +313,7 @@ Found in the success-measure week. Within v1's scope and data model, but each ne
 
 ## 8. Revision notes
 
+- 2026-12-20: R12, R16, R20 and R28 revised at Rick's request (workouts 3 to 5): a settings button in the set panel opens the exercise's settings, replacing the Log each side link (item 10); workouts get a name, set in the Finish pop-up and editable in Past workout Edit, shown on Past workout, History and Home; a workout with no name shows "Workout" (item 11).
 - 2026-12-15: E2 Timed exercise countdown designed and approved by Rick (path 4): R12 revised. Ring with Start, Stop, review and Save; beeps for the last 3 seconds; screen kept awake. No data model change.
 - 2026-12-15: E1 One side at a time designed and approved by Rick (path 4): R1, R11, R12 and R28 revised; removed from section 6. A row per side in the set panel, R+L tag in the log, ×10/8 when sides differ, set on the exercise with a Log each side fallback.
 - 2026-12-15: Section 7b added: one side at a time (E1) and the timed exercise countdown (E2) are v1 design enhancements, back to Design (Rick).

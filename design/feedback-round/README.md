@@ -24,3 +24,15 @@ Not in this build: one side at a time (item 5) and the timed countdown (item 8),
 | 9-past-workout-section-pencil.png | The section editor from a live workout (R13), reused in Edit, subtitle "Changes apply to this workout only." | 9 |
 
 History's exercise count counts only exercises with saved sets (R19).
+
+## Items 10 and 11 (workouts 3 to 5, approved 2026-12-20)
+
+| File | Shows | Items |
+|---|---|---|
+| 10-set-panel-settings-button.png | Settings button (sliders) beside Close in every set panel. The grey Log each side link is gone | 10 |
+| 11-exercise-settings-in-workout.png | Exercise settings opened from a workout: Type, Body part, One side at a time; changes apply everywhere; saved sets keep their numbers | 10 |
+| 12-finish-workout-name.png | Workout name as the first field of the Finish pop-up, prefilled from the template | 11 |
+| 13-past-workout-edit-name.png | In Past workout Edit the title becomes the workout name field | 11 |
+
+Item 10: Type is locked while the exercise has sets saved today. Switching One side on makes the next set a pair of side rows.
+Item 11: a workout with no name (Blank workout) shows "Workout". The name shows on Past workout, History and Home's Latest workout. The "was Blank workout" line under the field in file 13 is illustrative only; keep the date line as today.

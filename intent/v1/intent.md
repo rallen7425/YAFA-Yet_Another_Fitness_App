@@ -95,7 +95,7 @@ Each line becomes its own intent.md, drafted and accepted on its own, when Rick 
 |---|---|---|
 | Meals and how I feel | Simple text meal logging (breakfast, lunch, dinner, snack, custom labels) and how-I-feel notes with a 5-face scale, enough to discuss with a nutritionist (F19, F23, F30) | v1 |
 | Cloud data and identity | Move data from the phone to the cloud (Supabase database and identity), with sign-in and viewing across devices, including web and iPad (Rick, 2026-12-12) | v1 |
-| Native iOS app | Evolve the web app into an iOS app (Rick, 2026-12-12) | v1; cloud data recommended first |
+| Native iOS app | Evolve the web app into an iOS app (Rick, 2026-12-12). Must include a portrait-only lock: the web app cannot lock orientation on iPhone (feedback item 12, Rick, 2026-12-20) | v1; cloud data recommended first |
 | Apple Watch and Apple Fitness integration | Workout time, Active Calories and average heart rate arrive automatically instead of being typed (F40) | Native iOS app (Apple Health access needs a native app) |
 | Exercise database | A built-in list of exercises, categorized by body part (chest, biceps and so on) and workout type (upper body strength, full body bodyweight, cardio), so Rick picks from existing exercises instead of typing them, and can still add his own. Must balance easy adding without typing against a catalog that overwhelms when scrolled (Rick, 2026-12-12) | v1 |
 | Voice and natural-language workout entry | "What do you want to do today?": create today's workout, or add an exercise, by voice or typed prompt. Linked to the exercise database, so "add barbell bench press" is already understood (Rick, 2026-12-12) | Exercise database |
@@ -149,6 +149,7 @@ Carried into Design (answer in spec.md or carry forward):
 
 ## Revision notes
 
+- 2026-12-20: Native iOS app future intent gains a portrait-only lock (feedback item 12; not possible in the web app).
 - 2026-12-15: One side at a time and Timed exercise countdown removed from future intents: Rick reclassified both as v1 design enhancements (spec.md section 7b), not new intents.
 - 2026-12-15: One side at a time added as a future intent after it was pulled from the v1 feedback round (Rick).
 - 2026-12-15: Timed exercise countdown added as a future intent, from the success-measure week feedback (Rick).

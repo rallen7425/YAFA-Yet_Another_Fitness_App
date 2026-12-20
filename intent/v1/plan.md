@@ -266,8 +266,22 @@ As built (2026-12-16), where the build departs from or adds to the steps above:
 
 Risk: Safari may not play sound while the phone is locked, and the Wake Lock API needs iOS 16.4 or later in a Home Screen app. Record what the phone actually does in acceptance.md.
 
+## 7f. Workouts 3 to 5 feedback build (items 10 and 11, 2026-12-20)
+
+Builds items 10 and 11 in intent/v1/feedback.md (R12, R16, R20, R28), path 3 of the playbook. Screens: design/feedback-round/ files 10 to 13 and the README section "Items 10 and 11". Straight to main as part of the v1 build.
+
+| Step | Item | Files | Tests |
+|---|---|---|---|
+| 1 Exercise settings from a workout | 10 | `SetPanel.tsx`: settings button (sliders, aria-label "Exercise settings") beside Close; remove the Log each side link. Reuse the template exercise panel's fields in a sheet opened from the set panel: Type (disabled while the exercise has sets saved today), Body part, One side at a time. Saves to the exercise | Playwright: open settings from a set panel, switch One side on, the next set shows R and L rows; Type is disabled after a set is saved; the template's sets and start values are unchanged |
+| 2 Workout name, data | 11 | `src/db/schema.ts`: workout gains optional `name` (not indexed, so no new Dexie version); `repo.ts`: set it when a workout starts from a template, `setWorkoutName` | Vitest: a new workout takes the template name; Blank workout has none; old workouts read their template name as before |
+| 3 Workout name, screens | 11 | `FinishPopup.tsx`: Workout name as the first field, prefilled. `PastWorkout.tsx`: in Edit the title becomes the name field. A shared `workoutTitle()` for Past workout, History rows and Home's Latest workout: name, else template name, else "Workout" | Playwright: rename in Finish and see it in History and Home; rename in Past workout Edit; the template's name never changes (R8) |
+| 4 Check and deploy | 10, 11 | intent/v1/acceptance.md (R12, R16, R20, R28 rows) | Full Vitest and Playwright pass, screenshot checks against files 10 to 13; deploy the usual way and run Playwright against production |
+
+Not in this build: item 12 (portrait lock), deferred to the Native iOS app intent.
+
 ## 8. Revision notes
 
+- 2026-12-20: Section 7f added: build steps for items 10 and 11 from workouts 3 to 5 (Rick approved the spec wording and the canvas screens).
 - 2026-12-16: Sections 7d (E1) and 7e (E2) built, with the departures listed under each "As built". 138 Vitest and 48 Playwright tests pass locally. Deployed to production 2026-12-16 at Rick's request (index-CNZNwyI2.js to index-CMuTiV8Y.js; 11 deep routes 200; 48 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-16.
 - 2026-12-15: Section 7e added: build steps for design enhancement E2, timed exercise countdown (Rick approved the spec wording and the canvas screens).
 - 2026-12-15: Section 7d added: build steps for design enhancement E1, one side at a time (Rick approved the spec wording and the canvas screens).
