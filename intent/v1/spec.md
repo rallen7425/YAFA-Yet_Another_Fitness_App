@@ -105,6 +105,7 @@ R10. The log opens when + is tapped.
 - A list icon next to it opens Workouts.
 - A timer shows elapsed time.
 - The workout is set up first: the timer shows 00:00 and the blue button says **Start workout**. Start runs the timer and the button becomes **Finish workout**. Saving a set before Start starts the workout then. (Revised 2026-12-14, feedback round 1.)
+- The title has a small pencil. Tapping it turns the title into the workout name field, before Start or during the workout, saved as typed. The title says "Workout" until the user types a name. A typed name stays when the template is changed. (Added 2026-12-20, item 13.)
 
 R11. Table layout:
 - One table with slim tinted section headers (Warm-up, Strength, Cardio). Each header repeats the column labels, with an edit pencil at the far right.
@@ -155,7 +156,7 @@ R15. Cardio panel:
 - Interval details are not tracked.
 
 R16. **Finish workout** opens a pop-up for the Apple Watch summary:
-- **Workout name** first, prefilled with the template's name, or empty for Blank workout. (Added 2026-12-20, item 11.)
+- **Workout name** first, prefilled with the name typed in the log (item 13), else the template's name, or empty for Blank workout. (Added 2026-12-20, item 11.)
 - Time (min), Active Calories and Average heart rate (bpm), all optional.
 - **Save workout** saves and opens History.
 - **Keep going** returns to the log.
@@ -313,6 +314,7 @@ Found in the success-measure week. Within v1's scope and data model, but each ne
 
 ## 8. Revision notes
 
+- 2026-12-20: R10 and R16 revised at Rick's request (item 13): the workout can be named from the log's title, before Start or during the workout.
 - 2026-12-20: R12, R16, R20 and R28 revised at Rick's request (workouts 3 to 5): a settings button in the set panel opens the exercise's settings, replacing the Log each side link (item 10); workouts get a name, set in the Finish pop-up and editable in Past workout Edit, shown on Past workout, History and Home; a workout with no name shows "Workout" (item 11).
 - 2026-12-15: E2 Timed exercise countdown designed and approved by Rick (path 4): R12 revised. Ring with Start, Stop, review and Save; beeps for the last 3 seconds; screen kept awake. No data model change.
 - 2026-12-15: E1 One side at a time designed and approved by Rick (path 4): R1, R11, R12 and R28 revised; removed from section 6. A row per side in the set panel, R+L tag in the log, ×10/8 when sides differ, set on the exercise with a Log each side fallback.

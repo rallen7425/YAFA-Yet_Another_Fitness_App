@@ -46,6 +46,10 @@ export const workoutName = (w: Named): string => w.name ?? (w.templateId ? w.tem
 /** The name to show on Past workout, History and Home (item 11). */
 export const workoutTitle = (w: Named): string => workoutName(w).trim() || 'Workout'
 
+/** A name the user typed, not the one copied from the template (item 13). */
+export const ownName = (w: Named): string | undefined =>
+  w.name && !(w.templateId && w.name === w.templateName) ? w.name : undefined
+
 export interface WeekGroup {
   start: number
   label: string

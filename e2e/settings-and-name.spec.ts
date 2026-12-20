@@ -183,3 +183,51 @@ test('a blank workout shows as Workout until it is named (R16, R20, item 11)', a
   await page.getByRole('link', { name: 'Back to History' }).tap()
   await expect(firstInHistory(page)).toContainText('Treadmill walk')
 })
+
+test('name the workout before Start and during it; Finish starts with that name (R10, R16, item 13)', async ({ page }) => {
+  await page.clock.setFixedTime(day(20))
+  await open(page, 'Lower Body Strength')
+  const before = await storedTemplates(page)
+  const title = page.getByRole('heading', { level: 1 })
+  const change = page.getByRole('button', { name: 'Change workout name' })
+  const field = page.getByLabel('Workout name', { exact: true })
+  await expect(title).toHaveText('Workout')
+  await page.screenshot({ path: `${shots}/14a-log-title.png`, animations: 'disabled' })
+
+  // Before Start: the field opens ready to type, and naming does not start the workout.
+  await change.tap()
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue('Lower Body Strength')
+  await field.fill('Legs + Walk')
+  await page.screenshot({ path: `${shots}/14b-log-naming.png`, animations: 'disabled' })
+  await field.press('Enter')
+  await expect(title).toHaveText('Legs + Walk')
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+
+  // Another template keeps the typed name; so does closing the app.
+  await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
+  await expect(logRow(page, 'Bench Press')).toBeVisible()
+  await expect(title).toHaveText('Legs + Walk')
+  await page.locator('#template').selectOption({ label: 'Lower Body Strength' })
+  await page.reload()
+  await expect(title).toHaveText('Legs + Walk')
+
+  // During the workout, with a long name: one line, timer still on screen.
+  await logRow(page, 'Lunge - Bodyweight').tap()
+  await saveReps(page, 'Save set 1', '12')
+  await sheet(page).getByRole('button', { name: 'Done' }).tap()
+  await change.tap()
+  await field.fill('Lower Body Strength and Treadmill Walk')
+  await field.press('Enter')
+  expect((await title.boundingBox())?.height ?? 99).toBeLessThan(44)
+  const timer = await page.getByRole('timer').boundingBox()
+  expect((timer?.x ?? 0) + (timer?.width ?? 999)).toBeLessThanOrEqual(390)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.screenshot({ path: `${shots}/14c-log-long-name.png`, animations: 'disabled' })
+
+  await page.getByRole('button', { name: 'Finish workout' }).tap()
+  await expect(finishPop(page).getByLabel('Workout name')).toHaveValue('Lower Body Strength and Treadmill Walk')
+  await finishPop(page).getByRole('button', { name: 'Save workout' }).tap()
+  await expect(firstInHistory(page)).toContainText('Lower Body Strength and Treadmill Walk')
+  expect(await storedTemplates(page)).toBe(before)
+})

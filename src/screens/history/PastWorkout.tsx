@@ -5,6 +5,7 @@ import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { NumberField, PrimaryButton } from '../../components/Field'
+import { WorkoutNameField } from '../../components/WorkoutNameField'
 import { AddExercisePanel } from '../../components/log/AddExercisePanel'
 import { CardioPanel } from '../../components/log/CardioPanel'
 import { LogTable } from '../../components/log/LogTable'
@@ -21,14 +22,13 @@ import {
   removeEntry,
   reorderWorkoutEntry,
   setPlannedSets,
-  setWorkoutName,
   setsForWorkout,
   updateWatch,
 } from '../../db/repo'
 import type { Section, WatchSummary, Workout, WorkoutSet } from '../../db/schema'
 import { formatCount } from '../../domain/format'
 import { workoutMinutes } from '../../domain/goals'
-import { formatDayDate, formatShortDate, workoutName, workoutTitle } from '../../domain/history'
+import { formatDayDate, formatShortDate, workoutTitle } from '../../domain/history'
 import { paths } from '../../routes'
 
 type Panel =
@@ -63,26 +63,6 @@ function WatchPanel({ workout, onClose }: { workout: Workout; onClose: () => voi
         <PrimaryButton onClick={() => void save()}>Save</PrimaryButton>
       </div>
     </BottomSheet>
-  )
-}
-
-/** The title in Edit (R20, item 11): the workout's name, saved as typed. Left empty, the title falls back (workoutTitle). */
-function NameField({ workout }: { workout: Workout }) {
-  const [name, setName] = useState(() => workoutName(workout))
-  return (
-    <input
-      aria-label="Workout name"
-      value={name}
-      placeholder={workoutTitle({ ...workout, name: undefined })}
-      enterKeyHint="done"
-      autoComplete="off"
-      onChange={(e) => {
-        setName(e.target.value)
-        void setWorkoutName(workout.id, e.target.value)
-      }}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="min-h-11 w-full min-w-0 rounded-input border border-primary bg-surface px-2.5 outline-none focus:ring-1 focus:ring-primary font-display text-[22px] font-bold tracking-[-0.02em] text-ink"
-    />
   )
 }
 
@@ -236,7 +216,7 @@ export function PastWorkout() {
           {editing ? (
             <>
               <h1 className="sr-only">Edit workout</h1>
-              <NameField workout={workout} />
+              <WorkoutNameField workout={workout} />
             </>
           ) : (
             <h1 className="m-0 truncate font-display text-2xl font-bold tracking-[-0.02em]">{workoutTitle(workout)}</h1>

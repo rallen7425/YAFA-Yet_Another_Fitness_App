@@ -2,7 +2,7 @@
 
 - Status: automated checks pass (2026-12-14). Phone checks: offline and keyboard pass; the storage check is deferred; the success-measure week is in progress.
 - Source: spec.md R1 to R29, plan.md section 5.
-- Run: `npm test` (Vitest, 144 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 52 tests; updated 2026-12-20 for plan 7f). Both also run against production with `E2E_BASE_URL=https://yafa-fitness.vercel.app`.
+- Run: `npm test` (Vitest, 145 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 53 tests; updated 2026-12-20 for plan 7g). Both also run against production with `E2E_BASE_URL=https://yafa-fitness.vercel.app`.
 
 ## Requirements
 
@@ -17,7 +17,7 @@
 | R7 | Editor: name, sections, type, sets, start values, drag and move, add, remove, save | e2e: "an edited template is used by the next workout…", "creates a new template…", "leaving the editor with unsaved changes asks first" | Pass |
 | R8 | Changes while recording never change the template | repo: "changing today’s list does not touch the template (R8)"; e2e: full workout test checks the template afterwards | Pass |
 | R9 | Starter templates loaded once, in Rick's order, 2 strength sets, 1 warm-up set, no weights | repo: seed tests; e2e: "seeds the starter templates on first open, without errors" | Pass |
-| R10 | + opens the log; set-up until Start; Start then Finish (revised in feedback round 1) | e2e: "sets up the workout before Start…", "saving a set before Start starts the workout" | Pass |
+| R10 | + opens the log; set-up until Start; Start then Finish (revised in feedback round 1); name the workout from the title (item 13, 2026-12-20) | e2e: "sets up the workout before Start…", "saving a set before Start starts the workout", "name the workout before Start and during it…"; repo: "a typed name stays when the template changes…" | Pass |
 | R11 | Exercise, Last, Today table, one line per set; long names on one line at 390px; note on its own line; no marker once Done (2026-12-15); R+L tag, ×10/8 when sides differ (E1, 2026-12-16) | e2e: "long names stay on one line and nothing scrolls sideways at 390px (R11)", "set panel: placeholder rows, Note, Save set N and Done", both e2e/one-side.spec.ts workout tests; format unit tests: formatSetLine | Pass |
 | R12 | Set panel: steppers prefilled from last time, Save set N and Done, unsaved rows as placeholders, Note, edit and delete, add set (revised 2026-12-15); a row per side, Save set N · Right then Left (E1, 2026-12-16); settings button for Type, Body part and One side at a time, Type locked once a set is saved (item 10, 2026-12-20); countdown ring with Start, Stop, Restart and Save, correct after sleep (E2, 2026-12-16) | e2e: full workout test, "set panel: placeholder rows, Note, Save set N and Done", e2e/one-side.spec.ts, e2e/countdown.spec.ts, e2e/settings-and-name.spec.ts (settings tests); repo: "Done marks an exercise for today…", "saves an exercise note as typed…", "overwrites an edited set and renumbers after a delete (R12)"; sets, countdown, CountdownRing and countdown hook unit tests | Pass. E1 and E2 accepted by Rick on his iPhone 2026-12-16. Countdown confirmed working on Rick's iPhone in real workouts (Rick, 2026-12-20). Beeps while the phone is locked not separately tested. |
 | R13 | Section pencil: remove, reorder (drag and buttons), add (revised in feedback round 1) | e2e: "drags an exercise in the section editor of the log (R13)", "the section pencil can add an exercise…"; repo: "moves and resizes by exercise…" | Pass |

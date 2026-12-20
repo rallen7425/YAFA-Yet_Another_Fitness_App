@@ -638,6 +638,20 @@ describe('workout name (R16, R20, R28; item 11)', () => {
     expect((await repo.startWorkout(lower.id, T0)).name).toBe('Lower Body Strength')
   })
 
+  it('a typed name stays when the template changes; emptied, it follows the template again (item 13)', async () => {
+    const lower = await templateByName('Lower Body Strength')
+    const upper = await templateByName('Upper Body Strength')
+    const w = await repo.openWorkout(T0)
+    await repo.setWorkoutName(w.id, 'Hotel gym')
+    await repo.switchTemplate(w.id, lower.id)
+    await repo.beginWorkout(w.id, T0)
+    await repo.switchTemplate(w.id, upper.id)
+    expect((await repo.getWorkout(w.id))?.name).toBe('Hotel gym')
+    await repo.setWorkoutName(w.id, '')
+    await repo.switchTemplate(w.id, lower.id)
+    expect((await repo.getWorkout(w.id))?.name).toBe('Lower Body Strength')
+  })
+
   it('renames the workout only, trimmed; empty removes the name', async () => {
     const lower = await templateByName('Lower Body Strength')
     const w = await repo.startWorkout(lower.id, T0)

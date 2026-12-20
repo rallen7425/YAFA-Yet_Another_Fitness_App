@@ -291,8 +291,21 @@ As built (2026-12-20), where the build departs from or adds to the steps above:
 - To match the approved screens: the Finish pop-up's corner button is an X, Discard workout is grey and underlined, the note hint reads "Add a note for this exercise today", and the Past workout Edit help text is the shorter one, which no longer mentions the section pencils.
 - The new tests are in `e2e/settings-and-name.spec.ts`. The accessibility sweep also covers Exercise settings and Past workout Edit.
 
+## 7g. Name a workout from the log (item 13, 2026-12-20)
+
+Follow-up to item 11 (R10, R16). Rick approved the wording 2026-12-20, with a screenshot of the built screen in place of a canvas screen. Straight to main as part of the v1 build.
+
+| Step | Files | Tests |
+|---|---|---|
+| 1 Name rules | `src/domain/history.ts`: `ownName()`, a name that is not the template's. `repo.ts`: `switchTemplate` keeps it | Vitest: a typed name stays when the template changes; emptied, it follows the template again |
+| 2 Log title | `WorkoutLog.tsx`: title with a pencil opens the field. `src/components/WorkoutNameField.tsx` is shared with Past workout Edit | Playwright: name before Start and during; kept after a reload and a template switch; a long name stays on one line; Finish is prefilled |
+| 3 Check and deploy | intent/v1/acceptance.md (R10, R16 rows) | Full Vitest and Playwright pass; Rick signs off the screenshot; deploy the usual way |
+
+As built (2026-12-20): the field opens with the template's name, so it can be added to. Enter or a tap elsewhere closes it. A typed name identical to the template's counts as the template's name.
+
 ## 8. Revision notes
 
+- 2026-12-20: Section 7g added and built (item 13). 145 Vitest and 53 Playwright tests pass locally. Waiting for Rick to sign off the screenshot; not deployed yet.
 - 2026-12-20: Section 7f built, with the departures listed under "As built". 144 Vitest and 52 Playwright tests pass locally. Deployed 2026-12-20 at Rick's request (index-CMuTiV8Y.js to index-CNMuPM0B.js; 11 deep routes 200; 52 Playwright tests pass against production).
 - 2026-12-20: Section 7f added: build steps for items 10 and 11 from workouts 3 to 5 (Rick approved the spec wording and the canvas screens).
 - 2026-12-16: Sections 7d (E1) and 7e (E2) built, with the departures listed under each "As built". 138 Vitest and 48 Playwright tests pass locally. Deployed to production 2026-12-16 at Rick's request (index-CNZNwyI2.js to index-CMuTiV8Y.js; 11 deep routes 200; 48 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-16.

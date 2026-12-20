@@ -14,13 +14,16 @@ M4 Home, History, Past workout and Weight built 2026-12-14; 96 unit and 28 brows
 M5 Menu and settings built 2026-12-14: Menu pop-up, Weekly goals, Profile, Units, About, Add to Home Screen tip; 100 unit and 34 browser tests pass. Deployed to production 2026-12-14; the browser tests pass against it. Next: Rick sets his own goals on his phone.
 M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/acceptance.md), accessibility sweep, offline and no-network tests; 100 unit and 37 browser tests. Rick's phone checks: airplane mode and keyboard pass; F2 storage (8 days unopened) deferred and carried forward. Success-measure week in progress from 2026-12-14, on the M6 build (deployed 2026-12-14). M3 to M6 accepted by Rick 2026-12-14. Live-workout fixes go straight to main as part of the initial build, logged in intent/v1/feedback.md; new intents after v1 go on a branch with a pull request. F2 storage check carried forward. Build closes after the success-measure week and its feedback round.
 
+- Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8; the repo docs stay the source of truth.
+
 ## Resume here (next session)
 
 State on 2026-12-20:
 - Workouts 4 (Dec 18, treadmill) and 5 (Dec 19, Lower Body) logged in feedback.md; workout 3 (Dec 17, Lower Body) logged. Five workouts Dec 14 to 19 across upper body, lower body and cardio, with template changes: success measure looks met, pending Rick's confirmation.
 - Items 10 (exercise settings from a workout) and 11 (workout name) approved 2026-12-20 with screens (design/feedback-round/ 10 to 13). Item 12 (portrait lock) deferred to the Native iOS app intent.
 - Plan section 7f built 2026-12-20 (docs committed first, de754f1): 144 Vitest and 52 Playwright tests pass locally; screens match design/feedback-round/ 10 to 13. Departures in plan.md 7f "As built". Deployed 2026-12-20 at Rick's request (index-CMuTiV8Y.js to index-CNMuPM0B.js; 11 deep routes 200; 52 Playwright tests pass against production).
-- Next: Rick reopens the app and checks 7f on his phone. Success measure met (Rick, 2026-12-20); countdown confirmed working (acceptance.md R12). Still open before Build closes: accept 7f, and the F2 storage check.
+- Item 13 (name a workout from the log) approved and built 2026-12-20 (plan.md 7g): 145 Vitest and 53 Playwright tests pass locally. Not deployed yet.
+- Next: Rick signs off the item 13 screenshot, then deploy; Rick checks 7f and 7g on his phone. Success measure met (Rick, 2026-12-20); countdown confirmed working (acceptance.md R12). Still open before Build closes: accept 7f and 7g, and the F2 storage check.
 
 State on 2026-12-16, E1 and E2 built:
 - Doc changes committed first (dd41ebc). Plan sections 7d (E1 One side at a time) and 7e (E2 Timed exercise countdown) built: 138 Vitest and 48 Playwright tests pass locally; screens match design/e1-one-side/ and design/e2-timed-countdown/. Departures in plan.md 7d and 7e "As built".

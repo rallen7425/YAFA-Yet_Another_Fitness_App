@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
 import { insertEntry, mergeTemplate, moveEntry, reorderEntry } from '../domain/entries'
+import { ownName } from '../domain/history'
 import { findLast, type LastOptions } from '../domain/last'
 import { bySetOrder } from '../domain/sets'
 import {
@@ -230,7 +231,8 @@ export async function switchTemplate(workoutId: string, templateId: string | und
     await db.workouts.update(workoutId, {
       templateId: template?.id,
       templateName: template?.name ?? BLANK_WORKOUT_NAME,
-      name: template?.name,
+      // A name the user typed stays (item 13).
+      name: ownName(workout) ?? template?.name,
       entries: mergeTemplate(workout.entries, template?.entries ?? [], keep),
       updatedAt: Date.now(),
     })

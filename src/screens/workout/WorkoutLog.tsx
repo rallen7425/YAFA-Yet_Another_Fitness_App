@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Clock, List } from 'lucide-react'
+import { ChevronLeft, Clock, List, Pencil } from 'lucide-react'
 import {
   addEntry,
   beginWorkout,
@@ -22,9 +22,10 @@ import {
   switchTemplate,
 } from '../../db/repo'
 import type { Section, WatchSummary, WorkoutSet } from '../../db/schema'
-import { workoutName, workoutTitle } from '../../domain/history'
+import { ownName, workoutName, workoutTitle } from '../../domain/history'
 import { formatElapsed } from '../../domain/timer'
 import { paths } from '../../routes'
+import { WorkoutNameField } from '../../components/WorkoutNameField'
 import { AddExercisePanel } from '../../components/log/AddExercisePanel'
 import { CardioPanel } from '../../components/log/CardioPanel'
 import { FinishPopup } from '../../components/log/FinishPopup'
@@ -67,6 +68,7 @@ export function WorkoutLog() {
   const navigate = useNavigate()
   const [workoutId, setWorkoutId] = useState<string>()
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [naming, setNaming] = useState(false)
   const close = () => setPanel(null)
 
   useEffect(() => {
@@ -209,8 +211,20 @@ export function WorkoutLog() {
         <Link to={paths.home} aria-label="Back to Home" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill">
           <ChevronLeft size={24} aria-hidden />
         </Link>
-        <div className="flex flex-1 flex-col">
-          <h1 className="m-0 font-display text-2xl font-bold tracking-[-0.02em]">Workout</h1>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {naming ? (
+            <>
+              <h1 className="sr-only">Workout</h1>
+              <WorkoutNameField workout={workout} autoFocus onDone={() => setNaming(false)} />
+            </>
+          ) : (
+            // The whole title is the button. The template's name is in the dropdown, so only a typed name shows here (item 13).
+            <div className="relative flex min-h-11 items-center gap-2">
+              <h1 className="m-0 truncate font-display text-2xl font-bold tracking-[-0.02em]">{ownName(workout) ?? 'Workout'}</h1>
+              <Pencil size={16} aria-hidden className="shrink-0 text-primary-hover" />
+              <button type="button" aria-label="Change workout name" onClick={() => setNaming(true)} className="absolute inset-0" />
+            </div>
+          )}
           <span className="text-[13px] text-muted-text">{date}</span>
         </div>
         <Timer startedAt={workout.startedAt} running={workout.status === 'active'} />
