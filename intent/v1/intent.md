@@ -89,18 +89,18 @@ Not in this intent: meals, how I feel, cloud data and accounts, a native iOS app
 
 ## Future intents (conceptual)
 
-Each line becomes its own intent.md, drafted and accepted on its own, when Rick chooses to start it. Listed here so v1 is designed with them in mind, not built for them now.
+Each line becomes its own intent.md, drafted and accepted on its own, when Rick chooses to start it. Each is also an Epic in Jira (https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2), created 2026-12-20; intent.md stays the source of truth. Listed here so v1 is designed with them in mind, not built for them now.
 
 | Intent | What it adds | Depends on |
 |---|---|---|
-| Meals and how I feel | Simple text meal logging (breakfast, lunch, dinner, snack, custom labels) and how-I-feel notes with a 5-face scale, enough to discuss with a nutritionist (F19, F23, F30) | v1 |
-| Cloud data and identity | Move data from the phone to the cloud (Supabase database and identity), with sign-in and viewing across devices, including web and iPad (Rick, 2026-12-12) | v1 |
-| Native iOS app | Evolve the web app into an iOS app (Rick, 2026-12-12). Must include a portrait-only lock: the web app cannot lock orientation on iPhone (feedback item 12, Rick, 2026-12-20) | v1; cloud data recommended first |
-| Apple Watch and Apple Fitness integration | Workout time, Active Calories and average heart rate arrive automatically instead of being typed (F40) | Native iOS app (Apple Health access needs a native app) |
-| Exercise database | A built-in list of exercises, categorized by body part (chest, biceps and so on) and workout type (upper body strength, full body bodyweight, cardio), so Rick picks from existing exercises instead of typing them, and can still add his own. Must balance easy adding without typing against a catalog that overwhelms when scrolled (Rick, 2026-12-12) | v1 |
-| Voice and natural-language workout entry | "What do you want to do today?": create today's workout, or add an exercise, by voice or typed prompt. Linked to the exercise database, so "add barbell bench press" is already understood (Rick, 2026-12-12) | Exercise database |
-| Workout plan and suggested next workout | A simple, flexible plan: Rick says what today is about ("upper body strength training", "lower body strength") and the app generates the list of exercises, plus a suggested next workout. Not a trainer program built on a particular philosophy (Rick, 2026-12-12) | v1; exercise database; enough workout history |
-| Later ideas, not committed | Photo meal capture (F24); an AI-written workout or weekly recap, like GameChanger's game recap; App Store release (F2); points (F27) | Varies |
+| Meals and how I feel (Jira YAFA-1) | Simple text meal logging (breakfast, lunch, dinner, snack, custom labels) and how-I-feel notes with a 5-face scale, enough to discuss with a nutritionist (F19, F23, F30) | v1 |
+| Cloud data and identity (Jira YAFA-2) | Move data from the phone to the cloud (Supabase database and identity), with sign-in and viewing across devices, including web and iPad (Rick, 2026-12-12) | v1 |
+| Native iOS app (Jira YAFA-3) | Evolve the web app into an iOS app (Rick, 2026-12-12). Must include a portrait-only lock: the web app cannot lock orientation on iPhone (feedback item 12, Rick, 2026-12-20) | v1; cloud data recommended first |
+| Apple Watch and Apple Fitness integration (Jira YAFA-4) | Workout time, Active Calories and average heart rate arrive automatically instead of being typed (F40) | Native iOS app (Apple Health access needs a native app) |
+| Exercise database (Jira YAFA-5) | A built-in list of exercises, categorized by body part (chest, biceps and so on) and workout type (upper body strength, full body bodyweight, cardio), so Rick picks from existing exercises instead of typing them, and can still add his own. Must balance easy adding without typing against a catalog that overwhelms when scrolled (Rick, 2026-12-12) | v1 |
+| Voice and natural-language workout entry (Jira YAFA-6) | "What do you want to do today?": create today's workout, or add an exercise, by voice or typed prompt. Linked to the exercise database, so "add barbell bench press" is already understood (Rick, 2026-12-12) | Exercise database |
+| Workout plan and suggested next workout (Jira YAFA-7) | A simple, flexible plan: Rick says what today is about ("upper body strength training", "lower body strength") and the app generates the list of exercises, plus a suggested next workout. Not a trainer program built on a particular philosophy (Rick, 2026-12-12) | v1; exercise database; enough workout history |
+| Later ideas, not committed (Jira YAFA-8 (children YAFA-9 to YAFA-12)) | Photo meal capture (F24); an AI-written workout or weekly recap, like GameChanger's game recap; App Store release (F2); points (F27) | Varies |
 
 Design note for v1: keep the data model and screens ready for these without building any of them. For example: records that can later sync; a + menu that can grow; and each exercise stored as a named item with a body part and workout type, so a later exercise database and voice entry can map to Rick's own exercises.
 
@@ -149,6 +149,7 @@ Carried into Design (answer in spec.md or carry forward):
 
 ## Revision notes
 
+- 2026-12-20: Future intents added to Jira as Epics YAFA-1 to YAFA-8 (later ideas as tasks YAFA-9 to YAFA-12).
 - 2026-12-20: Native iOS app future intent gains a portrait-only lock (feedback item 12; not possible in the web app).
 - 2026-12-15: One side at a time and Timed exercise countdown removed from future intents: Rick reclassified both as v1 design enhancements (spec.md section 7b), not new intents.
 - 2026-12-15: One side at a time added as a future intent after it was pulled from the v1 feedback round (Rick).
