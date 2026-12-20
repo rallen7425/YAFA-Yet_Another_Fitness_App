@@ -293,7 +293,7 @@ As built (2026-12-20), where the build departs from or adds to the steps above:
 
 ## 8. Revision notes
 
-- 2026-12-20: Section 7f built, with the departures listed under "As built". 144 Vitest and 52 Playwright tests pass locally. Not deployed yet.
+- 2026-12-20: Section 7f built, with the departures listed under "As built". 144 Vitest and 52 Playwright tests pass locally. Deployed 2026-12-20 at Rick's request (index-CMuTiV8Y.js to index-CNMuPM0B.js; 11 deep routes 200; 52 Playwright tests pass against production).
 - 2026-12-20: Section 7f added: build steps for items 10 and 11 from workouts 3 to 5 (Rick approved the spec wording and the canvas screens).
 - 2026-12-16: Sections 7d (E1) and 7e (E2) built, with the departures listed under each "As built". 138 Vitest and 48 Playwright tests pass locally. Deployed to production 2026-12-16 at Rick's request (index-CNZNwyI2.js to index-CMuTiV8Y.js; 11 deep routes 200; 48 Playwright tests pass against production). Tested and accepted by Rick on his iPhone 2026-12-16.
 - 2026-12-15: Section 7e added: build steps for design enhancement E2, timed exercise countdown (Rick approved the spec wording and the canvas screens).
