@@ -561,7 +561,8 @@ export async function deleteWeight(id: string): Promise<void> {
 // ---------- Settings and goals (R24, R25) ----------
 
 export async function getSettings(): Promise<Settings> {
-  return (await db.settings.get('settings')) ?? defaultSettings(Date.now())
+  // Defaults first, so a record saved before a setting existed still has it.
+  return { ...defaultSettings(Date.now()), ...(await db.settings.get('settings')) }
 }
 
 export async function updateSettings(
