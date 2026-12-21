@@ -20,6 +20,11 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 
 ## Resume here (next session)
 
+State on 2026-12-21, v2 Plan interview done:
+- intent/v2/intent.md on branch intent/v2 holds changes 1, 2, 3 and 5 (in v2), change 4 deferred to a future intent (Workout intensity rating), success measures, scope and constraints. Status: Draft, awaiting Rick's acceptance.
+- Next: Rick reviews and accepts or revises the intent. On acceptance, set Status to Accepted, add a case study log entry, and move to Stage 2, Design (spec.md for v2). No design or code before that.
+
+
 State on 2026-12-21, Build closed:
 - Rick accepted 7f (items 10 and 11) and 7g (item 13). Every v1 feedback item is closed: 12 built, 1 deferred (item 12, portrait lock, to the Native iOS app intent).
 - Success measure met (Rick, 2026-12-20). Production build: index-BCjBVStH.js.

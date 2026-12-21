@@ -23,7 +23,7 @@ In Rick's words, from his v2 feedback (2026-12-21):
 
 ## Proposed outcome
 
-To define with Rick.
+Claude's draft from Rick's answers, to confirm at the gate: during a workout Rick can fix any exercise carried over from a template for that day, and keep a changed workout as a new template; a treadmill workout keeps what the treadmill shows at the end; and the workouts goal counts only real workouts, those at least as long as the minimum time Rick sets.
 
 ## Changes
 
@@ -47,7 +47,9 @@ Each change is logged as Rick describes it, then sorted: in this intent, in anot
 
 They measure whether the app works for the user, not the user's habits.
 
-Rick, 2026-12-21: "success = 2 workout cycles testing the features"
+Rick, 2026-12-21: "success = 2 workout cycles testing the features" and "one workout cycle = a workout completed, saved, and recorded"
+
+So v2 succeeds when Rick completes, saves and records 2 workouts on v2 that test the features below between them. Note (Claude): check 2 needs one of the two to be a treadmill workout; check 3 needs a workout under the minimum time, which can be a short test workout or an edited past workout.
 
 Features to test in those cycles (Claude's draft; Rick to confirm at the gate):
 1. In a real workout, change today's settings on a carried-over exercise from the section editor; the template stays unchanged (change 1).
@@ -71,9 +73,14 @@ Not in v2: change 4 (Workout intensity rating, a future intent above) and the ex
 
 ## Constraints
 
-To confirm with Rick. The v1 constraints (intent/v1/intent.md) apply unless this intent changes one on purpose.
+The v1 constraints (intent/v1/intent.md) apply; this intent changes none of them. To confirm at the gate.
 
 Known now:
+- R8 stands: edits during a workout apply to that workout only and never change a template; templates change only from Workout Templates (Rick, 2026-12-21).
+- Avoid manual entry where a value can be calculated, such as pace (Rick, 2026-12-21).
+- Calories come only from the Watch (Active Calories), which covers the whole workout; the treadmill's estimate is not recorded (Rick, 2026-12-21).
+- No suggestions of weights or workouts (v1 spec flag F5). Save as Workout Template is started by Rick, never suggested.
+- Same web app and address as v1, so the data on the phone carries over. Built on branch intent/v2 with one pull request (REVIEW.md).
 - v2 has to work with the workouts and weights already on the phone. They must survive the update.
 - On-phone storage is temporary and has no export. The F2 storage risk stays accepted until cloud data (YAFA-2) is built.
 
@@ -105,3 +112,4 @@ Known now:
 - 2026-12-21: The v2 list is closed: changes 1, 2, 3 and 5. No existing future intent is pulled in (Rick).
 - 2026-12-21: Changes 1, 2, 3 and 5 confirmed in v2; change 4 deferred. Problem, Affected users and systems, and Scope drafted from Rick's answers. Success measures, Proposed outcome and Constraints still to confirm.
 - 2026-12-21: Success measures set: 2 workout cycles testing the features (Rick).
+- 2026-12-21: Workout cycle defined (Rick). Proposed outcome and Constraints drafted for review at the gate.
