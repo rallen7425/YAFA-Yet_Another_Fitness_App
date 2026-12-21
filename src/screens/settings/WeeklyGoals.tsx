@@ -3,19 +3,19 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { inputClass, PrimaryButton, Select } from '../../components/Field'
 import { getSettings, updateSettings } from '../../db/repo'
 import type { Settings, WeekDay } from '../../db/schema'
-import { parseTarget } from '../../domain/goals'
+import { parseMinimum, parseTarget } from '../../domain/goals'
 import { Switch } from '../../components/Switch'
 import { Saved, SettingsPage } from './SettingsPage'
 
 type Key = keyof Settings['goals']
 const ROWS: { key: Key; label: string; unit: string }[] = [
-  { key: 'workouts', label: 'Workouts per week', unit: 'workouts' },
-  { key: 'minutes', label: 'Minutes per week', unit: 'min' },
-  { key: 'activeCal', label: 'Active Calories per week', unit: 'cal' },
+  { key: 'workouts', label: 'Workouts', unit: 'per week' },
+  { key: 'minutes', label: 'Minutes', unit: 'min per week' },
+  { key: 'activeCal', label: 'Active Calories', unit: 'cal per week' },
 ]
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-/** Weekly goals (R24, R25): three targets with on/off switches, and the day the week starts. */
+/** Weekly goals (R24, R25): three targets with on/off switches, the minimum workout time, and the day the week starts. */
 export function WeeklyGoals() {
   const settings = useLiveQuery(getSettings)
   if (!settings) return <p className="pt-6 text-muted-text">Opening goals…</p>
@@ -33,14 +33,22 @@ function Form({ settings }: { settings: Settings }) {
     minutes: String(settings.goals.minutes.target),
     activeCal: String(settings.goals.activeCal.target),
   })
+  const [minimum, setMinimum] = useState(String(settings.minWorkoutMinutes))
   const [weekStart, setWeekStart] = useState<WeekDay>(settings.weekStart)
   const [saved, setSaved] = useState<string | null>(null)
 
   const missing = ROWS.filter((r) => on[r.key] && parseTarget(text[r.key]) === undefined)
+  const minMinutes = parseMinimum(minimum)
+  const noMinimum = on.workouts && minMinutes === undefined
+  const blocked = missing.length > 0 || noMinimum
   const save = async () => {
-    if (missing.length) return
+    if (blocked) return
     const goal = (k: Key) => ({ enabled: on[k], target: parseTarget(text[k]) ?? settings.goals[k].target })
-    await updateSettings({ goals: { workouts: goal('workouts'), minutes: goal('minutes'), activeCal: goal('activeCal') }, weekStart })
+    await updateSettings({
+      goals: { workouts: goal('workouts'), minutes: goal('minutes'), activeCal: goal('activeCal') },
+      minWorkoutMinutes: minMinutes ?? settings.minWorkoutMinutes,
+      weekStart,
+    })
     setSaved('Saved. Home and History use these goals.')
   }
   const changed = () => setSaved(null)
@@ -72,10 +80,35 @@ function Form({ settings }: { settings: Settings }) {
                 setText((t) => ({ ...t, [key]: e.target.value.replace(/[^0-9]/g, '') }))
                 changed()
               }}
-              className={`${inputClass} pr-24 font-semibold disabled:opacity-40`}
+              className={`${inputClass} pr-28 font-semibold disabled:opacity-40`}
             />
             <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-text">{unit}</span>
           </div>
+          {key === 'workouts' && (
+            <div className="mt-2 flex flex-col gap-1.5 rounded-2xl bg-primary-tint p-3">
+              <label htmlFor="goal-minimum" className={`text-sm font-semibold ${on.workouts ? '' : 'text-muted-text'}`}>
+                Minimum workout time
+              </label>
+              <div className="relative">
+                <input
+                  id="goal-minimum"
+                  inputMode="numeric"
+                  disabled={!on.workouts}
+                  value={minimum}
+                  aria-describedby="goal-minimum-hint"
+                  onChange={(e) => {
+                    setMinimum(e.target.value.replace(/[^0-9]/g, ''))
+                    changed()
+                  }}
+                  className={`${inputClass} pr-14 font-semibold disabled:opacity-40`}
+                />
+                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-text">min</span>
+              </div>
+              <span id="goal-minimum-hint" className="text-[13px] text-ink">
+                Shorter workouts don’t count toward the workouts goal. Their minutes and Active Calories still count.
+              </span>
+            </div>
+          )}
         </div>
       ))}
       <Select
@@ -96,10 +129,12 @@ function Form({ settings }: { settings: Settings }) {
       <p className="m-0 text-[13px] text-muted-text">
         {missing.length
           ? `Enter a number above zero for ${missing.map((m) => m.label.toLowerCase()).join(' and ')}, or turn it off.`
-          : 'A goal that is off is hidden on Home, and History shows only the count.'}
+          : noMinimum
+            ? 'Enter a minimum workout time. 0 counts every workout.'
+            : 'A goal that is off is hidden on Home, and History shows only the count.'}
       </p>
       <Saved text={saved} />
-      <PrimaryButton onClick={() => void save()} disabled={missing.length > 0}>
+      <PrimaryButton onClick={() => void save()} disabled={blocked}>
         Save goals
       </PrimaryButton>
     </SettingsPage>
