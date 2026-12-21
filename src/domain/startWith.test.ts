@@ -23,6 +23,8 @@ describe('Start with (R7, v2 R30)', () => {
   it('shows a stored value back in the fields', () => {
     expect(toStartValues({ kind: 'value', weight: 40, reps: 10 }, lb)).toMatchObject({ weight: '40', reps: '10' })
     expect(toStartValues({ kind: 'last' }, lb).weight).toBe('')
+    // Two decimals, as the log shows distance.
+    expect(toStartValues({ kind: 'value', seconds: 1200, distance: 1.67 }, lb)).toMatchObject({ minutes: '20', distance: '1.67' })
   })
 
   it('writes the section editor line (v2 R13)', () => {

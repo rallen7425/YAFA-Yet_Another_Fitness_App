@@ -496,6 +496,27 @@ describe('Workouts tab (M3)', () => {
     expect(await repo.getWorkout(w.id)).toEqual(saved)
   })
 
+  it('saves a workout as a new template, leaving the workout and its original as they were (v2 R31, R8)', async () => {
+    const upper = await templateByName('Upper Body Strength')
+    const press = await exerciseId('Bench Press')
+    const w = await repo.startWorkout(upper.id, T0)
+    for (const setNo of [1, 2, 3]) await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo, weight: 95, reps: 12 })
+    await repo.setEntryNote(w.id, press, 'Felt good')
+    await repo.finishWorkout(w.id, {}, T0 + 60_000)
+    const [workout, original] = [await repo.getWorkout(w.id), await repo.getTemplate(upper.id)]
+
+    const t = await repo.saveWorkoutAsTemplate(w.id, ' Upper B ')
+    expect((await repo.getTemplate(t.id))?.name).toBe('Upper B')
+    expect(t.entries.map((e) => e.exerciseId)).toEqual(upper.entries.map((e) => e.exerciseId))
+    expect(t.entries.find((e) => e.exerciseId === press)).toEqual({ section: 'Strength', exerciseId: press, sets: 3, start: { kind: 'last' } })
+    expect(await repo.getWorkout(w.id)).toEqual(workout)
+    expect(await repo.getTemplate(upper.id)).toEqual(original)
+
+    await expect(repo.saveWorkoutAsTemplate(w.id, 'upper b')).rejects.toThrow('Two templates')
+    await expect(repo.saveWorkoutAsTemplate(w.id, '  ')).rejects.toThrow('Enter a name')
+    expect(await repo.listTemplates()).toHaveLength(3)
+  })
+
   it('a template save refuses clashing names, and allows two that swap (v2 R1)', async () => {
     const [press, plank] = [await exerciseId('Bench Press'), await exerciseId('Plank')]
     const upper = await templateByName('Upper Body Strength')

@@ -144,7 +144,23 @@ Existing tests that must change because the behavior did: those that finish a wo
 
 Workout intensity, treadmill calories, changing a template from a workout, cloud data, and every other future intent.
 
-## 9. Revision notes
+## 9. As built (2026-12-21)
+
+M1 to M6 are built as planned, with these departures:
+- `cardioDetails` is named `treadmillLine`, and `nameTaken` is `nameProblem`, which returns the message to show.
+- Pop-ups now scroll when the screen is short, because Finish workout is taller.
+- Bug found in review and fixed: the cardio panel rounded distance to one decimal, in v1 too (feedback.md item 1). Time and distance that aren't touched are now saved back unchanged.
+- The rehearsal ran as a script on the real v1 and v2 builds, not by hand. Results are in acceptance.md.
+
+Existing tests that changed:
+- `settings.spec.ts`, `workout.spec.ts`, `templates.spec.ts`: new labels only (Workouts goal, Minutes, Active Calories, Time, Distance, Set weight, Weight).
+- `goals.test.ts`: `weekTotals` takes the minimum and returns `counted`.
+- `hardening.spec.ts`: the accessibility sweep is split into parts that run side by side, with every check kept and v2 panels added. A checkbox is measured by its label, which is what a finger taps.
+- `feedback.spec.ts` needed no change.
+
+## 10. Revision notes
+
+- 2026-12-21: Built. Section 9 added.
 
 - 2026-12-21: Approved by Rick. Build plan field set on YAFA-9.
 - 2026-12-21: First draft, with D1 to D4 from Rick's answers.

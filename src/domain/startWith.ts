@@ -26,7 +26,7 @@ export function toStartValues(start: StartWith, units: DisplayUnits): StartValue
     seconds: v.seconds !== undefined ? String(v.seconds) : '',
     minutes: v.seconds !== undefined ? String(Math.round(v.seconds / 60)) : '',
     distance:
-      v.distance !== undefined ? formatNumber(Math.round(toDisplayDistance(v.distance, units.distance) * 100) / 100) : '',
+      v.distance !== undefined ? String(Math.round(toDisplayDistance(v.distance, units.distance) * 100) / 100) : '',
   }
 }
 

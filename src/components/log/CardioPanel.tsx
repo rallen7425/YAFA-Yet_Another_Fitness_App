@@ -85,7 +85,7 @@ export function CardioPanel({ workoutId, rowExerciseId, exerciseName, todaySet, 
   const minutes = typed[key]?.minutes ?? (base?.seconds !== undefined ? String(Math.round(base.seconds / 60)) : '')
   const distance =
     typed[key]?.distance ??
-    (base?.distance !== undefined ? formatNumber(Math.round(toDisplayDistance(base.distance, units.distance) * 100) / 100) : '')
+    (base?.distance !== undefined ? String(Math.round(toDisplayDistance(base.distance, units.distance) * 100) / 100) : '')
   const type = (field: keyof Typed) => (v: string) =>
     setTyped((t) => ({ ...t, [key]: { ...t[key], [field]: v.replace(/[^0-9.]/g, '') } }))
 
@@ -93,15 +93,16 @@ export function CardioPanel({ workoutId, rowExerciseId, exerciseName, todaySet, 
   const distanceNum = Number.parseFloat(distance)
 
   const u = units.distance
-  const seconds = minutesNum > 0 ? Math.round(minutesNum * 60) : undefined
-  const miles = distanceNum >= 0 ? fromDisplayDistance(distanceNum, u) : undefined
+  // Numbers not touched here are stored as they were, so rounding for display never changes them.
+  const seconds = typed[key]?.minutes === undefined ? base?.seconds : minutesNum > 0 ? Math.round(minutesNum * 60) : undefined
+  const miles =
+    typed[key]?.distance === undefined ? base?.distance : distanceNum >= 0 ? fromDisplayDistance(distanceNum, u) : undefined
   const pace = formatPace({ seconds, distance: miles }, u)
 
   const detailText = (k: DetailKey) => {
     const saved = todaySet?.[k]
     return details[k] ?? (saved !== undefined ? CONVERT[k].show(saved, u) : '')
   }
-  // A number not touched here is stored as it was, so rounding for display never changes it.
   const detail = (k: DetailKey): number | undefined => {
     const text = details[k]
     if (text === undefined) return todaySet?.[k]

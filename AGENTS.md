@@ -4,8 +4,8 @@ YAFA (Yet Another Fitness App) is a personal workout and weight log. v1 is an in
 
 ## Read first
 
-- `intent/v1/spec.md`: the accepted requirements (R1 to R29). Build only what it says.
-- `intent/v1/plan.md`: the approved build plan. If the work departs from it, update it in the same commit.
+- `intent/v1/spec.md` (R1 to R29), then `intent/v2/spec.md`, which revises some of them and adds R30 to R32. Where they differ, v2 wins. Build only what they say.
+- `intent/v2/plan.md`: the approved plan for v2. If the work departs from it, update it in the same commit.
 - `design/STARTER-TEMPLATES.md`: seed data. Canvas: https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd
 - `SDLC.md`: current stage and process. Nothing is built without an approved plan.md.
 
@@ -55,7 +55,7 @@ Records follow spec R28: Exercise, Template, Workout, Weight entry, Goals, Setti
 - Safari may clear a site's storage after about 7 days without a visit unless the app is on the Home Screen. Call `navigator.storage.persist()` and show the Add to Home Screen tip (R26). Not tested on the phone: Rick accepted the risk until cloud data (YAFA-8) is built.
 - `vercel.json` must keep `framework: vite` and `outputDirectory: dist`. Without them Vercel looks for a `build` folder and the deploy fails.
 - Phone data is tied to the web address. Never change the production address without a plan to move data.
-- Dexie schema changes need a version bump and an upgrade function. Never change an existing version in place.
+- The database is at version 3 (v2). Dexie schema changes need a version bump and an upgrade function. Never change an existing version in place.
 - For a bug fix, write the failing test first.
 - The Home Screen app can keep showing an old version after a deploy. `src/pwa.ts` reloads it once the new service worker is ready and checks again when the app comes to the front. After a deploy, ask Rick to reopen the app.
 - A behavior change can leave old records in a state the new code reads differently. Check for that, and fix it with a Dexie version upgrade.

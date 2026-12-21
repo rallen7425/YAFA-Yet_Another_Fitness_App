@@ -72,11 +72,12 @@ test('records the treadmill end screen, with pace worked out; Past workout shows
   await expect(page.getByRole('status')).toContainText('Saved')
   await page.goto('/history')
   await page.getByRole('region', { name: 'This week' }).getByRole('link').first().tap()
-  await expect(row(page, 'Hill intervals').getByTestId('treadmill-details')).toContainText('Speed 2.8 mph avg, 3.0 max · Elevation 523 ft')
+  await expect(row(page, 'Hill intervals').getByTestId('treadmill-details')).toHaveText(line)
 
   // Next time: time and distance from last time, the treadmill's results empty.
   await page.goto('/workout')
   await row(page, 'Hill intervals').tap()
   await expect(field(page, 'Time')).toHaveValue('43')
+  await expect(field(page, 'Distance')).toHaveValue('2.01')
   for (const f of ['Incline avg', 'Incline max', 'Speed avg', 'Speed max', 'Elevation gain', 'Note']) await expect(field(page, f)).toHaveValue('')
 })
