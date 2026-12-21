@@ -25,3 +25,14 @@ export const toDisplayDistance = (mi: number, unit: DistanceUnit): number =>
 
 export const fromDisplayDistance = (value: number, unit: DistanceUnit): number =>
   unit === 'km' ? kmToMi(value) : value
+
+// Speed and elevation follow the distance unit (v2 R15): mph and ft with miles, km/h and m with km.
+const M_PER_FT = 0.3048
+
+export const speedUnit = (unit: DistanceUnit): 'mph' | 'km/h' => (unit === 'km' ? 'km/h' : 'mph')
+export const elevationUnit = (unit: DistanceUnit): 'ft' | 'm' => (unit === 'km' ? 'm' : 'ft')
+
+export const toDisplayElevation = (ft: number, unit: DistanceUnit): number => (unit === 'km' ? ft * M_PER_FT : ft)
+
+export const fromDisplayElevation = (value: number, unit: DistanceUnit): number =>
+  unit === 'km' ? value / M_PER_FT : value

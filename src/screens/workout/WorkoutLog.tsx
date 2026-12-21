@@ -150,6 +150,7 @@ export function WorkoutLog() {
         rowExerciseId={ex?.id}
         exerciseName={ex?.name}
         todaySet={ex ? today.get(ex.id)?.[0] : undefined}
+        note={entry?.note}
         units={units}
         onClose={closeCardio}
       />

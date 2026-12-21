@@ -2,6 +2,7 @@ import Dexie from 'dexie'
 import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
 import { insertEntry, mergeTemplate, moveEntry, reorderEntry } from '../domain/entries'
 import { ownName } from '../domain/history'
+import type { TreadmillDetails } from '../domain/format'
 import { findLast, type LastOptions } from '../domain/last'
 import { bySetOrder } from '../domain/sets'
 import {
@@ -319,11 +320,13 @@ export async function setEntryDone(workoutId: string, exerciseId: string, done: 
 
 /** The exercise note for this workout (R11, R12), saved as typed. Empty removes it. */
 export async function setEntryNote(workoutId: string, exerciseId: string, note: string): Promise<void> {
-  await patchEntry(workoutId, exerciseId, (e) => {
-    const rest = { ...e }
-    delete rest.note
-    return note.trim() ? { ...rest, note } : rest
-  })
+  await patchEntry(workoutId, exerciseId, (e) => withNote(e, note))
+}
+
+function withNote(e: WorkoutEntry, note: string): WorkoutEntry {
+  const rest = { ...e }
+  delete rest.note
+  return note.trim() ? { ...rest, note } : rest
 }
 
 export interface CardioInput {
@@ -331,6 +334,10 @@ export interface CardioInput {
   /** stored miles */
   distance?: number
   seconds?: number
+  /** From the treadmill's end screen (v2 R15). Kept for Treadmill only. */
+  details?: TreadmillDetails
+  /** The exercise note (v2 R15). Left out keeps the row's note; empty removes it. */
+  note?: string
 }
 
 /**
@@ -358,6 +365,10 @@ export async function saveCardio(workoutId: string, input: CardioInput, rowExerc
     } else if (!entries.some((e) => e.exerciseId === exercise.id)) {
       entries = insertEntry(entries, { section: 'Cardio', exerciseId: exercise.id, sets: 1, start: { kind: 'last' } })
     }
+    if (input.note !== undefined) {
+      const note = input.note
+      entries = entries.map((e) => (e.exerciseId === exercise.id ? withNote(e, note) : e))
+    }
     if (entries !== workout.entries) {
       await db.workouts.update(workoutId, { entries, updatedAt: Date.now() })
     }
@@ -376,6 +387,7 @@ export async function saveCardio(workoutId: string, input: CardioInput, rowExerc
       cardioKind: input.choice.kind,
       treadmillWorkout: input.choice.treadmillWorkout,
       cardioName: input.choice.kind === 'Other' ? name : undefined,
+      ...(input.choice.kind === 'Treadmill' ? input.details : {}),
     })
   })
 }
@@ -450,7 +462,8 @@ export async function listFinishedWorkouts(): Promise<Workout[]> {
 
 export type SaveSetInput = SetValues &
   Pick<WorkoutSet, 'workoutId' | 'exerciseId' | 'setNo'> &
-  Partial<Pick<WorkoutSet, 'id' | 'side' | 'cardioKind' | 'treadmillWorkout' | 'cardioName'>>
+  Partial<Pick<WorkoutSet, 'id' | 'side' | 'cardioKind' | 'treadmillWorkout' | 'cardioName'>> &
+  TreadmillDetails
 
 /** Saves one set as soon as it is entered (R17). Pass an id to overwrite a saved set. */
 export async function saveSet(input: SaveSetInput, now = Date.now()): Promise<WorkoutSet> {

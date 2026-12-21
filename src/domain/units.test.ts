@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { fromDisplayElevation, toDisplayElevation } from './units'
 import { fromDisplayDistance, fromDisplayWeight, kgToLb, lbToKg, miToKm, toDisplayDistance, toDisplayWeight } from './units'
 
 describe('units (R3)', () => {
@@ -22,4 +23,10 @@ describe('units (R3)', () => {
     expect(toDisplayWeight(95, 'lb')).toBe(95)
     expect(fromDisplayDistance(1.1, 'mi')).toBe(1.1)
   })
+})
+
+it('shows elevation in ft with miles and m with km (v2 R15)', () => {
+  expect(toDisplayElevation(523, 'mi')).toBe(523)
+  expect(toDisplayElevation(523, 'km')).toBeCloseTo(159.41, 2)
+  expect(fromDisplayElevation(159.4104, 'km')).toBeCloseTo(523, 2)
 })

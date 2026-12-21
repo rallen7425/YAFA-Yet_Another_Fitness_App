@@ -346,6 +346,27 @@ describe('workout log actions (M2)', () => {
     expect(entries.filter((e) => e.section === 'Cardio')).toHaveLength(2)
   })
 
+  it('keeps treadmill details and the note with the entry, and drops the details for another type (v2 R15)', async () => {
+    const details = { inclineAvg: 4.7, inclineMax: 12, speedAvg: 2.8, speedMax: 3, elevationFt: 523 }
+    const w = await repo.startWorkout(undefined, T0)
+    await repo.saveCardio(w.id, { choice: { kind: 'Treadmill', treadmillWorkout: 'Hill intervals' }, seconds: 2580, distance: 2.01, details, note: 'Last 4 at 12%' })
+    const hill = await exerciseId('Treadmill - Hill Intervals')
+    expect((await repo.setsForWorkout(w.id))[0]).toMatchObject(details)
+    expect((await repo.getWorkout(w.id))?.entries[0]?.note).toBe('Last 4 at 12%')
+
+    // A number cleared later is really gone.
+    await repo.saveCardio(w.id, { choice: { kind: 'Treadmill', treadmillWorkout: 'Hill intervals' }, seconds: 2580, details: { inclineAvg: 4.7 }, note: '' }, hill)
+    expect((await repo.setsForWorkout(w.id))[0]?.elevationFt).toBeUndefined()
+    expect((await repo.getWorkout(w.id))?.entries[0]).not.toHaveProperty('note')
+
+    // Outdoor walk has no treadmill screen; the note goes with the row.
+    await repo.saveCardio(w.id, { choice: { kind: 'Outdoor walk' }, seconds: 1200, details, note: 'Rain' }, hill)
+    const sets = await repo.setsForWorkout(w.id)
+    expect(sets).toHaveLength(1)
+    expect(sets[0]).not.toHaveProperty('inclineAvg')
+    expect((await repo.getWorkout(w.id))?.entries.map((e) => e.note)).toEqual(['Rain'])
+  })
+
   it('looks up Last for many exercises at once', async () => {
     const w = await repo.startWorkout(undefined, T0)
     const plank = await exerciseId('Plank')

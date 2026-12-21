@@ -157,6 +157,7 @@ export function PastWorkout() {
         rowExerciseId={ex?.id}
         exerciseName={ex?.name}
         todaySet={ex ? today.get(ex.id)?.[0] : undefined}
+        note={entry?.note}
         units={units}
         before={workout.startedAt}
         onClose={back ? () => setPanel({ kind: 'section', section: back }) : close}
