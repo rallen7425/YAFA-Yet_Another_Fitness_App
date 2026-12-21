@@ -28,7 +28,7 @@ Nothing else changes. No new tabs, no account, no cloud. Workout intensity (chan
 | Weekly goals (R24, R25) | Minimum workout time | V2Goals | design/v2/5-weekly-goals.png |
 | History (R19) | A workout under the minimum is marked "Not counted" | V2History | design/v2/6-history.png |
 | Finish pop-up (R16) | "Also save as a new workout template" when the workout changed | V2Finish | design/v2/7-finish.png |
-| Save changed as new workout template pop-up (new, R31) | Name, notice, what's copied, link to edit the original | V2SaveTemplate | design/v2/8-save-as-template.png |
+| Save changes as new workout template pop-up (new, R31) | Name, notice, what's copied, link to edit the original | V2SaveTemplate | design/v2/8-save-as-template.png |
 | Workout templates exercise panel (R7) | Name field added | V2TplExercise | design/v2/9-template-exercise-panel.png |
 
 ## 3. Requirements
@@ -113,7 +113,7 @@ Revised v1 requirements give their full new text. New requirements continue from
   - **Finish pop-up** (R16): when the workout differs from its template, a line "This workout changed from [template name]." and a checkbox **Also save as a new workout template**, off by default. For a Blank workout with at least one exercise, the line reads "Save this workout as a template for next time?" with the same checkbox.
   - **Past workout** (R20), view mode: a **Save as workout template** text link above Delete workout, for any workout with at least one exercise.
 - "Differs from its template" means the exercises, their order, sections, sets or Start with are not the same as the template's now. Notes, saved numbers and Watch numbers don't count as changes. A workout whose template was deleted counts as changed.
-- Both open the **Save changed as new workout template** pop-up (title in Rick's words, 2026-12-21; with the checkbox, it opens after Save workout, over History):
+- Both open the **Save changes as new workout template** pop-up (title in Rick's words, 2026-12-21; with the checkbox, it opens after Save workout, over History):
   - Subtitle: "From [workout name], [date]".
   - **Template name**, prefilled with the original template's name plus " 2" (for example "Lower Body Strength 2"; " 3" if that is taken), or the workout's name for a Blank workout. It must not be empty or the same as an existing template's name.
   - The notice, in Rick's words: "This creates a new workout template, the original template will remain unchanged." with a link **Edit [Original] instead**, which opens that template in the template editor. No link for a Blank workout or a deleted template.
@@ -196,7 +196,7 @@ No policy flags: no medical data, no suggestions (R31 is always started by Rick)
   - Change 1: "to select the exercise to edit, tap the name on the first screen, the same as on the workout templates section"; "edit exercise name (note, this is not supported on the Workout Templates view either and should be enabled there)"; "need to be able to change exercise type and exercise body part, this would match the behavior on the Workout Templates screen. - Note this is a change from the intent.md, which is understood."; "the screen mock up doesn't have the One side at a time option, this needs to be added to match the screen from the workout templates". R30, R7 and R1 revised; F1 resolved.
   - Change 2: "additional treadmill fields are approved". R15 approved; F5 resolved.
   - Change 3: "the weekly goals screen with minimum workout time is approved". R24, R25 approved.
-  - Change 5: pop-up title "Save changed as new workout template" and notice "This creates a new workout template, the original template will remain unchanged." R31 revised.
+  - Change 5: pop-up title (corrected by Rick from "Save changed" the same day) "Save changes as new workout template" and notice "This creates a new workout template, the original template will remain unchanged." R31 revised.
 
 ## Revision notes
 
