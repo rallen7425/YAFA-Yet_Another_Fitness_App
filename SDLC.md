@@ -25,6 +25,7 @@ State on 2026-12-21, v2 built, pull request open:
 - M1 to M6 of intent/v2/plan.md are built on branch intent/v2. 175 Vitest and 68 Playwright tests pass locally. Requirement by requirement: intent/v2/acceptance.md. Departures: plan.md section 9.
 - The upgrade was rehearsed with the real v1 and v2 builds on one address: every v1 record came through identical.
 - A v1 bug was found and fixed on the branch: cardio distance rounded to one decimal when an entry is opened and saved (intent/v2/feedback.md item 1). It is still in production until v2 is deployed.
+- Pull request: https://github.com/rallen7425/YAFA-Yet_Another_Fitness_App/pull/1 (set on YAFA-9). Preview deployed; 67 of 68 browser tests pass on it, and the offline test can't run behind Vercel's login (acceptance.md).
 - Next: Rick reviews the pull request. Two separate approvals: the merge, then the production deploy. Before the deploy Rick notes the number of workouts, templates and weights on the phone, and checks them after.
 
 State on 2026-12-21, v2 Build plan approved:

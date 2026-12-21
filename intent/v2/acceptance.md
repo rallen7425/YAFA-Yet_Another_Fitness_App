@@ -19,6 +19,10 @@
 
 The real v1 build (main, f116efb) and the v2 build were served in turn on one local address, with one WebKit profile. In v1: three finished workouts with cardio, two weights, and one workout left open. After v2 loaded, all 19 exercises, 7 sets, 2 templates, 2 weights and 4 workouts were identical. Settings gained only the 20 minute minimum. History read the same, the open workout resumed, and there were no page errors.
 
+## Preview deploy, 2026-12-21
+
+67 of 68 browser tests pass against the preview (yafa-eju73413w). The offline test can't pass there: the preview sits behind Vercel's login, and its service worker had cached nothing, most likely because its background requests don't carry the test's access token. The same test passes for v2 locally and for v1 on production, and v2 does not change the offline setup. Run it against production after the deploy.
+
 ## Left for Rick's phone, after the deploy
 
 - v1 workouts, templates, weights and goals are all there. Note the counts before the deploy.
