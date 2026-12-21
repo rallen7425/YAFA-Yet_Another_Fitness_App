@@ -14,4 +14,6 @@ Screens for intent/v2/spec.md, changes 1, 2, 3 and 5. Drawn on the design canvas
 | 8-save-as-template.png | Save changes as new workout template: name, "This creates a new workout template, the original template will remain unchanged.", Edit Lower Body Strength instead, what's copied | R31 |
 | 9-template-exercise-panel.png | Workout templates exercise panel with the new Name field | R7 |
 
+Not drawn but kept as in v1 (Rick, 2026-12-21, plan.md D3): Done in the section editor (screen 1), Move up and Move down in the template exercise panel (screen 9). Cardio rows in the log also keep their v1 layout (screens 3 and 4).
+
 The numbers are illustrative, taken from Rick's treadmill photos (intent/v2/evidence/) where they apply.

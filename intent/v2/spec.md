@@ -99,6 +99,7 @@ Revised v1 requirements give their full new text. New requirements continue from
 
 **R32 (new). Which workouts count.**
 - A workout's length is the Watch time if it was entered, otherwise the time from Start to Save on the timer. This is the length v1 already uses for the minutes goal.
+- The comparison is exact: 19:59 on the timer doesn't reach a 20 minute minimum. The timer and the minutes shown don't change (Rick at Build, 2026-12-21, plan.md D4).
 - It counts toward the workouts goal when its length is at least the minimum: with a 20 minute minimum, 15 minutes doesn't count; 20, 20:01, 23 and 45 minutes do.
 - The minutes and Active Calories goals are unchanged: every saved workout adds to them.
 - The rule is worked out when a screen shows the count, so changing the minimum updates Home and every week in History. See flag F2.
@@ -110,9 +111,9 @@ Revised v1 requirements give their full new text. New requirements continue from
 
 **R31 (new). Save as workout template.**
 - Offered in two places:
-  - **Finish pop-up** (R16): when the workout differs from its template, a line "This workout changed from [template name]." and a checkbox **Also save changes as new workout template**, off by default. For a Blank workout with at least one exercise, the line reads "Save this workout as a template for next time?" with the same checkbox.
+  - **Finish pop-up** (R16): when the workout changed (below), a line "This workout changed from [template name]." and a checkbox **Also save changes as new workout template**, off by default. For a Blank workout with at least one exercise, the line reads "Save this workout as a template for next time?" with the same checkbox.
   - **Past workout** (R20), view mode: a **Save as workout template** text link above Delete workout, for any workout with at least one exercise.
-- "Differs from its template" means the exercises, their order, sections, sets or Start with are not the same as the template's now. Notes, saved numbers and Watch numbers don't count as changes. A workout whose template was deleted counts as changed.
+- "Changed" means a material change to the group of exercises or to an exercise itself (revised by Rick at Build, 2026-12-21, plan.md D2): an exercise added or removed, the order changed, or an exercise's name, type, body part or one side changed from this workout. Weights, reps, Start with, number of sets, notes and Watch numbers are normal use and don't count. A workout whose template was deleted counts as changed.
 - Both open the **Save changes as new workout template** pop-up (title in Rick's words, 2026-12-21; with the checkbox, it opens after Save workout, over History):
   - Subtitle: "From [workout name], [date]".
   - **Template name**, prefilled with the original template's name plus " 2" (for example "Lower Body Strength 2"; " 3" if that is taken), or the workout's name for a Blank workout. It must not be empty or the same as an existing template's name.
@@ -122,7 +123,7 @@ Revised v1 requirements give their full new text. New requirements continue from
 - What the new template gets (see flag F3):
   - every exercise still in the workout, in its section and order, including exercises with no sets saved (an empty one may be a skip, not a removal)
   - sets: the number saved today, or the planned number if none were saved; cardio has none
-  - Start with: the workout's Start with for that exercise (R30), so a fix made today carries into the new template
+  - Start with: the workout's Start with for that exercise (R30), so a fix made today carries into the new template. A template holds one start value, so for weight and reps the weight is copied and the reps are not (Rick at Build, 2026-12-21, plan.md D1)
   - not copied: notes, saved numbers, Watch numbers, treadmill details
 - After Save template, a toast: "Saved [name] to Workout templates." The new template is in the Workouts tab and the Template dropdown.
 - The original template and the recorded workout are unchanged (R8).
@@ -202,6 +203,7 @@ No policy flags: no medical data, no suggestions (R31 is always started by Rick)
 
 ## Revision notes
 
+- 2026-12-21: Clarified by Rick while approving plan.md: what counts as a changed workout and the reps left out of a saved template (R31), and the exact minimum (R32). Move up, Move down and Done stay as in v1 (plan.md D3).
 - 2026-12-21: First draft, with screens on the canvas row "v2 · Changes from using v1".
 - 2026-12-21: Revised after Rick's review: R30 (Edit exercise), R7 and R1 (rename), R31 wording; screens 2 and 8 redrawn, screen 9 added.
 - 2026-12-21: Accepted by Rick.

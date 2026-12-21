@@ -14,12 +14,16 @@ M4 Home, History, Past workout and Weight built 2026-12-14; 96 unit and 28 brows
 M5 Menu and settings built 2026-12-14: Menu pop-up, Weekly goals, Profile, Units, About, Add to Home Screen tip; 100 unit and 34 browser tests pass. Deployed to production 2026-12-14; the browser tests pass against it. Next: Rick sets his own goals on his phone.
 M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/acceptance.md), accessibility sweep, offline and no-network tests; 100 unit and 37 browser tests. Rick's phone checks: airplane mode and keyboard pass; F2 storage (8 days unopened) deferred and carried forward. Success-measure week in progress from 2026-12-14, on the M6 build (deployed 2026-12-14). M3 to M6 accepted by Rick 2026-12-14. Live-workout fixes go straight to main as part of the initial build, logged in intent/v1/feedback.md; new intents after v1 go on a branch with a pull request. Build closed 2026-12-21, after the success-measure week and its feedback rounds; F2 closed the same day without testing.
 - Stage 6, Maintain: current from 2026-12-21. Nothing carried in from Build.
-- Next change, v2 (changes and enhancements from using v1), branch intent/v2, Jira Epic YAFA-9. Stage 1, Plan: complete. intent/v2/intent.md accepted 2026-12-21. Stage 2, Design: complete. intent/v2/spec.md accepted 2026-12-21 (screens in design/v2/ and the canvas row "v2 · Changes from using v1"). Stage 3, Build: next, starting in plan mode (intent/v2/plan.md).
+- Next change, v2 (changes and enhancements from using v1), branch intent/v2, Jira Epic YAFA-9. Stage 1, Plan: complete. intent/v2/intent.md accepted 2026-12-21. Stage 2, Design: complete. intent/v2/spec.md accepted 2026-12-21 (screens in design/v2/ and the canvas row "v2 · Changes from using v1"). Stage 3, Build: in progress. intent/v2/plan.md approved 2026-12-21 (milestones M1 to M6).
 
 - Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8 (later ideas as tasks YAFA-10 to YAFA-13); the v2 Epic is YAFA-9; the repo docs stay the source of truth.
 - Jira core artifact fields (added 2026-12-21, Rick): URL fields Intent (customfield_10042), Spec (10043), Design (10044), Build plan (10045), Feedback (10046) and Pull request (10047), on the YAFA2: Kanban Epic Screen. Each is set at its gate. Branch links switch to main when the pull request merges. Other material goes in the description or Web links.
 
 ## Resume here (next session)
+
+State on 2026-12-21, v2 Build plan approved:
+- intent/v2/plan.md approved by Rick 2026-12-21, with four clarifications (D1 to D4) written into spec.md. Jira YAFA-9: Build plan field set.
+- Next: build M1 (data and Dexie version 3) to M6 (hardening and pull request) on branch intent/v2. Stop for Rick before the merge and before the production deploy.
 
 State on 2026-12-21, v2 Design gate passed:
 - intent/v2/spec.md accepted by Rick 2026-12-21: R30 (Edit exercise from a workout), R31 (Save changes as new workout template), R32 (which workouts count), revisions to R1, R7, R11, R13, R15, R16, R19, R20, R24, R25, R28. All flags resolved. Jira YAFA-9: Spec and Design fields set, Epic in Build.
