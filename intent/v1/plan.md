@@ -305,6 +305,7 @@ As built (2026-12-20): the field opens with the template's name, so it can be ad
 
 ## 8. Revision notes
 
+- 2026-12-21: Sections 7f and 7g accepted by Rick, and Build closed. The M6 storage check (F2) was closed by Rick without running it: on-phone storage is temporary until the cloud data intent is built, and the test would delay progress (acceptance.md). This plan is complete.
 - 2026-12-20: Section 7g added and built (item 13). 145 Vitest and 53 Playwright tests pass locally. Rick approved the screenshots. Deployed 2026-12-20 at Rick's request (index-CNMuPM0B.js to index-BCjBVStH.js; 11 deep routes 200; 53 Playwright tests pass against production).
 - 2026-12-20: Section 7f built, with the departures listed under "As built". 144 Vitest and 52 Playwright tests pass locally. Deployed 2026-12-20 at Rick's request (index-CMuTiV8Y.js to index-CNMuPM0B.js; 11 deep routes 200; 52 Playwright tests pass against production).
 - 2026-12-20: Section 7f added: build steps for items 10 and 11 from workouts 3 to 5 (Rick approved the spec wording and the canvas screens).

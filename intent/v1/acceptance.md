@@ -1,6 +1,6 @@
 # YAFA v1: acceptance checks (M6)
 
-- Status: automated checks pass (2026-12-14). Phone checks: offline and keyboard pass; the storage check is deferred; the success-measure week is in progress.
+- Status: automated checks pass (2026-12-14). Phone checks: offline and keyboard pass; the success measure is met (2026-12-20). v1 accepted and Build closed by Rick 2026-12-21; the storage check (F2) was closed as an accepted risk, not tested.
 - Source: spec.md R1 to R29, plan.md section 5.
 - Run: `npm test` (Vitest, 145 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 53 tests; updated 2026-12-20 for plan 7g). Both also run against production with `E2E_BASE_URL=https://yafa-fitness.vercel.app`.
 
@@ -49,11 +49,11 @@ The accessibility sweep found these. All are fixed and the sweep passes:
 - Two small blue labels on tinted backgrounds were below contrast guidance; now the darker blue.
 - The weight row on Home and the weight card in History had spoken names that did not match their visible text; they now use the visible text.
 
-## Checks on Rick's phone (open)
+## Checks on Rick's phone (closed)
 
 | Check | How | Status |
 |---|---|---|
-| Storage is kept (F2) | Menu, About YAFA: the last line should read "Safari has agreed to keep this app’s data." Then leave YAFA unopened for 8 days and confirm the data is still there. | Deferred (Rick, 2026-12-14): needs 8 days without opening the app, which the success-measure week rules out. Carried forward. |
+| Storage is kept (F2) | Menu, About YAFA: the last line should read "Safari has agreed to keep this app’s data." Then leave YAFA unopened for 8 days and confirm the data is still there. | Deferred (Rick, 2026-12-14): needs 8 days without opening the app, which the success-measure week rules out. Closed without testing (Rick, 2026-12-21): on-phone storage is temporary until the cloud data intent is built, and the test would delay progress. Accepted risk until then. |
 | Offline at the gym | Turn on airplane mode, open YAFA from the Home Screen, record a set, finish. | Pass (Rick, 2026-12-14, on the M5 build) |
 | Keyboard over panels | While typing a weight, a cardio time, a new exercise name or the Watch numbers, the field and its button stay in view. | Pass (Rick, 2026-12-14, on the M5 build) |
-| Success-measure week | 4 consecutive workouts across body parts and cardio, one with template changes (plan M6 Done). | In progress: monitoring started 2026-12-14 |
+| Success-measure week | 4 consecutive workouts across body parts and cardio, one with template changes (plan M6 Done). | Met (Rick, 2026-12-20): five workouts, Dec 14 to 19 (feedback.md) |

@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan and Design accepted, build plan approved 2026-12-12. All of v1 (M0 to M6) built, deployed to https://yafa-fitness.vercel.app and accepted by Rick 2026-12-14, after two rounds of feedback from his phone testing. Every requirement (R1 to R29) has a passing test. Next: a week of real workouts and the feedback round from it, then Build closes.
+- Status: Plan and Design accepted, build plan approved 2026-12-12. All of v1 (M0 to M6) built, deployed to https://yafa-fitness.vercel.app and accepted by Rick 2026-12-14, after two rounds of feedback from his phone testing. Every requirement (R1 to R29) has a passing test. Build closed 2026-12-21, after five real workouts, 13 feedback items and a met success measure. Now in Maintain. The 8-day storage check (F2) was closed untested as an accepted risk, until cloud data replaces on-phone storage.
 
 ## Timeline
 
@@ -54,6 +54,8 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-15 | Build (feedback round) | The six approved items from workout 1 built in one session against the approved screens: Delete workout, grey placeholder rows and a Done button in the set panel, exercise notes, Saved and Update states on Weight, and History headings. Deployed and accepted by Rick on his iPhone the same day. | First full loop of the success-measure week: live workout, feedback, spec and screen approval, build, deploy, phone check, all in one day. Saving the approved screens into the repo let the build session check its work without the canvas. | Commits 2b4052e, 0c1100b, 29b54f7; 108 Vitest and 41 Playwright tests, also run against production; intent/v1/feedback.md |
 | 2026-12-15 | Build (design loop) | Rick defined five paths after a build (accept, bug fix, UX fix, design enhancement, new intent); playbook 1.2 proposed. One side at a time and the timed countdown reclassified from new intents to v1 design enhancements. E1 redesigned and approved in one round. | The process now has a way back to Design without starting a new intent. | spec.md 7b; design/e1-one-side/; rcl-sdlc-playbook 1.2 |
 | 2026-12-20 | Build (success measure) | Five workouts logged Dec 14 to 19; Rick confirmed the v1 success measure met and the countdown working. Items 10 and 11 approved; portrait lock deferred to the native app. | The measure was about the app working for the user, and real workouts drove 12 changes. | intent/v1/feedback.md |
+| 2026-12-20 | Build (feedback round) | Workout names were approved on two screens and built for Finish and History. On first use Rick found no way to name a workout at the start or during it. Item 13 added a tap on the log's title, approved from a screenshot and live the same day. | The approved screens showed where a name could be edited, not when Rick would want to. Using it surfaced the gap within hours. | intent/v1/feedback.md items 11 and 13; plan.md 7f, 7g |
+| 2026-12-21 | Build gate | Rick accepted the last three items and closed Build. Rick also closed the 8-day storage check without running it, because on-phone storage is temporary until cloud data is built and the wait would delay progress. | v1 went from approved plan to closed Build in 9 days. The one untested risk is named and accepted by the owner, not hidden. | SDLC.md; intent/v1/acceptance.md; 145 Vitest and 53 Playwright tests |
 
 ## Key decisions and pivots
 
@@ -94,7 +96,9 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Time from accepted intent to accepted spec: same day (both 2026-12-12).
 - Design iterations: home screen 4 directions, then 1 combined; workout logging 3 card variations, then 3 table options, then about 6 refinement rounds on the chosen table.
 - First version build time: 3 days from plan approval (2026-12-12) to all of M0 to M6 live and accepted (2026-12-14), including two rounds of phone feedback.
-- v1 success measures: 4 consecutive workouts recorded in a week (across body parts and cardio), a workout recorded with template changes, rounds of feedback and updates (target at least 3): met 2026-12-20. Five workouts Dec 14 to 19 across upper body, lower body and cardio, with template changes; four rounds of feedback and updates (7b, 7c, E1/E2 design loop, 7f); 12 feedback items: 9 built, 1 design enhancement pair (E1, E2) built, 1 deferred to the native app (portrait lock).
+- v1 success measures: 4 consecutive workouts recorded in a week (across body parts and cardio), a workout recorded with template changes, rounds of feedback and updates (target at least 3): met 2026-12-20. Five workouts Dec 14 to 19 across upper body, lower body and cardio, with template changes; four rounds of feedback and updates (7b, 7c, E1/E2 design loop, 7f with its follow-up 7g); 13 feedback items: 12 built (10 fixes and small spec changes, 2 design enhancements, E1 and E2) and 1 deferred to the native app (portrait lock).
+- Build, plan approval to close: 9 days (2026-12-12 to 2026-12-21).
+- Tests at close: 145 Vitest and 53 Playwright.
 
 ## End-of-project summary outline (1 to 2 pages)
 
