@@ -1,7 +1,7 @@
 # Spec: YAFA v2, changes and enhancements from using v1
 
 - Author: Claude (agentic AI), from the v2 Plan interview with Rick Allen
-- Status: Draft, 2026-12-21. Not accepted.
+- Status: Accepted 2026-12-21 by Rick Allen
 - Implements: intent/v2/intent.md (accepted 2026-12-21), changes 1, 2, 3 and 5
 - Builds on: intent/v1/spec.md (R1 to R29). Every v1 requirement stands unless this spec revises it.
 - Jira: Epic YAFA-9
@@ -191,6 +191,7 @@ No policy flags: no medical data, no suggestions (R31 is always started by Rick)
 
 ## Decisions
 
+- 2026-12-21: Spec accepted by Rick ("accept"). Design gate passed; v2 moves to Build (plan mode, intent/v2/plan.md).
 - 2026-12-21: Design started from the accepted intent (Rick: "proceed with Design").
 - 2026-12-21, Rick's review of the screens:
   - Change 1: "to select the exercise to edit, tap the name on the first screen, the same as on the workout templates section"; "edit exercise name (note, this is not supported on the Workout Templates view either and should be enabled there)"; "need to be able to change exercise type and exercise body part, this would match the behavior on the Workout Templates screen. - Note this is a change from the intent.md, which is understood."; "the screen mock up doesn't have the One side at a time option, this needs to be added to match the screen from the workout templates". R30, R7 and R1 revised; F1 resolved.
@@ -203,3 +204,4 @@ No policy flags: no medical data, no suggestions (R31 is always started by Rick)
 
 - 2026-12-21: First draft, with screens on the canvas row "v2 · Changes from using v1".
 - 2026-12-21: Revised after Rick's review: R30 (Edit exercise), R7 and R1 (rename), R31 wording; screens 2 and 8 redrawn, screen 9 added.
+- 2026-12-21: Accepted by Rick.

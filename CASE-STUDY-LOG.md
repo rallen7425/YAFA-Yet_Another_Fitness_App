@@ -57,6 +57,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-20 | Build (feedback round) | Workout names were approved on two screens and built for Finish and History. On first use Rick found no way to name a workout at the start or during it. Item 13 added a tap on the log's title, approved from a screenshot and live the same day. | The approved screens showed where a name could be edited, not when Rick would want to. Using it surfaced the gap within hours. | intent/v1/feedback.md items 11 and 13; plan.md 7f, 7g |
 | 2026-12-21 | Build gate | Rick accepted the last three items and closed Build. Rick also closed the 8-day storage check without running it, because on-phone storage is temporary until cloud data is built and the wait would delay progress. | v1 went from approved plan to closed Build in 9 days. The one untested risk is named and accepted by the owner, not hidden. | SDLC.md; intent/v1/acceptance.md; 145 Vitest and 53 Playwright tests |
 | 2026-12-21 | Plan gate (v2) | Rick gave five changes from using v1; a one-question-at-a-time interview sorted them. Four went into v2 (edit an exercise mid-workout, treadmill fields, a minimum time for the workouts goal, save a changed workout as a template). The intensity score was deferred after Rick questioned whether it beat showing average heart rate. Intent accepted the same morning. | The interview turned short notes into testable changes and surfaced one new change (save as template) from a rule Rick chose to keep (R8). | intent/v2/intent.md on branch intent/v2; Jira YAFA-9 |
+| 2026-12-21 | Design gate (v2) | Spec and nine screens drafted the same afternoon and accepted after two review rounds. Seeing the Edit exercise screen, Rick widened change 1: name, type, body part and one side editable from a workout, and a name field in Workout templates, reversing a Plan decision on purpose. He also set the pop-up and checkbox wording. Checking the mock numbers caught a wrong pace (21:26 copied from the treadmill vs 21:24 worked out). | Screens surfaced a scope change that words in the intent had settled the other way. | intent/v2/spec.md; design/v2/; canvas row "v2 · Changes from using v1" |
 
 ## Key decisions and pivots
 
@@ -74,6 +75,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Reuse the Family Chief of Staff design system (2026-12-11).
 - v2 keeps R8 (workout edits never change the template) and adds Save as Workout Template instead (2026-12-21).
 - Workout intensity rating deferred: a 5-level rating built mainly on average heart rate may add little over the number itself (2026-12-21).
+- v2 change 1 widened at Design: an exercise's name, type, body part and one side can be edited from a workout (everywhere), while sets and Start with stay today-only (2026-12-21).
 
 ## Lessons so far
 
@@ -93,6 +95,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Short, frequent deploys with the owner checking on his own phone caught issues tests could not, such as the keyboard covering a button.
 - A process rule needs a clear edge. "v1 on main, later changes on branches" only worked once it said whether fixes from real-world testing count as v1.
 - Asking what a feedback note means before sorting it paid off: "a minimum, baseline 20 minutes" could have been three different features, and "heart rate zones" turned out to be an analogy, not a requirement.
+- Approving screens, not only words, mattered again: an intent decision (no Type or Body part from a workout) was reversed once Rick saw the panel next to the Workout templates one. Mock numbers need the same check as code: a copied pace was off by two seconds.
 
 ## Metrics to report at the end
 

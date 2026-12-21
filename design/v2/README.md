@@ -1,6 +1,6 @@
-# v2 screens (draft for the Design gate, 2026-12-21)
+# v2 screens (approved at the Design gate, 2026-12-21)
 
-Screens for intent/v2/spec.md, changes 1, 2, 3 and 5. Drawn on the design canvas (https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd, row "v2 · Changes from using v1") and captured here at 390 wide. Status: draft. Rick's review 2026-12-21: all nine screens approved after revisions to 2, 7, 8 and 9.
+Screens for intent/v2/spec.md, changes 1, 2, 3 and 5. Drawn on the design canvas (https://claude.ai/artifact/XjJfzfvfujDH9nYGgkvatd, row "v2 · Changes from using v1") and captured here at 390 wide. Status: approved; spec accepted 2026-12-21. Rick's review 2026-12-21: all nine screens approved after revisions to 2, 7, 8 and 9.
 
 | File | Shows | Spec |
 |---|---|---|
