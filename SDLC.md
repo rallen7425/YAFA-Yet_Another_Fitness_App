@@ -17,11 +17,13 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 - Next change, v2 (changes and enhancements from using v1), branch intent/v2, Jira Epic YAFA-9. Stage 1, Plan: complete. intent/v2/intent.md accepted 2026-12-21. Stage 2, Design: next (intent/v2/spec.md).
 
 - Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8 (later ideas as tasks YAFA-10 to YAFA-13); the v2 Epic is YAFA-9; the repo docs stay the source of truth.
+- Jira core artifact fields (added 2026-12-21, Rick): URL fields Intent (customfield_10042), Spec (10043), Design (10044), Build plan (10045), Feedback (10046) and Pull request (10047), on the YAFA2: Kanban Epic Screen. Each is set at its gate. Branch links switch to main when the pull request merges. Other material goes in the description or Web links.
 
 ## Resume here (next session)
 
 State on 2026-12-21, v2 Plan gate passed:
 - intent/v2/intent.md accepted by Rick 2026-12-21 (branch intent/v2). In v2: changes 1, 2, 3 and 5. Change 4 deferred to a future intent (Workout intensity rating).
+- Jira YAFA-9: Intent field set to intent/v2/intent.md on the branch; Epic moved to Design 2026-12-21.
 - Next: Stage 2, Design. Draft intent/v2/spec.md as changes to the v1 requirements, mock each changed screen on the canvas, answer open question 8 (where Save as Workout Template appears) and confirm which time counts as a workout's length. Gate: Rick accepts spec.md.
 
 
