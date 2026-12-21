@@ -45,7 +45,16 @@ Each change is logged as Rick describes it, then sorted: in this intent, in anot
 
 ## Success measures
 
-To define with Rick. They measure whether the app works for the user, not the user's habits.
+They measure whether the app works for the user, not the user's habits.
+
+Rick, 2026-12-21: "success = 2 workout cycles testing the features"
+
+Features to test in those cycles (Claude's draft, accepted by Rick as the feature list):
+1. In a real workout, change today's settings on a carried-over exercise from the section editor; the template stays unchanged (change 1).
+2. Log a treadmill workout with the new fields from the treadmill's end screen and see them on Past workout (change 2).
+3. A workout under the minimum time does not count toward the workouts goal; one at or over it does, on Home and in History (change 3).
+4. Save a changed workout as a new template, then start a workout from it (change 5).
+5. v1 workouts, templates and weights are all still there after the update.
 
 ## Affected users and systems
 
@@ -95,3 +104,4 @@ Known now:
 - 2026-12-21: Change 4 deferred to a future intent, Workout intensity rating (Rick).
 - 2026-12-21: The v2 list is closed: changes 1, 2, 3 and 5. No existing future intent is pulled in (Rick).
 - 2026-12-21: Changes 1, 2, 3 and 5 confirmed in v2; change 4 deferred. Problem, Affected users and systems, and Scope drafted from Rick's answers. Success measures, Proposed outcome and Constraints still to confirm.
+- 2026-12-21: Success measures set: 2 workout cycles testing the features (Rick).
