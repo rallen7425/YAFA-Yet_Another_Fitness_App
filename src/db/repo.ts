@@ -3,6 +3,7 @@ import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
 import { insertEntry, mergeTemplate, moveEntry, reorderEntry } from '../domain/entries'
 import { nameProblem, sameSettings, settingsOf, type ExerciseDetails } from '../domain/exercise'
 import { ownName } from '../domain/history'
+import { templateEntriesFrom, templateNameTaken } from '../domain/saveAsTemplate'
 import type { TreadmillDetails } from '../domain/format'
 import { findLast, type LastOptions } from '../domain/last'
 import { bySetOrder, groupSets } from '../domain/sets'
@@ -132,6 +133,23 @@ export async function duplicateTemplate(id: string): Promise<Template> {
   const source = await db.templates.get(id)
   if (!source) throw new Error(`Template ${id} not found`)
   return createTemplate(`${source.name} copy`, structuredClone(source.entries))
+}
+
+/**
+ * Save as workout template (v2 R31): a new template from a workout. The workout
+ * and its original template are only read (R8).
+ */
+export async function saveWorkoutAsTemplate(workoutId: string, name: string): Promise<Template> {
+  return db.transaction('rw', db.templates, db.workouts, db.exercises, db.sets, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) throw new Error(`Workout ${workoutId} not found`)
+    const names = (await db.templates.toArray()).map((t) => t.name)
+    if (!name.trim()) throw new Error('Enter a name')
+    if (templateNameTaken(name, names)) throw new Error(`Two templates called ${name.trim()}`)
+    const sets = await db.sets.where('workoutId').equals(workoutId).toArray()
+    const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
+    return createTemplate(name, templateEntriesFrom(workout, sets, exercises))
+  })
 }
 
 /** Deletes a template only. Recorded workouts are not touched (R5). */

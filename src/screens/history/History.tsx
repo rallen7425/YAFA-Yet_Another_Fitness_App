@@ -1,6 +1,9 @@
-import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronRight } from 'lucide-react'
+import { SaveTemplatePopup } from '../../components/SaveTemplatePopup'
+import { Toast } from '../../components/Toast'
 import { WeightTrendCard } from '../../components/WeightTrendCard'
 import { getSettings, listFinishedWorkouts, listWeights, setsForWorkouts } from '../../db/repo'
 import { countsTowardGoal } from '../../domain/goals'
@@ -14,6 +17,15 @@ const sectionTitle = 'm-0 font-display text-[22px] font-bold tracking-[-0.01em]'
 /** History (R19): Weight with its card, a divider, then Workouts by week with the weekly goal count. */
 export function History() {
   const now = useNow()
+  const location = useLocation()
+  const navigate = useNavigate()
+  // Finish workout with the box ticked (v2 R31). Asked once: the request is cleared, so a refresh or Back doesn't ask again.
+  const request = (location.state as { saveAsTemplate?: string } | null)?.saveAsTemplate
+  const [saveFrom, setSaveFrom] = useState(request)
+  const [toast, setToast] = useState('')
+  useEffect(() => {
+    if (request) void navigate(paths.history, { replace: true, state: null })
+  }, [request, navigate])
   const settings = useLiveQuery(getSettings)
   const weights = useLiveQuery(listWeights)
   const workouts = useLiveQuery(listFinishedWorkouts)
@@ -101,6 +113,17 @@ export function History() {
         )}
         {weeks.length > 0 && <p className="m-0 text-xs text-muted-text">Tap a workout to see its table.</p>}
       </section>
+      {saveFrom && (
+        <SaveTemplatePopup
+          workoutId={saveFrom}
+          onClose={() => setSaveFrom(undefined)}
+          onSaved={(message) => {
+            setSaveFrom(undefined)
+            setToast(message)
+          }}
+        />
+      )}
+      {toast && <Toast message={toast} onDone={() => setToast('')} />}
     </div>
   )
 }

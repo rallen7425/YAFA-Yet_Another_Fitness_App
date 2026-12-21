@@ -24,6 +24,7 @@ import {
 import type { Section, WatchSummary, WorkoutSet } from '../../db/schema'
 import { ownName, workoutName, workoutTitle } from '../../domain/history'
 import { formatElapsed } from '../../domain/timer'
+import { workoutChanged } from '../../domain/saveAsTemplate'
 import { entrySummary } from '../../domain/startWith'
 import { paths } from '../../routes'
 import { WorkoutNameField } from '../../components/WorkoutNameField'
@@ -115,10 +116,10 @@ export function WorkoutLog() {
     setPanel(ex.type === 'Cardio' ? { kind: 'cardio', index } : { kind: 'set', index })
   }
 
-  const finish = async (watch: WatchSummary, name: string) => {
+  const finish = async (watch: WatchSummary, name: string, asTemplate: boolean) => {
     await setWorkoutName(workout.id, name)
     await finishWorkout(workout.id, watch)
-    navigate(paths.history)
+    navigate(paths.history, asTemplate ? { state: { saveAsTemplate: workout.id } } : undefined)
   }
 
   const date = new Date(workout.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
@@ -221,13 +222,23 @@ export function WorkoutLog() {
         />
       )
   } else if (panel?.kind === 'finish') {
+    const template = templates.find((t) => t.id === workout.templateId)
+    const offer =
+      workout.entries.length === 0
+        ? undefined
+        : !workout.templateId
+          ? ('blank' as const)
+          : workoutChanged(workout, template)
+            ? { from: template?.name ?? workout.templateName }
+            : undefined
     sheet = (
       <FinishPopup
         name={workoutName(workout)}
         fallbackName={workoutTitle({ ...workout, name: undefined })}
         elapsedMinutes={Math.max(1, Math.round((panel.at - workout.startedAt) / 60000))}
         savedCount={sets?.length ?? 0}
-        onSave={(watch, name) => void finish(watch, name)}
+        offer={offer}
+        onSave={(watch, name, asTemplate) => void finish(watch, name, asTemplate)}
         onKeepGoing={close}
         onDiscard={() => void discardWorkout(workout.id).then(() => navigate(paths.home))}
       />

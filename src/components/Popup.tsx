@@ -25,11 +25,11 @@ export function Popup({ title, subtitle, onClose, corner, children }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="absolute inset-x-4 top-[max(12dvh,calc(env(safe-area-inset-top)+16px))] mx-auto flex max-w-[440px] flex-col gap-3.5 rounded-[24px] bg-surface p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
+        className="absolute inset-x-4 top-[max(12dvh,calc(env(safe-area-inset-top)+16px))] mx-auto flex max-h-[calc(88dvh-16px)] max-w-[440px] flex-col gap-3.5 overflow-y-auto rounded-[24px] bg-surface p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
       >
         <div className="flex items-start gap-2.5">
           <div className="flex flex-1 flex-col gap-0.5">
-            <h2 id={titleId} className="m-0 font-display text-[22px] font-bold">
+            <h2 id={titleId} className="m-0 font-display text-[22px] leading-7 font-bold">
               {title}
             </h2>
             {subtitle && <span className="text-[13px] text-muted-text">{subtitle}</span>}

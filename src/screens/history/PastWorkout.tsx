@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
+import { ChevronLeft, CopyPlus, Pencil, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { NumberField, PrimaryButton } from '../../components/Field'
+import { SaveTemplatePopup } from '../../components/SaveTemplatePopup'
+import { Toast } from '../../components/Toast'
 import { WorkoutNameField } from '../../components/WorkoutNameField'
 import { AddExercisePanel } from '../../components/log/AddExercisePanel'
 import { CardioPanel } from '../../components/log/CardioPanel'
@@ -92,6 +94,8 @@ export function PastWorkout() {
   const [editing, setEditing] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [savingTemplate, setSavingTemplate] = useState(false)
+  const [toast, setToast] = useState('')
   const navigate = useNavigate()
   const close = () => setPanel(null)
 
@@ -299,7 +303,17 @@ export function PastWorkout() {
           ? 'Tap the name to change it. Tap an exercise to fix or add a set. Changes save as you go and never change the template.'
           : 'Last shows the time before this workout. Exercises you did not log are hidden; tap Edit to see them all.'}
       </p>
-      <div className="mt-4 flex justify-center">
+      <div className="mt-4 flex flex-col items-center gap-1">
+        {!editing && workout.entries.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setSavingTemplate(true)}
+            className="flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-semibold text-primary-hover"
+          >
+            <CopyPlus size={16} aria-hidden />
+            Save as workout template
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
@@ -310,6 +324,17 @@ export function PastWorkout() {
         </button>
       </div>
       {sheet}
+      {savingTemplate && (
+        <SaveTemplatePopup
+          workoutId={workout.id}
+          onClose={() => setSavingTemplate(false)}
+          onSaved={(message) => {
+            setSavingTemplate(false)
+            setToast(message)
+          }}
+        />
+      )}
+      {toast && <Toast message={toast} onDone={() => setToast('')} />}
       {confirmDelete && (
         <ConfirmDialog
           title="Delete this workout?"
