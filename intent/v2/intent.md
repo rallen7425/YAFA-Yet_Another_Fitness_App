@@ -18,8 +18,8 @@
 In Rick's words, from his v2 feedback (2026-12-21):
 - "currently if you start a workout you can not make changes to the workouts carried over from the template." "I did not see any options for editing it, including correcting what was set up in the workout template, which could be wrong or maybe has changed."
 - "there are additional fields available from the Treadmill UI at the end of the workout"
-- "Workout need a minimum, baseline 20 minutes": today a workout of any length counts toward the weekly workouts goal.
-- Changes made during a workout cannot be kept for next time without rebuilding a template by hand (change 5).
+- "Workout need a minimum, baseline 20 minutes". (Claude, to confirm: today a workout of any length counts toward the weekly workouts goal.)
+- (Claude, to confirm: changes made during a workout cannot be kept for next time without rebuilding a template by hand, change 5.)
 
 ## Proposed outcome
 
