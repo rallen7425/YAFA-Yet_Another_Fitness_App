@@ -1,6 +1,6 @@
 # YAFA v2: acceptance checks (M6)
 
-- Status: automated checks pass locally (2026-12-21). Not yet checked on Rick's phone.
+- Status: automated checks pass locally and on production (2026-12-21). Not yet checked on Rick's phone.
 - Source: spec.md section 3, plan.md section 5. v1 requirements not listed here are unchanged and still covered by intent/v1/acceptance.md.
 - Run: `npm test` (Vitest, 175 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 68 tests).
 
@@ -21,9 +21,13 @@ The real v1 build (main, f116efb) and the v2 build were served in turn on one lo
 
 ## Preview deploy, 2026-12-21
 
-67 of 68 browser tests pass against the preview (yafa-eju73413w). The offline test can't pass there: the preview sits behind Vercel's login, and its service worker had cached nothing, most likely because its background requests don't carry the test's access token. The same test passes for v2 locally and for v1 on production, and v2 does not change the offline setup. Run it against production after the deploy.
+67 of 68 browser tests pass against the preview (yafa-eju73413w). The offline test can't pass there: the preview sits behind Vercel's login, and its service worker had cached nothing, most likely because its background requests don't carry the test's access token. The same test passes for v2 locally and for v1 on production, and v2 does not change the offline setup.
 
-## Left for Rick's phone, after the deploy
+## Production deploy, 2026-12-21
 
-- v1 workouts, templates, weights and goals are all there. Note the counts before the deploy.
+Build index-DWhsvGJw.js. 11 deep routes return 200. All 68 browser tests pass, including the offline test.
+
+## Left for Rick's phone
+
+- v1 workouts, templates, weights and goals are all there.
 - Two real workouts that between them cover an edited exercise, a treadmill entry, a workout under the minimum, and a saved template used to start a workout.
