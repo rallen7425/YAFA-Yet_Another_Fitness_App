@@ -110,7 +110,7 @@ Revised v1 requirements give their full new text. New requirements continue from
 
 **R31 (new). Save as workout template.**
 - Offered in two places:
-  - **Finish pop-up** (R16): when the workout differs from its template, a line "This workout changed from [template name]." and a checkbox **Also save as a new workout template**, off by default. For a Blank workout with at least one exercise, the line reads "Save this workout as a template for next time?" with the same checkbox.
+  - **Finish pop-up** (R16): when the workout differs from its template, a line "This workout changed from [template name]." and a checkbox **Also save changes as new workout template**, off by default. For a Blank workout with at least one exercise, the line reads "Save this workout as a template for next time?" with the same checkbox.
   - **Past workout** (R20), view mode: a **Save as workout template** text link above Delete workout, for any workout with at least one exercise.
 - "Differs from its template" means the exercises, their order, sections, sets or Start with are not the same as the template's now. Notes, saved numbers and Watch numbers don't count as changes. A workout whose template was deleted counts as changed.
 - Both open the **Save changes as new workout template** pop-up (title in Rick's words, 2026-12-21; with the checkbox, it opens after Save workout, over History):
@@ -132,7 +132,7 @@ Revised v1 requirements give their full new text. New requirements continue from
 **R16 (revised).** Finish workout opens a pop-up for the Apple Watch summary:
 - **Workout name** first, prefilled with the name typed in the log (item 13), else the template's name, or empty for Blank workout.
 - Time (min), Active Calories and Average heart rate (bpm), all optional.
-- When the workout changed (R31): the changed line and the **Also save as a new workout template** checkbox.
+- When the workout changed (R31): the changed line and the **Also save changes as new workout template** checkbox.
 - **Save workout** saves and opens History, then the Save as workout template pop-up if the box is ticked.
 - **Keep going** returns to the log.
 - **Discard workout**, a text link under Keep going, deletes the workout and its saved sets without saving, and opens Home. If any sets are saved it asks first.
@@ -163,21 +163,21 @@ Revised v1 requirements give their full new text. New requirements continue from
 | 5 | Treadmill fields | Incline and speed avg and max, elevation gain, note; no treadmill calories; pace calculated (Rick) | R15 |
 | 6 | Intensity score | Deferred to the Workout intensity rating future intent (Rick) | Not in v2 |
 | 7 | Do workout edits change the template? | No for sets and Start with, R8 stands; name, type, body part and one side belong to the exercise and change everywhere (Rick, at Design) | R30 |
-| 8 | Where Save as Workout Template appears | Proposed: Finish pop-up checkbox when changed, and a link on Past workout (flag F4) | R31 |
-| Design | Which time counts as a workout's length | Proposed: Watch time if entered, else the timer, as v1's minutes goal does | R32 |
+| 8 | Where Save as Workout Template appears | Finish pop-up checkbox when changed, and a link on Past workout (Rick, F4) | R31 |
+| Design | Which time counts as a workout's length | Watch time if entered, else the timer, as v1's minutes goal does (Rick, with screen 6) | R32 |
 
 v1's carried open questions (6 to 8: other iPhone health data, showing results at an appointment, whether others share the problem) stay with their future intents.
 
 ## 5. Flags for Rick
 
-Each flag needs Rick's decision before the spec is accepted. The proposal is what the screens show.
+All flags resolved by Rick on 2026-12-21.
 
 | # | Flag | Proposal |
 |---|---|---|
 | F1 | In Plan, Rick said Type and Body part shouldn't change from a workout. | **Resolved 2026-12-21 (Rick):** Edit exercise includes name, type, body part and one side, matching Workout templates. A change from the intent, understood. |
-| F2 | Changing the minimum workout time changes past weeks in History too. | Accept: one rule, worked out when shown, simpler and consistent. Alternative: apply from the date it's changed (needs the history of the setting). |
-| F3 | What Save as workout template copies. | Every exercise still in the workout, including ones with no sets; sets saved today (else planned); today's Start with; no notes. |
-| F4 | Where Save as workout template appears (intent open question 8). | Both: a checkbox in the Finish pop-up when the workout changed, and a link on Past workout for any workout. |
+| F2 | Changing the minimum workout time changes past weeks in History too. | **Resolved 2026-12-21 (Rick):** approved as proposed; one rule, worked out when shown. |
+| F3 | What Save as workout template copies. | **Resolved 2026-12-21 (Rick):** approved as proposed; every exercise still in the workout, including ones with no sets; sets saved today (else planned); today's Start with; no notes. |
+| F4 | Where Save as workout template appears (intent open question 8). | **Resolved 2026-12-21 (Rick):** approved as proposed; both the Finish pop-up checkbox when the workout changed and a link on Past workout. |
 | F5 | Treadmill details only for Treadmill. Elevation and speed could apply to Outdoor walk and Bike. | **Resolved 2026-12-21 (Rick):** treadmill fields approved as drawn. |
 
 No policy flags: no medical data, no suggestions (R31 is always started by Rick), no new personal data.
@@ -197,6 +197,7 @@ No policy flags: no medical data, no suggestions (R31 is always started by Rick)
   - Change 2: "additional treadmill fields are approved". R15 approved; F5 resolved.
   - Change 3: "the weekly goals screen with minimum workout time is approved". R24, R25 approved.
   - Change 5: pop-up title (corrected by Rick from "Save changed" the same day) "Save changes as new workout template" and notice "This creates a new workout template, the original template will remain unchanged." R31 revised.
+  - Remaining items, Rick: "these are approved": History Not counted and recounting past weeks (F2), the Finish checkbox reworded to "Also save changes as new workout template", both places for Save as template (F4), and what it copies (F3).
 
 ## Revision notes
 
