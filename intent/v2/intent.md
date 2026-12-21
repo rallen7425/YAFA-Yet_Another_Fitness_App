@@ -100,6 +100,7 @@ Known now:
 - 2026-12-21: v2 is a new intent with its own Epic, branch and pull request. Its changes are defined during Plan (Rick).
 - 2026-12-21: Intent accepted by Rick, as written, including the drafts marked "Claude". Plan gate passed; v2 moves to Design.
 - 2026-12-21: R8 stands. Edits made during a workout apply to that workout only and never change the template; templates change only from Workout Templates. Type and Body part are not editable from a workout; change them elsewhere or add a new exercise (Rick).
+- 2026-12-21, at Design (supersedes the Type and Body part part of the decision above): from a workout, tapping an exercise's name opens an edit screen like Workout templates', with name, type, body part and one side at a time (these change the exercise everywhere), plus today's sets and Start with (today only; R8 stands for the template). Workout templates' exercise panel also gets the name. Rick: "need to be able to change exercise type and exercise body part, this would match the behavior on the Workout Templates screen. - Note this is a change from the intent.md, which is understood." Details in spec.md R30, R7, R1.
 
 ## Revision notes
 
@@ -116,3 +117,4 @@ Known now:
 - 2026-12-21: Workout cycle defined (Rick). Proposed outcome and Constraints drafted for review at the gate.
 - 2026-12-21: Accepted by Rick.
 - 2026-12-21: Jira references corrected (Rick): the v2 Epic is YAFA-9, not YAFA-20; cloud data is YAFA-8. Keys checked against Jira the same day.
+- 2026-12-21: Decision added at Design for change 1 (Rick's review of the screens); the earlier Type and Body part decision is marked superseded, not removed.

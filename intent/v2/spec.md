@@ -10,7 +10,7 @@
 ## 1. Summary
 
 v2 changes four things in the app Rick uses today:
-1. **Fix an exercise for today.** From a section's edit pencil, tap an exercise to change its sets and Start with for this workout only (change 1).
+1. **Edit an exercise from a workout.** From a section's edit pencil, tap an exercise's name to edit it: its name, type, body part and one side at a time (everywhere it is used), and its sets and Start with (this workout only). Workout templates' exercise panel gains the name too (change 1, revised by Rick at Design).
 2. **Treadmill details.** The cardio panel keeps more of what the treadmill shows at the end: incline and speed (average and max), elevation gain, and a note. Pace is worked out, not typed (change 2).
 3. **Minimum workout time.** A workout counts toward the weekly workouts goal only if it is at least as long as a minimum Rick sets, 20 minutes by default (change 3).
 4. **Save as workout template.** A changed workout can be saved as a new template, leaving the original as it is (change 5).
@@ -21,14 +21,15 @@ Nothing else changes. No new tabs, no account, no cloud. Workout intensity (chan
 
 | Screen | Change | Canvas artboard | Capture |
 |---|---|---|---|
-| Section editor (R13), in a workout and in Past workout Edit | Exercise rows open the new Exercise for today panel | V2SectionEdit | design/v2/1-section-editor.png |
-| Exercise for today panel (new, R30) | Sets, Start with, Remove from this workout | V2ExerciseToday | design/v2/2-exercise-for-today.png |
+| Section editor (R13), in a workout and in Past workout Edit | Tapping an exercise name opens Edit exercise | V2SectionEdit | design/v2/1-section-editor.png |
+| Edit exercise from a workout (new, R30) | This exercise: name, type, body part, one side. This workout: sets, Start with. Remove from this workout | V2ExerciseToday | design/v2/2-edit-exercise-from-workout.png |
 | Cardio panel (R15) | Treadmill details, pace, note | V2Cardio | design/v2/3-cardio-treadmill.png |
 | Past workout (R20) | Treadmill details line; Save as workout template link | V2PastView | design/v2/4-past-workout.png |
 | Weekly goals (R24, R25) | Minimum workout time | V2Goals | design/v2/5-weekly-goals.png |
 | History (R19) | A workout under the minimum is marked "Not counted" | V2History | design/v2/6-history.png |
 | Finish pop-up (R16) | "Also save as a new workout template" when the workout changed | V2Finish | design/v2/7-finish.png |
-| Save as workout template pop-up (new, R31) | Name, what's copied, link to edit the original | V2SaveTemplate | design/v2/8-save-as-template.png |
+| Save changed as new workout template pop-up (new, R31) | Name, notice, what's copied, link to edit the original | V2SaveTemplate | design/v2/8-save-as-template.png |
+| Workout templates exercise panel (R7) | Name field added | V2TplExercise | design/v2/9-template-exercise-panel.png |
 
 ## 3. Requirements
 
@@ -38,20 +39,29 @@ Revised v1 requirements give their full new text. New requirements continue from
 
 **R13 (revised).** The edit pencil on a section header opens the section editor for that section. It lets you remove or reorder the section's exercises for today, and has **+ Add exercise**, which opens the Add exercise panel with that section chosen (the cardio panel for Cardio).
 - Each exercise row shows today's settings under its name ("3 sets · Same as last time", or "2 sets · Start 135 lb ×10"), so it reads as tappable.
-- Tapping an exercise's name opens **Exercise for today** (R30). Tapping a cardio row opens the cardio panel (R15).
+- Tapping an exercise's name opens **Edit exercise** (R30), as tapping an exercise does in the template editor (R7). Tapping a cardio row opens the cardio panel (R15).
 - The editor's subtitle stays "Changes apply to this workout only."
 - The same editor is used in Past workout Edit (R20).
 
-**R30 (new). Exercise for today panel.** A bottom sheet over the section editor, titled with the exercise name and the subtitle "For this workout only".
-- **Sets**: a − and + stepper, as in the template editor (R7). It cannot go below the number of sets already saved today for this exercise (at least 1), and says so under the label ("1 set saved today, so at least 1"). Hidden for Cardio, which has no sets.
-- **Start with**: **Same as last time**, or a set value for the type (weight and reps, assist and reps, reps, seconds), as in the template editor (R7). It sets what the steppers in the set panel start at for the next unsaved set. Sets already saved keep their numbers.
-- A line under it: "Sets already saved keep their numbers. Your template doesn't change. To change it for next time, edit it in Workout templates."
-- **Save** applies the changes and returns to the section editor.
+**R30 (new, revised 2026-12-21 at Rick's review). Edit exercise from a workout.** A bottom sheet over the section editor, titled with the exercise name and the subtitle "Edit exercise". It matches the template editor's exercise panel (R7), in two groups:
+- **This exercise**, "Applies everywhere it is used. Sets already saved keep their numbers.":
+  - **Name**: the exercise's name, editable (R1 addition).
+  - **Type** and **Body part** dropdowns. Type is locked (greyed, with "Type is locked while sets are saved today.") while the exercise has sets saved in this workout, as in the set panel's settings (R12, item 10).
+  - **One side at a time** switch (E1).
+- **This workout**, "Today only. Your template doesn't change.":
+  - **Sets**: a − and + stepper, as in the template editor. It cannot go below the number of sets already saved today for this exercise (at least 1), and says so under the label ("1 set saved today, so at least 1"). Hidden for Cardio, which has no sets.
+  - **Start with**: **Same as last time**, or a set value for the type (weight and reps, assist and reps, reps, seconds). It sets what the steppers in the set panel start at for the next unsaved set. Sets already saved keep their numbers.
+- **Save** applies both groups and returns to the section editor.
 - **Remove from this workout**, a red text link. If the exercise has saved sets it asks first and deletes them, as removing from the section editor does today.
-- Type, Body part and One side at a time are not in this panel. They stay in the set panel's settings button (R12, item 10), where they apply everywhere the exercise is used. See flag F1.
-- AC: in a workout from Lower Body Strength, change Bench Press from 2 sets to 3 and Start with to 135 lb ×10. The log shows a third set marker and the set panel starts at 135 ×10. Open Workout templates: Lower Body Strength still has 2 sets and its old Start with.
-- AC: with 2 sets saved, the stepper cannot go below 2.
-- R8 is unchanged: recording a workout never changes a template.
+- The set panel's settings button (R12, item 10) stays as a second way to change type, body part and one side.
+- AC: in a workout from Lower Body Strength, change Goblet Squat from 2 sets to 3 and Start with to 40 lb ×10. The log shows a third set marker and the set panel starts at 40 ×10. Open Workout templates: Lower Body Strength still has 2 sets and its old Start with.
+- AC: with 2 sets saved, the stepper cannot go below 2, and Type cannot change.
+- AC: rename Goblet Squat to "Goblet Squat - DB" from a workout. The log, History, Past workouts, Last and every template show the new name.
+- R8 holds for the template: sets and Start with changed here never change it. Name, type, body part and one side belong to the exercise, so a change to them shows everywhere, templates included (Rick, 2026-12-21).
+
+**R7 (revised).** The template editor's exercise panel (tap an exercise) adds a **Name** field above Type and Body part, with the line "Name, type, body part and one side apply everywhere this exercise is used." Everything else in R7 is unchanged (Rick, 2026-12-21: "this is not supported on the Workout Templates view either and should be enabled there").
+
+**R1 (addition).** An exercise can be renamed, from Edit exercise (R30) or the template editor (R7). The rename keeps its history: Last, Past workouts and every template show the new name. The name must not be empty or match another exercise's name; if it does, the field says "You already have an exercise called [name]." and Save waits.
 
 ### 3.2 Change 2: treadmill details
 
@@ -103,10 +113,10 @@ Revised v1 requirements give their full new text. New requirements continue from
   - **Finish pop-up** (R16): when the workout differs from its template, a line "This workout changed from [template name]." and a checkbox **Also save as a new workout template**, off by default. For a Blank workout with at least one exercise, the line reads "Save this workout as a template for next time?" with the same checkbox.
   - **Past workout** (R20), view mode: a **Save as workout template** text link above Delete workout, for any workout with at least one exercise.
 - "Differs from its template" means the exercises, their order, sections, sets or Start with are not the same as the template's now. Notes, saved numbers and Watch numbers don't count as changes. A workout whose template was deleted counts as changed.
-- Both open the **Save as workout template** pop-up (with the checkbox, it opens after Save workout, over History):
+- Both open the **Save changed as new workout template** pop-up (title in Rick's words, 2026-12-21; with the checkbox, it opens after Save workout, over History):
   - Subtitle: "From [workout name], [date]".
   - **Template name**, prefilled with the original template's name plus " 2" (for example "Lower Body Strength 2"; " 3" if that is taken), or the workout's name for a Blank workout. It must not be empty or the same as an existing template's name.
-  - The warning Rick asked for: "This makes a new workout template. [Original] stays as it is." with a link **Edit [Original] instead**, which opens that template in the template editor. No link for a Blank workout or a deleted template.
+  - The notice, in Rick's words: "This creates a new workout template, the original template will remain unchanged." with a link **Edit [Original] instead**, which opens that template in the template editor. No link for a Blank workout or a deleted template.
   - What's copied, in one line: "Copies 4 exercises in this order, with today's sets and Start with. Notes aren't copied."
   - **Save template** and **Cancel**.
 - What the new template gets (see flag F3):
@@ -149,10 +159,10 @@ Revised v1 requirements give their full new text. New requirements continue from
 | 1 | What did using v1 show needs to change? | Changes 1, 2, 3 and 5 (Rick) | Section 3 |
 | 2 | Does v2 include an existing future intent? | No (Rick) | Scope |
 | 3 | Meaning of the 20 minute baseline | A minimum time on Weekly goals for the workouts goal (Rick) | R24, R32 |
-| 4 | Which edits are missing mid-workout | Sets and Start with for today, from the section editor (Rick) | R13, R30 |
+| 4 | Which edits are missing mid-workout | Tap the name in the section editor to edit the exercise as in Workout templates: name, type, body part, one side, plus today's sets and Start with (Rick, revised at Design) | R13, R30, R7 |
 | 5 | Treadmill fields | Incline and speed avg and max, elevation gain, note; no treadmill calories; pace calculated (Rick) | R15 |
 | 6 | Intensity score | Deferred to the Workout intensity rating future intent (Rick) | Not in v2 |
-| 7 | Do workout edits change the template? | No, R8 stands (Rick) | R30 |
+| 7 | Do workout edits change the template? | No for sets and Start with, R8 stands; name, type, body part and one side belong to the exercise and change everywhere (Rick, at Design) | R30 |
 | 8 | Where Save as Workout Template appears | Proposed: Finish pop-up checkbox when changed, and a link on Past workout (flag F4) | R31 |
 | Design | Which time counts as a workout's length | Proposed: Watch time if entered, else the timer, as v1's minutes goal does | R32 |
 
@@ -164,11 +174,11 @@ Each flag needs Rick's decision before the spec is accepted. The proposal is wha
 
 | # | Flag | Proposal |
 |---|---|---|
-| F1 | In Plan, Rick said Type and Body part shouldn't change from a workout. v1 item 10 already lets them change from the set panel's settings button, everywhere the exercise is used (accepted 2026-12-21). | Keep item 10 as it is: that button is the "elsewhere". The new Exercise for today panel leaves them out. Alternative: remove Type and Body part from item 10 too. |
+| F1 | In Plan, Rick said Type and Body part shouldn't change from a workout. | **Resolved 2026-12-21 (Rick):** Edit exercise includes name, type, body part and one side, matching Workout templates. A change from the intent, understood. |
 | F2 | Changing the minimum workout time changes past weeks in History too. | Accept: one rule, worked out when shown, simpler and consistent. Alternative: apply from the date it's changed (needs the history of the setting). |
 | F3 | What Save as workout template copies. | Every exercise still in the workout, including ones with no sets; sets saved today (else planned); today's Start with; no notes. |
 | F4 | Where Save as workout template appears (intent open question 8). | Both: a checkbox in the Finish pop-up when the workout changed, and a link on Past workout for any workout. |
-| F5 | Treadmill details only for Treadmill. Elevation and speed could apply to Outdoor walk and Bike. | Treadmill only, as Rick asked. Pace and the note apply to every cardio type. |
+| F5 | Treadmill details only for Treadmill. Elevation and speed could apply to Outdoor walk and Bike. | **Resolved 2026-12-21 (Rick):** treadmill fields approved as drawn. |
 
 No policy flags: no medical data, no suggestions (R31 is always started by Rick), no new personal data.
 
@@ -176,14 +186,19 @@ No policy flags: no medical data, no suggestions (R31 is always started by Rick)
 
 - Workout intensity rating (change 4, future intent).
 - Treadmill calories.
-- Editing Type or Body part from Exercise for today.
 - Changing a template from a workout (R8).
 - Any future intent in Jira YAFA-1 to YAFA-8.
 
 ## Decisions
 
 - 2026-12-21: Design started from the accepted intent (Rick: "proceed with Design").
+- 2026-12-21, Rick's review of the screens:
+  - Change 1: "to select the exercise to edit, tap the name on the first screen, the same as on the workout templates section"; "edit exercise name (note, this is not supported on the Workout Templates view either and should be enabled there)"; "need to be able to change exercise type and exercise body part, this would match the behavior on the Workout Templates screen. - Note this is a change from the intent.md, which is understood."; "the screen mock up doesn't have the One side at a time option, this needs to be added to match the screen from the workout templates". R30, R7 and R1 revised; F1 resolved.
+  - Change 2: "additional treadmill fields are approved". R15 approved; F5 resolved.
+  - Change 3: "the weekly goals screen with minimum workout time is approved". R24, R25 approved.
+  - Change 5: pop-up title "Save changed as new workout template" and notice "This creates a new workout template, the original template will remain unchanged." R31 revised.
 
 ## Revision notes
 
 - 2026-12-21: First draft, with screens on the canvas row "v2 · Changes from using v1".
+- 2026-12-21: Revised after Rick's review: R30 (Edit exercise), R7 and R1 (rename), R31 wording; screens 2 and 8 redrawn, screen 9 added.
