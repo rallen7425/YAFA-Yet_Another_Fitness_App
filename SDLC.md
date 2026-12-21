@@ -21,6 +21,10 @@ M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/accepta
 
 ## Resume here (next session)
 
+State on 2026-12-21, v2 Design draft ready:
+- intent/v2/spec.md drafted (R13, R15, R16, R19, R20, R24, R25, R28 revised; R30 to R32 new) with flags F1 to F5 for Rick. Screens on the canvas row "v2 · Changes from using v1" and in design/v2/.
+- Next: Rick reviews the screens and the flags, then accepts or revises spec.md. On acceptance, set Status to Accepted, set the Spec and Design fields on YAFA-9, add a case study entry and start plan mode (intent/v2/plan.md).
+
 State on 2026-12-21, v2 Plan gate passed:
 - intent/v2/intent.md accepted by Rick 2026-12-21 (branch intent/v2). In v2: changes 1, 2, 3 and 5. Change 4 deferred to a future intent (Workout intensity rating).
 - Jira YAFA-9: Intent field set to intent/v2/intent.md on the branch; Epic moved to Design 2026-12-21.
