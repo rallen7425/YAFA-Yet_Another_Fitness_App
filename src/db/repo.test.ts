@@ -26,6 +26,12 @@ async function exerciseId(name: string) {
   return e.id
 }
 
+async function exerciseById(id: string) {
+  const e = await repo.getExercise(id)
+  if (!e) throw new Error(`no exercise ${id}`)
+  return e
+}
+
 describe('seed (R9)', () => {
   it('loads the two starter templates on first open', async () => {
     const names = (await repo.listTemplates()).map((t) => t.name)
@@ -445,6 +451,65 @@ describe('Workouts tab (M3)', () => {
     })
     expect((await repo.getTemplate(t.id))?.name).toBe('Core')
     expect((await repo.listTemplates()).map((x) => x.name)).toContain('Core')
+  })
+
+  it('Edit exercise changes the exercise everywhere and only this workout’s sets and start (v2 R30, R8)', async () => {
+    const lower = await templateByName('Lower Body Strength')
+    const squat = await exerciseId('Goblet Squat')
+    const before = await repo.getTemplate(lower.id)
+    const w = await repo.startWorkout(lower.id, T0)
+    const ex = await exerciseById(squat)
+    const start = { kind: 'value' as const, weight: 40, reps: 10 }
+    const entry = async () => (await repo.getWorkout(w.id))?.entries.find((e) => e.exerciseId === squat)
+
+    // Sets and Start with alone are normal use, not a change to the exercise (plan D2).
+    await repo.setEntryDone(w.id, squat, true)
+    await repo.saveWorkoutExercise(w.id, squat, { name: ex.name, type: ex.type, bodyPart: ex.bodyPart, oneSide: !!ex.oneSide }, { sets: 3, start })
+    expect(await entry()).toMatchObject({ sets: 3, start })
+    expect(await entry()).not.toHaveProperty('edited')
+    expect((await entry())?.done).toBeFalsy()
+
+    await repo.saveWorkoutExercise(w.id, squat, { name: ' Squat, heavy ', type: ex.type, bodyPart: ex.bodyPart, oneSide: true }, { sets: 3, start })
+    expect(await repo.getExercise(squat)).toMatchObject({ name: 'Squat, heavy', oneSide: true })
+    expect((await entry())?.edited).toBe(true)
+    expect(await repo.getTemplate(lower.id)).toEqual(before)
+  })
+
+  it('Edit exercise keeps saved sets, locks the type and refuses a taken name, saving nothing (v2 R30)', async () => {
+    const press = await exerciseId('Bench Press')
+    const w = await repo.startWorkout((await templateByName('Upper Body Strength')).id, T0)
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 1, side: 'R', weight: 95, reps: 12 })
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 1, side: 'L', weight: 95, reps: 12 })
+    await repo.saveSet({ workoutId: w.id, exerciseId: press, setNo: 2, side: 'R', weight: 95, reps: 12 })
+    const ex = await exerciseById(press)
+    const same = { name: ex.name, type: ex.type, bodyPart: ex.bodyPart, oneSide: !!ex.oneSide }
+    const today = { sets: 1, start: { kind: 'last' as const } }
+
+    // Both sides count once: two sets, not three.
+    await repo.saveWorkoutExercise(w.id, press, same, today)
+    const saved = await repo.getWorkout(w.id)
+    expect(saved?.entries.find((e) => e.exerciseId === press)?.sets).toBe(2)
+
+    await expect(repo.saveWorkoutExercise(w.id, press, { ...same, type: 'Timed' }, today)).rejects.toThrow('locked')
+    await expect(repo.saveWorkoutExercise(w.id, press, { ...same, name: 'plank' }, { ...today, sets: 5 })).rejects.toThrow('Two exercises called plank')
+    expect(await repo.getExercise(press)).toEqual(ex)
+    expect(await repo.getWorkout(w.id)).toEqual(saved)
+  })
+
+  it('a template save refuses clashing names, and allows two that swap (v2 R1)', async () => {
+    const [press, plank] = [await exerciseId('Bench Press'), await exerciseId('Plank')]
+    const upper = await templateByName('Upper Body Strength')
+    const of = async (id: string, name: string) => {
+      const e = await exerciseById(id)
+      return { name, type: e.type, bodyPart: e.bodyPart }
+    }
+    const edit = { name: upper.name, entries: upper.entries }
+    await expect(repo.saveTemplateEdit(upper.id, { ...edit, name: 'X', exerciseEdits: { [press]: await of(press, 'PLANK') } })).rejects.toThrow()
+    expect((await repo.getTemplate(upper.id))?.name).toBe('Upper Body Strength')
+    expect((await repo.getExercise(press))?.name).toBe('Bench Press')
+
+    await repo.saveTemplateEdit(upper.id, { ...edit, exerciseEdits: { [press]: await of(press, 'Plank'), [plank]: await of(plank, 'Bench Press') } })
+    expect((await repo.getExercise(press))?.name).toBe('Plank')
   })
 
   it('drags an exercise within a section of today’s list', async () => {

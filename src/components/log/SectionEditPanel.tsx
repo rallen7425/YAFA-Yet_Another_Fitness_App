@@ -8,6 +8,8 @@ import { DragHandle, SortableGroup, SortableItem } from '../Sortable'
 export interface SectionItem {
   exerciseId: string
   name: string
+  /** This workout's sets and Start with (v2 R13). */
+  settings: string
   savedCount: number
 }
 
@@ -18,11 +20,11 @@ interface Props {
   /** Drag and drop: put one exercise in another's place. */
   onReorder: (fromId: string, toId: string) => void
   onRemove: (exerciseId: string) => void
+  /** Opens Edit exercise (v2 R30), or the cardio panel for a cardio row. */
+  onEdit: (exerciseId: string) => void
   /** Opens Add exercise for this section (or the cardio panel). */
   onAdd: () => void
   onClose: () => void
-  /** Whose list changes: today's in a live workout, or a past workout's (R20). */
-  subtitle?: string
 }
 
 const iconBtn =
@@ -36,6 +38,7 @@ function Row({
   setConfirming,
   onMove,
   onRemove,
+  onEdit,
 }: {
   item: SectionItem
   first: boolean
@@ -44,6 +47,7 @@ function Row({
   setConfirming: (id: string | null) => void
   onMove: Props['onMove']
   onRemove: Props['onRemove']
+  onEdit: Props['onEdit']
 }) {
   return (
     <SortableItem
@@ -73,7 +77,10 @@ function Row({
       ) : (
         <>
           <DragHandle label={`Drag ${item.name}`} handle={handle} />
-          <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{item.name}</span>
+          <button type="button" onClick={() => onEdit(item.exerciseId)} className="flex min-h-14 min-w-0 flex-1 flex-col justify-center text-left">
+            <span className="w-full truncate text-[15px] font-semibold">{item.name}</span>
+            <span className="w-full truncate text-[13px] text-primary-hover">{item.settings}</span>
+          </button>
           <button
             type="button"
             aria-label={`Move ${item.name} up`}
@@ -106,21 +113,21 @@ function Row({
   )
 }
 
-/** The section pencil (R13): drag, move up or down, remove, or add, for this workout only. */
+/** The section pencil (R13): tap to edit, drag, move up or down, remove, or add, for this workout only. */
 export function SectionEditPanel({
   section,
   items,
   onMove,
   onReorder,
   onRemove,
+  onEdit,
   onAdd,
   onClose,
-  subtitle = 'Changes apply to today only.',
 }: Props) {
   const [confirming, setConfirming] = useState<string | null>(null)
   return (
-    <BottomSheet label={`Edit ${section}`} title={section} subtitle={subtitle} onClose={onClose}>
-      <div className="mb-3.5 overflow-hidden rounded-[14px] border border-border">
+    <BottomSheet label={`Edit ${section}`} title={section} subtitle="Changes apply to this workout only." onClose={onClose}>
+      <div className={`mb-2.5 overflow-hidden rounded-[14px] border border-border ${items.length ? '' : 'hidden'}`}>
         <SortableGroup ids={items.map((i) => i.exerciseId)} onReorder={onReorder}>
           <ul className="m-0 list-none p-0">
             {items.map((item, i) => (
@@ -133,21 +140,21 @@ export function SectionEditPanel({
                 setConfirming={setConfirming}
                 onMove={onMove}
                 onRemove={onRemove}
+                onEdit={onEdit}
               />
             ))}
           </ul>
         </SortableGroup>
-        <button
-          type="button"
-          onClick={onAdd}
-          className={`flex min-h-12 w-full items-center gap-1.5 bg-surface px-3 text-[15px] font-semibold text-primary ${
-            items.length ? 'border-t border-border' : ''
-          }`}
-        >
-          <Plus size={16} strokeWidth={2.5} aria-hidden />
-          Add exercise
-        </button>
       </div>
+      {items.length > 0 && <p className="mx-0 mt-0 mb-3 text-[13px] text-muted-text">Tap an exercise to edit it.</p>}
+      <button
+        type="button"
+        onClick={onAdd}
+        className="mb-2.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface text-base font-semibold"
+      >
+        <Plus size={18} strokeWidth={2.5} aria-hidden />
+        Add exercise
+      </button>
       <PrimaryButton onClick={onClose}>Done</PrimaryButton>
     </BottomSheet>
   )

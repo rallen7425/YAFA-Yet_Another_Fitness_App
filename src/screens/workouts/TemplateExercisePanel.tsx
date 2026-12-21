@@ -2,27 +2,28 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { inputClass, PrimaryButton, Select } from '../../components/Field'
-import { ExerciseFields } from '../../components/ExerciseFields'
+import { ExerciseFields, ExerciseNameField } from '../../components/ExerciseFields'
+import { SetsStepper } from '../../components/SetsStepper'
+import { StartWithFields } from '../../components/StartWithFields'
 import {
   CARDIO_KINDS,
   TREADMILL_WORKOUTS,
   type CardioKind,
   type Exercise,
   type ExerciseType,
-  type SetValues,
   type StartWith,
   type TemplateEntry,
   type TreadmillWorkout,
 } from '../../db/schema'
 import { cardioExerciseName, parseCardio, type CardioChoice } from '../../domain/cardio'
-import { sameSettings, settingsOf } from '../../domain/exercise'
-import { formatNumber, type DisplayUnits } from '../../domain/format'
-import { fromDisplayDistance, fromDisplayWeight, toDisplayDistance, toDisplayWeight } from '../../domain/units'
+import { nameProblem, sameSettings, settingsOf } from '../../domain/exercise'
+import type { DisplayUnits } from '../../domain/format'
+import { toStart, toStartValues, type StartValues } from '../../domain/startWith'
 
 export interface TemplateExerciseResult {
   entry: TemplateEntry
-  /** Changed type, body part or One side at a time, saved to the exercise with the template. */
-  exerciseEdit?: Pick<Exercise, 'type' | 'bodyPart' | 'oneSide'>
+  /** Changed name, type, body part or One side at a time, saved to the exercise with the template. */
+  exerciseEdit?: Pick<Exercise, 'name' | 'type' | 'bodyPart' | 'oneSide'>
   /** Cardio only: the chosen cardio, which decides the row's exercise. */
   cardio?: CardioChoice
 }
@@ -32,6 +33,8 @@ interface Props {
   mode: 'edit' | 'new-cardio'
   entry: TemplateEntry
   exercise: Exercise
+  /** Every exercise, with changes not saved yet, to keep names from repeating (v2 R1). */
+  exercises: Iterable<Exercise>
   units: DisplayUnits
   canMoveUp: boolean
   canMoveDown: boolean
@@ -48,92 +51,12 @@ const RECORDS: Record<ExerciseType, string> = {
   Timed: 'time for each set',
   Cardio: 'time and distance',
 }
-const SET_LABEL: Record<ExerciseType, string> = {
-  Weights: 'Set a weight',
-  Assisted: 'Set assist',
-  Bodyweight: 'Set reps',
-  Timed: 'Set a time',
-  Cardio: 'Set values',
-}
-
-interface Values {
-  weight: string
-  reps: string
-  seconds: string
-  minutes: string
-  distance: string
-}
-
-const num = (s: string): number | undefined => {
-  const n = Number.parseFloat(s)
-  return Number.isFinite(n) && n >= 0 ? n : undefined
-}
-
-function toValues(start: StartWith, units: DisplayUnits): Values {
-  const v: SetValues = start.kind === 'value' ? start : {}
-  return {
-    weight: v.weight !== undefined ? formatNumber(toDisplayWeight(v.weight, units.weight)) : '',
-    reps: v.reps !== undefined ? String(v.reps) : '',
-    seconds: v.seconds !== undefined ? String(v.seconds) : '',
-    minutes: v.seconds !== undefined ? String(Math.round(v.seconds / 60)) : '',
-    distance:
-      v.distance !== undefined ? formatNumber(Math.round(toDisplayDistance(v.distance, units.distance) * 100) / 100) : '',
-  }
-}
-
-/** The one start value suited to the type (R7), or undefined if it is missing. */
-function toStart(type: ExerciseType, v: Values, units: DisplayUnits): StartWith | undefined {
-  switch (type) {
-    case 'Weights':
-    case 'Assisted': {
-      const w = num(v.weight)
-      return w !== undefined ? { kind: 'value', weight: fromDisplayWeight(w, units.weight) } : undefined
-    }
-    case 'Bodyweight': {
-      const r = num(v.reps)
-      return r ? { kind: 'value', reps: Math.round(r) } : undefined
-    }
-    case 'Timed': {
-      const s = num(v.seconds)
-      return s ? { kind: 'value', seconds: Math.round(s) } : undefined
-    }
-    case 'Cardio': {
-      const m = num(v.minutes)
-      const d = num(v.distance)
-      if (!m) return undefined
-      return { kind: 'value', seconds: Math.round(m * 60), distance: d !== undefined ? fromDisplayDistance(d, units.distance) : undefined }
-    }
-  }
-}
-
-function TextField({ id, label, value, decimal, onChange }: {
-  id: string
-  label: string
-  value: string
-  decimal?: boolean
-  onChange: (v: string) => void
-}) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-muted-text">
-        {label}
-      </label>
-      <input
-        id={id}
-        inputMode={decimal ? 'decimal' : 'numeric'}
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/[^0-9.]/g, ''))}
-        className={`${inputClass} font-semibold`}
-      />
-    </div>
-  )
-}
-
-/** Template exercise panel (R7): type, body part, sets, Start with, reorder fallback, remove. */
+/** Template exercise panel (R7): name, type, body part, sets, Start with, reorder fallback, remove. */
 export function TemplateExercisePanel({
   mode,
   entry,
   exercise,
+  exercises,
   units,
   canMoveUp,
   canMoveDown,
@@ -143,38 +66,33 @@ export function TemplateExercisePanel({
   onClose,
 }: Props) {
   const isCardio = exercise.type === 'Cardio'
+  const [name, setName] = useState(exercise.name)
   const [settings, setSettings] = useState(() => settingsOf(exercise))
   const type = settings.type
   const [sets, setSets] = useState(Math.max(1, entry.sets))
   const [useValue, setUseValue] = useState(entry.start.kind === 'value')
-  const [values, setValues] = useState<Values>(() => toValues(entry.start, units))
+  const [values, setValues] = useState<StartValues>(() => toStartValues(entry.start, units))
   const startCardio = isCardio ? parseCardio(exercise.name) : undefined
   const [kind, setKind] = useState<CardioKind>(startCardio?.kind ?? 'Treadmill')
   const [tw, setTw] = useState<TreadmillWorkout>(startCardio?.treadmillWorkout ?? 'Walk')
   const [otherName, setOtherName] = useState(startCardio?.kind === 'Other' ? (startCardio.name ?? '') : '')
 
-  const set = (key: keyof Values) => (v: string) => setValues((x) => ({ ...x, [key]: v }))
   const start: StartWith | undefined = useValue ? toStart(type, values, units) : { kind: 'last' }
   const cardio: CardioChoice | undefined = isCardio
     ? { kind, treadmillWorkout: kind === 'Treadmill' ? tw : undefined, name: otherName }
     : undefined
-  const canSave = !!start && (!cardio || !!cardioExerciseName(cardio))
-  const wUnit = units.weight
+  const problem = isCardio ? undefined : nameProblem(name, exercises, exercise.id)
+  const canSave = !!start && !problem && (!cardio || !!cardioExerciseName(cardio))
 
   const save = () => {
-    if (!start) return
-    const changed = !sameSettings(settings, settingsOf(exercise))
+    if (!start || problem) return
+    const changed = name.trim() !== exercise.name || !sameSettings(settings, settingsOf(exercise))
     onSave({
       entry: { ...entry, sets: isCardio ? entry.sets : sets, start },
-      exerciseEdit: !isCardio && changed ? settings : undefined,
+      exerciseEdit: !isCardio && changed ? { ...settings, name: name.trim() } : undefined,
       cardio,
     })
   }
-
-  const pill = (on: boolean) =>
-    `min-h-11 flex-1 rounded-pill px-2 text-sm font-semibold border ${
-      on ? 'border-ink bg-ink text-white' : 'border-border bg-surface text-ink'
-    }`
 
   return (
     <BottomSheet
@@ -219,83 +137,36 @@ export function TemplateExercisePanel({
           </>
         ) : (
           <>
+            <ExerciseNameField id="tpl-name" value={name} onChange={setName} error={problem} />
             <ExerciseFields
               idPrefix="tpl"
               value={settings}
               onChange={setSettings}
               hint={
                 <span className="-mt-1.5 text-xs text-muted-text">
-                  Type and body part belong to the exercise, so they change everywhere it is used.
+                  Name, type, body part and one side apply everywhere this exercise is used.
                 </span>
               }
             />
-            <div className="flex items-center gap-3">
-              <span className="flex-1 text-[15px] font-semibold">Sets</span>
-              <button
-                type="button"
-                aria-label="Fewer sets"
-                onClick={() => setSets((n) => Math.max(1, n - 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-pill border border-border text-xl"
-              >
-                −
-              </button>
-              <span aria-live="polite" className="w-8 text-center font-display text-2xl font-extrabold">
-                {sets}
-              </span>
-              <button
-                type="button"
-                aria-label="More sets"
-                onClick={() => setSets((n) => n + 1)}
-                className="flex h-11 w-11 items-center justify-center rounded-pill border border-border text-xl"
-              >
-                +
-              </button>
-            </div>
+            <SetsStepper sets={sets} onChange={setSets} />
           </>
         )}
 
-        <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold text-muted-text">Start with</span>
-          <div role="radiogroup" aria-label="Start with" className="flex gap-2">
-            <button type="button" role="radio" aria-checked={!useValue} onClick={() => setUseValue(false)} className={pill(!useValue)}>
-              Same as last time
-            </button>
-            <button type="button" role="radio" aria-checked={useValue} onClick={() => setUseValue(true)} className={pill(useValue)}>
-              {SET_LABEL[type]}
-            </button>
-          </div>
-          {useValue && (
-            <div className="flex gap-2.5">
-              {(type === 'Weights' || type === 'Assisted') && (
-                <TextField
-                  id="tpl-weight"
-                  label={type === 'Assisted' ? `Assist (${wUnit})` : `Weight (${wUnit})`}
-                  value={values.weight}
-                  decimal
-                  onChange={set('weight')}
-                />
-              )}
-              {type === 'Bodyweight' && <TextField id="tpl-reps" label="Reps" value={values.reps} onChange={set('reps')} />}
-              {type === 'Timed' && <TextField id="tpl-seconds" label="Seconds" value={values.seconds} onChange={set('seconds')} />}
-              {type === 'Cardio' && (
-                <>
-                  <TextField id="tpl-minutes" label="Time (min)" value={values.minutes} onChange={set('minutes')} />
-                  <TextField
-                    id="tpl-distance"
-                    label={`Distance (${units.distance})`}
-                    value={values.distance}
-                    decimal
-                    onChange={set('distance')}
-                  />
-                </>
-              )}
-            </div>
-          )}
-          <span className="text-xs text-muted-text">
-            Same as last time uses the most recent time you did this exercise, in any workout, even if it was skipped in
-            this one.
-          </span>
-        </div>
+        <StartWithFields
+          idPrefix="tpl"
+          type={type}
+          units={units}
+          useValue={useValue}
+          onUseValue={setUseValue}
+          values={values}
+          onValues={setValues}
+          hint={
+            <span className="text-xs text-muted-text">
+              Same as last time uses the most recent time you did this exercise, in any workout, even if it was skipped in
+              this one.
+            </span>
+          }
+        />
 
         <PrimaryButton onClick={save} disabled={!canSave}>
           {mode === 'new-cardio' ? 'Add to template' : 'Save'}

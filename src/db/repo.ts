@@ -1,15 +1,17 @@
 import Dexie from 'dexie'
 import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
 import { insertEntry, mergeTemplate, moveEntry, reorderEntry } from '../domain/entries'
+import { nameProblem, sameSettings, settingsOf, type ExerciseDetails } from '../domain/exercise'
 import { ownName } from '../domain/history'
 import type { TreadmillDetails } from '../domain/format'
 import { findLast, type LastOptions } from '../domain/last'
-import { bySetOrder } from '../domain/sets'
+import { bySetOrder, groupSets } from '../domain/sets'
 import {
   YafaDB,
   type Exercise,
   type Settings,
   type SetValues,
+  type StartWith,
   type Template,
   type TemplateEntry,
   type WatchSummary,
@@ -86,11 +88,18 @@ export async function updateTemplate(
   await db.templates.update(id, { ...patch, updatedAt: Date.now() })
 }
 
+/** Stops a save whose name is empty, taken or a cardio type (v2 R1). The panels say so before it gets here. */
+function assertName(name: string, exercises: Exercise[], selfId: string): void {
+  const twin = exercises.some((e) => e.id !== selfId && e.name.toLowerCase() === name.trim().toLowerCase())
+  const problem = twin ? `Two exercises called ${name.trim()}` : nameProblem(name, exercises, selfId)
+  if (problem) throw new Error(problem)
+}
+
 export interface TemplateEdit {
   name: string
   entries: TemplateEntry[]
-  /** Type, body part and One side at a time belong to the exercise (R1), so they change everywhere it is used. */
-  exerciseEdits: Record<string, Partial<Pick<Exercise, 'type' | 'bodyPart' | 'oneSide'>>>
+  /** Name, type, body part and One side at a time belong to the exercise (R1), so they change everywhere it is used. */
+  exerciseEdits: Record<string, Partial<Pick<Exercise, 'name' | 'type' | 'bodyPart' | 'oneSide'>>>
 }
 
 /**
@@ -102,7 +111,12 @@ export async function saveTemplateEdit(id: string | undefined, edit: TemplateEdi
   return db.transaction('rw', db.templates, db.exercises, async () => {
     const now = Date.now()
     for (const [exerciseId, patch] of Object.entries(edit.exerciseEdits)) {
-      await db.exercises.update(exerciseId, { ...patch, updatedAt: now })
+      await db.exercises.update(exerciseId, { ...patch, ...(patch.name !== undefined ? { name: patch.name.trim() } : {}), updatedAt: now })
+    }
+    // Checked with every rename in place, so nothing is saved if two names clash (v2 R1).
+    const all = await db.exercises.toArray()
+    for (const [exerciseId, patch] of Object.entries(edit.exerciseEdits)) {
+      if (patch.name !== undefined) assertName(patch.name, all, exerciseId)
     }
     const name = edit.name.trim()
     if (!id) return createTemplate(name, edit.entries)
@@ -298,6 +312,41 @@ async function patchEntry(
     await db.workouts.update(workoutId, {
       entries: workout.entries.map((e) => (e.exerciseId === exerciseId ? patch(e) : e)),
       updatedAt: Date.now(),
+    })
+  })
+}
+
+/**
+ * Edit exercise from a workout (v2 R30), in one transaction. `details` belong to
+ * the exercise and show everywhere it is used; `today` is this workout's copy and
+ * never reaches the template (R8). Sets already saved keep their numbers, so the
+ * type can't change and the sets can't go below them.
+ */
+export async function saveWorkoutExercise(
+  workoutId: string,
+  exerciseId: string,
+  details: ExerciseDetails,
+  today?: { sets: number; start: StartWith },
+): Promise<void> {
+  await db.transaction('rw', db.workouts, db.exercises, db.sets, async () => {
+    const exercise = await db.exercises.get(exerciseId)
+    if (!exercise) throw new Error(`Exercise ${exerciseId} not found`)
+    const saved = await db.sets.where('workoutId').equals(workoutId).filter((s) => s.exerciseId === exerciseId).toArray()
+    if (saved.length > 0 && details.type !== exercise.type) throw new Error('Type is locked while sets are saved')
+    const name = details.name.trim()
+    const changed = name !== exercise.name || !sameSettings(details, settingsOf(exercise))
+    if (changed) {
+      if (name !== exercise.name) assertName(name, await db.exercises.toArray(), exerciseId)
+      await updateExercise(exerciseId, { ...details, name })
+    }
+    await patchEntry(workoutId, exerciseId, (e) => {
+      const sets = today ? Math.max(today.sets, groupSets(saved).length, 1) : e.sets
+      return {
+        // More sets than before means it is not done yet, as with + Add set (R12).
+        ...(sets > e.sets ? withoutDone(e) : e),
+        ...(today ? { sets, start: today.start } : {}),
+        ...(changed ? { edited: true as const } : {}),
+      }
     })
   })
 }

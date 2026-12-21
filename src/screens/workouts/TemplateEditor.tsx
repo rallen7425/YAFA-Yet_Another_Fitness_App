@@ -104,6 +104,7 @@ function Editor({ template, exercises, settings }: { template: Template | null; 
           mode="edit"
           entry={entry}
           exercise={ex}
+          exercises={byId.values()}
           units={units}
           canMoveUp={pos > 0}
           canMoveDown={pos < group.items.length - 1}
@@ -125,6 +126,7 @@ function Editor({ template, exercises, settings }: { template: Template | null; 
         mode="new-cardio"
         entry={{ section: 'Cardio', exerciseId: NEW_CARDIO.id, sets: 1, start: { kind: 'last' } }}
         exercise={NEW_CARDIO}
+        exercises={byId.values()}
         units={units}
         canMoveUp={false}
         canMoveDown={false}
@@ -140,7 +142,7 @@ function Editor({ template, exercises, settings }: { template: Template | null; 
         target="template"
         existingIds={new Set(draft.entries.map((e) => e.exerciseId))}
         onPick={addPicked}
-        exercises={exercises}
+        exercises={[...byId.values()]}
         onClose={close}
         onCardio={() => setPanel({ kind: 'new-cardio' })}
       />

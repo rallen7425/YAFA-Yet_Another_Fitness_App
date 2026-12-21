@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { updateExercise } from '../../db/repo'
+import { saveWorkoutExercise } from '../../db/repo'
 import type { Exercise } from '../../db/schema'
 import { sameSettings, settingsOf } from '../../domain/exercise'
 import { BottomSheet } from '../BottomSheet'
@@ -11,10 +11,12 @@ import { PrimaryButton } from '../Field'
  * the template's sets and start values, and sets already saved, are not touched.
  */
 export function ExerciseSettingsPanel({
+  workoutId,
   exercise,
   typeLocked,
   onClose,
 }: {
+  workoutId: string
   exercise: Exercise
   /** Sets saved in this workout were recorded for the current type. */
   typeLocked: boolean
@@ -22,7 +24,7 @@ export function ExerciseSettingsPanel({
 }) {
   const [value, setValue] = useState(() => settingsOf(exercise))
   const save = async () => {
-    if (!sameSettings(value, settingsOf(exercise))) await updateExercise(exercise.id, value)
+    if (!sameSettings(value, settingsOf(exercise))) await saveWorkoutExercise(workoutId, exercise.id, { ...value, name: exercise.name })
     onClose()
   }
   return (
