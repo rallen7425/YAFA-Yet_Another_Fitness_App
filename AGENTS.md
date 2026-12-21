@@ -52,7 +52,7 @@ Records follow spec R28: Exercise, Template, Workout, Weight entry, Goals, Setti
 ## Known gotchas
 
 - Vite single-page app on Vercel: add `vercel.json` with `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`, or every route except `/` returns 404 on a direct load or refresh. After a deploy, load a deep route directly to check.
-- Safari may clear a site's storage after about 7 days without a visit unless the app is on the Home Screen. Call `navigator.storage.persist()` and show the Add to Home Screen tip (R26). Not tested on the phone: Rick accepted the risk until cloud data (YAFA-2) is built.
+- Safari may clear a site's storage after about 7 days without a visit unless the app is on the Home Screen. Call `navigator.storage.persist()` and show the Add to Home Screen tip (R26). Not tested on the phone: Rick accepted the risk until cloud data (YAFA-8) is built.
 - `vercel.json` must keep `framework: vite` and `outputDirectory: dist`. Without them Vercel looks for a `build` folder and the deploy fails.
 - Phone data is tied to the web address. Never change the production address without a plan to move data.
 - Dexie schema changes need a version bump and an upgrade function. Never change an existing version in place.

@@ -14,9 +14,9 @@ M4 Home, History, Past workout and Weight built 2026-12-14; 96 unit and 28 brows
 M5 Menu and settings built 2026-12-14: Menu pop-up, Weekly goals, Profile, Units, About, Add to Home Screen tip; 100 unit and 34 browser tests pass. Deployed to production 2026-12-14; the browser tests pass against it. Next: Rick sets his own goals on his phone.
 M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/acceptance.md), accessibility sweep, offline and no-network tests; 100 unit and 37 browser tests. Rick's phone checks: airplane mode and keyboard pass; F2 storage (8 days unopened) deferred and carried forward. Success-measure week in progress from 2026-12-14, on the M6 build (deployed 2026-12-14). M3 to M6 accepted by Rick 2026-12-14. Live-workout fixes go straight to main as part of the initial build, logged in intent/v1/feedback.md; new intents after v1 go on a branch with a pull request. Build closed 2026-12-21, after the success-measure week and its feedback rounds; F2 closed the same day without testing.
 - Stage 6, Maintain: current from 2026-12-21. Nothing carried in from Build.
-- Next change, v2 (changes and enhancements from using v1), branch intent/v2, Jira Epic YAFA-20. Stage 1, Plan: complete. intent/v2/intent.md accepted 2026-12-21. Stage 2, Design: next (intent/v2/spec.md).
+- Next change, v2 (changes and enhancements from using v1), branch intent/v2, Jira Epic YAFA-9. Stage 1, Plan: complete. intent/v2/intent.md accepted 2026-12-21. Stage 2, Design: next (intent/v2/spec.md).
 
-- Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8; the repo docs stay the source of truth.
+- Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8 (later ideas as tasks YAFA-10 to YAFA-13); the v2 Epic is YAFA-9; the repo docs stay the source of truth.
 
 ## Resume here (next session)
 

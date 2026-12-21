@@ -5,7 +5,7 @@
 | Author | Rick Allen (originator and product owner) |
 | Drafted with | Claude |
 | Status | Accepted by Rick, 2026-12-21. |
-| Jira | Epic YAFA-20 (https://rallen7425.atlassian.net/browse/YAFA-20) |
+| Jira | Epic YAFA-9 (https://rallen7425.atlassian.net/browse/YAFA-9) |
 | Branch | intent/v2 |
 | Source | Rick's use of v1 (five workouts, 2026-12-14 to 2026-12-19, intent/v1/feedback.md) and the Plan interview for this intent |
 
@@ -82,7 +82,7 @@ Known now:
 - No suggestions of weights or workouts (v1 spec flag F5). Save as Workout Template is started by Rick, never suggested.
 - Same web app and address as v1, so the data on the phone carries over. Built on branch intent/v2 with one pull request (REVIEW.md).
 - v2 has to work with the workouts and weights already on the phone. They must survive the update.
-- On-phone storage is temporary and has no export. The F2 storage risk stays accepted until cloud data (YAFA-2) is built.
+- On-phone storage is temporary and has no export. The F2 storage risk stays accepted until cloud data (YAFA-8) is built.
 
 ## Open questions
 
@@ -115,3 +115,4 @@ Known now:
 - 2026-12-21: Success measures set: 2 workout cycles testing the features (Rick).
 - 2026-12-21: Workout cycle defined (Rick). Proposed outcome and Constraints drafted for review at the gate.
 - 2026-12-21: Accepted by Rick.
+- 2026-12-21: Jira references corrected (Rick): the v2 Epic is YAFA-9, not YAFA-20; cloud data is YAFA-8. Keys checked against Jira the same day.
