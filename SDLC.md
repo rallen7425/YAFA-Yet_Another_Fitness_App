@@ -14,15 +14,15 @@ M4 Home, History, Past workout and Weight built 2026-12-14; 96 unit and 28 brows
 M5 Menu and settings built 2026-12-14: Menu pop-up, Weekly goals, Profile, Units, About, Add to Home Screen tip; 100 unit and 34 browser tests pass. Deployed to production 2026-12-14; the browser tests pass against it. Next: Rick sets his own goals on his phone.
 M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/acceptance.md), accessibility sweep, offline and no-network tests; 100 unit and 37 browser tests. Rick's phone checks: airplane mode and keyboard pass; F2 storage (8 days unopened) deferred and carried forward. Success-measure week in progress from 2026-12-14, on the M6 build (deployed 2026-12-14). M3 to M6 accepted by Rick 2026-12-14. Live-workout fixes go straight to main as part of the initial build, logged in intent/v1/feedback.md; new intents after v1 go on a branch with a pull request. Build closed 2026-12-21, after the success-measure week and its feedback rounds; F2 closed the same day without testing.
 - Stage 6, Maintain: current from 2026-12-21. Nothing carried in from Build.
-- Next change, v2 (changes and enhancements from using v1): Stage 1, Plan, from 2026-12-21. Draft in intent/v2/intent.md, branch intent/v2, Jira Epic YAFA-20.
+- Next change, v2 (changes and enhancements from using v1), branch intent/v2, Jira Epic YAFA-20. Stage 1, Plan: complete. intent/v2/intent.md accepted 2026-12-21. Stage 2, Design: next (intent/v2/spec.md).
 
 - Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8; the repo docs stay the source of truth.
 
 ## Resume here (next session)
 
-State on 2026-12-21, v2 Plan interview done:
-- intent/v2/intent.md on branch intent/v2 holds changes 1, 2, 3 and 5 (in v2), change 4 deferred to a future intent (Workout intensity rating), success measures, scope and constraints. Status: Draft, awaiting Rick's acceptance.
-- Next: Rick reviews and accepts or revises the intent. On acceptance, set Status to Accepted, add a case study log entry, and move to Stage 2, Design (spec.md for v2). No design or code before that.
+State on 2026-12-21, v2 Plan gate passed:
+- intent/v2/intent.md accepted by Rick 2026-12-21 (branch intent/v2). In v2: changes 1, 2, 3 and 5. Change 4 deferred to a future intent (Workout intensity rating).
+- Next: Stage 2, Design. Draft intent/v2/spec.md as changes to the v1 requirements, mock each changed screen on the canvas, answer open question 8 (where Save as Workout Template appears) and confirm which time counts as a workout's length. Gate: Rick accepts spec.md.
 
 
 State on 2026-12-21, Build closed:

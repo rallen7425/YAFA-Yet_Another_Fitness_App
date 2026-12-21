@@ -4,7 +4,7 @@
 |---|---|
 | Author | Rick Allen (originator and product owner) |
 | Drafted with | Claude |
-| Status | Draft, started 2026-12-21. Not accepted. |
+| Status | Accepted by Rick, 2026-12-21. |
 | Jira | Epic YAFA-20 (https://rallen7425.atlassian.net/browse/YAFA-20) |
 | Branch | intent/v2 |
 | Source | Rick's use of v1 (five workouts, 2026-12-14 to 2026-12-19, intent/v1/feedback.md) and the Plan interview for this intent |
@@ -98,6 +98,7 @@ Known now:
 ## Decisions
 
 - 2026-12-21: v2 is a new intent with its own Epic, branch and pull request. Its changes are defined during Plan (Rick).
+- 2026-12-21: Intent accepted by Rick, as written, including the drafts marked "Claude". Plan gate passed; v2 moves to Design.
 - 2026-12-21: R8 stands. Edits made during a workout apply to that workout only and never change the template; templates change only from Workout Templates. Type and Body part are not editable from a workout; change them elsewhere or add a new exercise (Rick).
 
 ## Revision notes
@@ -113,3 +114,4 @@ Known now:
 - 2026-12-21: Changes 1, 2, 3 and 5 confirmed in v2; change 4 deferred. Problem, Affected users and systems, and Scope drafted from Rick's answers. Success measures, Proposed outcome and Constraints still to confirm.
 - 2026-12-21: Success measures set: 2 workout cycles testing the features (Rick).
 - 2026-12-21: Workout cycle defined (Rick). Proposed outcome and Constraints drafted for review at the gate.
+- 2026-12-21: Accepted by Rick.
