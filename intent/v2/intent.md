@@ -49,7 +49,7 @@ They measure whether the app works for the user, not the user's habits.
 
 Rick, 2026-12-21: "success = 2 workout cycles testing the features"
 
-Features to test in those cycles (Claude's draft, accepted by Rick as the feature list):
+Features to test in those cycles (Claude's draft; Rick to confirm at the gate):
 1. In a real workout, change today's settings on a carried-over exercise from the section editor; the template stays unchanged (change 1).
 2. Log a treadmill workout with the new fields from the treadmill's end screen and see them on Past workout (change 2).
 3. A workout under the minimum time does not count toward the workouts goal; one at or over it does, on Home and in History (change 3).
