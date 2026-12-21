@@ -14,16 +14,45 @@ M4 Home, History, Past workout and Weight built 2026-12-14; 96 unit and 28 brows
 M5 Menu and settings built 2026-12-14: Menu pop-up, Weekly goals, Profile, Units, About, Add to Home Screen tip; 100 unit and 34 browser tests pass. Deployed to production 2026-12-14; the browser tests pass against it. Next: Rick sets his own goals on his phone.
 M6 hardening 2026-12-14: acceptance checks for R1 to R29 pass (intent/v1/acceptance.md), accessibility sweep, offline and no-network tests; 100 unit and 37 browser tests. Rick's phone checks: airplane mode and keyboard pass; F2 storage (8 days unopened) deferred and carried forward. Success-measure week in progress from 2026-12-14, on the M6 build (deployed 2026-12-14). M3 to M6 accepted by Rick 2026-12-14. Live-workout fixes go straight to main as part of the initial build, logged in intent/v1/feedback.md; new intents after v1 go on a branch with a pull request. Build closed 2026-12-21, after the success-measure week and its feedback rounds; F2 closed the same day without testing.
 - Stage 6, Maintain: current from 2026-12-21. Nothing carried in from Build.
+- Next change, v2 (changes and enhancements from using v1), branch intent/v2, Jira Epic YAFA-9. Stage 1, Plan: complete. intent/v2/intent.md accepted 2026-12-21. Stage 2, Design: complete. intent/v2/spec.md accepted 2026-12-21 (screens in design/v2/ and the canvas row "v2 · Changes from using v1"). Stage 3, Build: M1 to M6 built 2026-12-21, waiting for Rick's review of the pull request. Not merged, not deployed.
 
-- Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8; the repo docs stay the source of truth.
+- Jira: https://rallen7425.atlassian.net/jira/software/projects/YAFA/boards/2 (Atlassian connector). Future intents are Epics YAFA-1 to YAFA-8 (later ideas as tasks YAFA-10 to YAFA-13); the v2 Epic is YAFA-9; the repo docs stay the source of truth.
+- Jira core artifact fields (added 2026-12-21, Rick): URL fields Intent (customfield_10042), Spec (10043), Design (10044), Build plan (10045), Feedback (10046) and Pull request (10047), on the YAFA2: Kanban Epic Screen. Each is set at its gate. Branch links switch to main when the pull request merges. Other material goes in the description or Web links.
 
 ## Resume here (next session)
+
+State on 2026-12-21, v2 built, pull request open:
+- M1 to M6 of intent/v2/plan.md are built on branch intent/v2. 175 Vitest and 68 Playwright tests pass locally. Requirement by requirement: intent/v2/acceptance.md. Departures: plan.md section 9.
+- The upgrade was rehearsed with the real v1 and v2 builds on one address: every v1 record came through identical.
+- A v1 bug was found and fixed on the branch: cardio distance rounded to one decimal when an entry is opened and saved (intent/v2/feedback.md item 1). It is still in production until v2 is deployed.
+- Pull request: https://github.com/rallen7425/YAFA-Yet_Another_Fitness_App/pull/1 (set on YAFA-9). Preview deployed; 67 of 68 browser tests pass on it, and the offline test can't run behind Vercel's login (acceptance.md).
+- Next: Rick reviews the pull request. Two separate approvals: the merge, then the production deploy. Before the deploy Rick notes the number of workouts, templates and weights on the phone, and checks them after.
+
+State on 2026-12-21, v2 Build plan approved:
+- intent/v2/plan.md approved by Rick 2026-12-21, with four clarifications (D1 to D4) written into spec.md. Jira YAFA-9: Build plan field set.
+- Next: build M1 (data and Dexie version 3) to M6 (hardening and pull request) on branch intent/v2. Stop for Rick before the merge and before the production deploy.
+
+State on 2026-12-21, v2 Design gate passed:
+- intent/v2/spec.md accepted by Rick 2026-12-21: R30 (Edit exercise from a workout), R31 (Save changes as new workout template), R32 (which workouts count), revisions to R1, R7, R11, R13, R15, R16, R19, R20, R24, R25, R28. All flags resolved. Jira YAFA-9: Spec and Design fields set, Epic in Build.
+- Next: Stage 3, Build. Plan mode first: draft intent/v2/plan.md (files that change, order, risks, tests, the Dexie upgrade that keeps v1 data) for Rick's approval. No code before the plan is approved. Work on branch intent/v2; one pull request for v2.
+
+
+State on 2026-12-21, v2 Design draft ready:
+- intent/v2/spec.md drafted (R13, R15, R16, R19, R20, R24, R25, R28 revised; R30 to R32 new) with flags F1 to F5 for Rick. Screens on the canvas row "v2 · Changes from using v1" and in design/v2/.
+- Rick approved every screen and flag on 2026-12-21 (change 1 revised: edit name, type, body part, one side from a workout; name in Workout templates too). Spec awaits his explicit acceptance.
+- Next: Rick reviews the revised screens and the open flags, then accepts or revises spec.md. On acceptance, set Status to Accepted, set the Spec and Design fields on YAFA-9, add a case study entry and start plan mode (intent/v2/plan.md).
+
+State on 2026-12-21, v2 Plan gate passed:
+- intent/v2/intent.md accepted by Rick 2026-12-21 (branch intent/v2). In v2: changes 1, 2, 3 and 5. Change 4 deferred to a future intent (Workout intensity rating).
+- Jira YAFA-9: Intent field set to intent/v2/intent.md on the branch; Epic moved to Design 2026-12-21.
+- Next: Stage 2, Design. Draft intent/v2/spec.md as changes to the v1 requirements, mock each changed screen on the canvas, answer open question 8 (where Save as Workout Template appears) and confirm which time counts as a workout's length. Gate: Rick accepts spec.md.
+
 
 State on 2026-12-21, Build closed:
 - Rick accepted 7f (items 10 and 11) and 7g (item 13). Every v1 feedback item is closed: 12 built, 1 deferred (item 12, portrait lock, to the Native iOS app intent).
 - Success measure met (Rick, 2026-12-20). Production build: index-BCjBVStH.js.
 - F2 storage check closed by Rick without running the test. On-phone storage is temporary until the cloud data intent is built, and an 8-day wait would delay progress. Accepted risk until then: v1 has no export, so a break of a week or more could lose the data if Safari clears it.
-- Next: Rick picks the first future intent (Jira YAFA-1 to YAFA-8). It starts at Plan with its own intent.md, branch and pull request. New findings from using v1 are sorted into the five paths in feedback.md.
+- Next: Plan interview for v2 with Rick, one question at a time, into intent/v2/intent.md. Gate: Rick accepts the intent. No design or code before that. New findings from using v1 are sorted into the five paths in feedback.md.
 
 State on 2026-12-20:
 - Workouts 4 (Dec 18, treadmill) and 5 (Dec 19, Lower Body) logged in feedback.md; workout 3 (Dec 17, Lower Body) logged. Five workouts Dec 14 to 19 across upper body, lower body and cardio, with template changes: success measure looks met, pending Rick's confirmation.

@@ -1,6 +1,6 @@
-import type { ExerciseType, SetValues } from '../db/schema'
+import type { ExerciseType, SetValues, WorkoutSet } from '../db/schema'
 import type { SetGroup } from './sets'
-import { toDisplayDistance, toDisplayWeight, type DistanceUnit, type WeightUnit } from './units'
+import { elevationUnit, speedUnit, toDisplayDistance, toDisplayElevation, toDisplayWeight, type DistanceUnit, type WeightUnit } from './units'
 
 // R11: how one set is written in the log.
 //   Weights     95 ×12
@@ -71,6 +71,42 @@ export function cardioLines(set: SetValues, units: DisplayUnits = DEFAULT_UNITS)
   if (set.distance !== undefined)
     lines.push(`${toDisplayDistance(set.distance, units.distance).toFixed(2)} ${units.distance}`)
   return lines
+}
+
+/** Time per mile or km, worked out and never typed (v2 R15): "21:24 /mi". Undefined without both numbers. */
+export function formatPace(set: Pick<SetValues, 'seconds' | 'distance'>, unit: DistanceUnit): string | undefined {
+  if (!set.seconds || !set.distance) return undefined
+  return `${formatDuration(set.seconds / toDisplayDistance(set.distance, unit))} /${unit}`
+}
+
+export type TreadmillDetails = Pick<WorkoutSet, 'inclineAvg' | 'inclineMax' | 'speedAvg' | 'speedMax' | 'elevationFt'>
+
+export const hasTreadmillDetails = (s: TreadmillDetails): boolean =>
+  [s.inclineAvg, s.inclineMax, s.speedAvg, s.speedMax, s.elevationFt].some((n) => n !== undefined)
+
+/**
+ * The treadmill line under a cardio entry (v2 R11): incline, speed, elevation, pace,
+ * leaving out what was not entered. Nothing at all without a treadmill number, so
+ * entries recorded before v2 read as they did.
+ */
+export function treadmillLine(set: SetValues & TreadmillDetails, unit: DistanceUnit): { label: string; text: string }[] {
+  if (!hasTreadmillDetails(set)) return []
+  const pct = (n: number | undefined) => (n !== undefined ? `${formatNumber(n)}%` : undefined)
+  const speed = (n: number | undefined) => (n !== undefined ? toDisplayDistance(n, unit).toFixed(1) : undefined)
+  const join = (avg: string | undefined, max: string | undefined) =>
+    [avg && `${avg} avg`, max && `${max} max`].filter(Boolean).join(', ')
+  const [sAvg, sMax] = [speed(set.speedAvg), speed(set.speedMax)]
+  const u = speedUnit(unit)
+  return [
+    { label: 'Incline', text: join(pct(set.inclineAvg), pct(set.inclineMax)) },
+    // The unit once, on the first number shown: "2.8 mph avg, 3.0 max".
+    { label: 'Speed', text: join(sAvg && `${sAvg} ${u}`, sMax && (sAvg ? sMax : `${sMax} ${u}`)) },
+    {
+      label: 'Elevation',
+      text: set.elevationFt !== undefined ? `${formatCount(toDisplayElevation(set.elevationFt, unit))} ${elevationUnit(unit)}` : '',
+    },
+    { label: 'Pace', text: formatPace(set, unit) ?? '' },
+  ].filter((p) => p.text)
 }
 
 /** One side's value and the other's: "10" when they match, "10/8" when not, right first (E1). */

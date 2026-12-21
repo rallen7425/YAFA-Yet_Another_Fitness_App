@@ -24,11 +24,14 @@ import {
 import type { Section, WatchSummary, WorkoutSet } from '../../db/schema'
 import { ownName, workoutName, workoutTitle } from '../../domain/history'
 import { formatElapsed } from '../../domain/timer'
+import { workoutChanged } from '../../domain/saveAsTemplate'
+import { entrySummary } from '../../domain/startWith'
 import { paths } from '../../routes'
 import { WorkoutNameField } from '../../components/WorkoutNameField'
 import { AddExercisePanel } from '../../components/log/AddExercisePanel'
 import { CardioPanel } from '../../components/log/CardioPanel'
 import { FinishPopup } from '../../components/log/FinishPopup'
+import { EditExercisePanel } from '../../components/log/EditExercisePanel'
 import { LogTable } from '../../components/log/LogTable'
 import { SectionEditPanel } from '../../components/log/SectionEditPanel'
 import { SetPanel } from '../../components/log/SetPanel'
@@ -39,6 +42,8 @@ type Panel =
   | { kind: 'cardio'; index?: number; returnTo?: Section }
   | { kind: 'add'; returnTo?: Section }
   | { kind: 'section'; section: Section }
+  // Edit exercise, over the section editor it was opened from (v2 R30).
+  | { kind: 'edit'; exerciseId: string; section: Section }
   | { kind: 'finish'; at: number }
 
 const BLANK = ''
@@ -111,10 +116,10 @@ export function WorkoutLog() {
     setPanel(ex.type === 'Cardio' ? { kind: 'cardio', index } : { kind: 'set', index })
   }
 
-  const finish = async (watch: WatchSummary, name: string) => {
+  const finish = async (watch: WatchSummary, name: string, asTemplate: boolean) => {
     await setWorkoutName(workout.id, name)
     await finishWorkout(workout.id, watch)
-    navigate(paths.history)
+    navigate(paths.history, asTemplate ? { state: { saveAsTemplate: workout.id } } : undefined)
   }
 
   const date = new Date(workout.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
@@ -150,6 +155,7 @@ export function WorkoutLog() {
         rowExerciseId={ex?.id}
         exerciseName={ex?.name}
         todaySet={ex ? today.get(ex.id)?.[0] : undefined}
+        note={entry?.note}
         units={units}
         onClose={closeCardio}
       />
@@ -171,7 +177,7 @@ export function WorkoutLog() {
     const items = workout.entries.flatMap((e) => {
       const ex = exercises.get(e.exerciseId)
       return e.section === panel.section && ex
-        ? [{ exerciseId: ex.id, name: ex.name, savedCount: today.get(ex.id)?.length ?? 0 }]
+        ? [{ exerciseId: ex.id, name: ex.name, settings: entrySummary(e, ex.type, units), savedCount: today.get(ex.id)?.length ?? 0 }]
         : []
     })
     sheet = (
@@ -181,6 +187,13 @@ export function WorkoutLog() {
         onMove={(id, dir) => void moveWorkoutEntry(workout.id, id, dir)}
         onReorder={(from, to) => void reorderWorkoutEntry(workout.id, from, to)}
         onRemove={(id) => void removeEntry(workout.id, id)}
+        onEdit={(exerciseId) =>
+          setPanel(
+            exercises.get(exerciseId)?.type === 'Cardio'
+              ? { kind: 'cardio', index: workout.entries.findIndex((e) => e.exerciseId === exerciseId), returnTo: panel.section }
+              : { kind: 'edit', exerciseId, section: panel.section },
+          )
+        }
         onAdd={() =>
           setPanel(
             panel.section === 'Cardio'
@@ -191,14 +204,41 @@ export function WorkoutLog() {
         onClose={close}
       />
     )
+  } else if (panel?.kind === 'edit') {
+    const { exerciseId, section } = panel
+    const entry = workout.entries.find((e) => e.exerciseId === exerciseId)
+    const ex = exercises.get(exerciseId)
+    if (entry && ex)
+      sheet = (
+        <EditExercisePanel
+          key={exerciseId}
+          workoutId={workout.id}
+          entry={entry}
+          exercise={ex}
+          exercises={exerciseList}
+          saved={today.get(ex.id) ?? []}
+          units={units}
+          onClose={() => setPanel({ kind: 'section', section })}
+        />
+      )
   } else if (panel?.kind === 'finish') {
+    const template = templates.find((t) => t.id === workout.templateId)
+    const offer =
+      workout.entries.length === 0
+        ? undefined
+        : !workout.templateId
+          ? ('blank' as const)
+          : workoutChanged(workout, template)
+            ? { from: template?.name ?? workout.templateName }
+            : undefined
     sheet = (
       <FinishPopup
         name={workoutName(workout)}
         fallbackName={workoutTitle({ ...workout, name: undefined })}
         elapsedMinutes={Math.max(1, Math.round((panel.at - workout.startedAt) / 60000))}
         savedCount={sets?.length ?? 0}
-        onSave={(watch, name) => void finish(watch, name)}
+        offer={offer}
+        onSave={(watch, name, asTemplate) => void finish(watch, name, asTemplate)}
         onKeepGoing={close}
         onDiscard={() => void discardWorkout(workout.id).then(() => navigate(paths.home))}
       />

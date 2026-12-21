@@ -80,6 +80,8 @@ export interface WorkoutEntry {
   start: StartWith
   /** Done in the set panel (R12, feedback 2026-12-15): no next-set marker. Missing on older records means not done. */
   done?: boolean
+  /** Its name, type, body part or one side was changed from this workout (v2 R31): a material change, so Finish offers a new template. */
+  edited?: true
   /** Free-text note for this exercise today (R11, feedback 2026-12-15). Missing means no note. */
   note?: string
 }
@@ -118,6 +120,16 @@ export interface WorkoutSet extends SetValues {
   treadmillWorkout?: TreadmillWorkout
   /** Cardio "Other": the name typed in. */
   cardioName?: string
+  // From the treadmill's end screen (v2 R15), all optional. Kept off SetValues so
+  // they are never prefilled from last time: they are results, not plans.
+  /** percent */
+  inclineAvg?: number
+  inclineMax?: number
+  /** mph */
+  speedAvg?: number
+  speedMax?: number
+  /** ft */
+  elevationFt?: number
   savedAt: number
   updatedAt: number
 }
@@ -138,11 +150,16 @@ export interface Goal {
 /** 0 = Sunday ... 6 = Saturday, as in Date.getDay() */
 export type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
+/** The minimum workout time until the user sets one (v2 R24). */
+export const DEFAULT_MIN_WORKOUT_MINUTES = 20
+
 export interface Settings {
   id: 'settings'
   name: string
   units: { weight: 'lb' | 'kg'; distance: 'mi' | 'km' }
   goals: { workouts: Goal; minutes: Goal; activeCal: Goal }
+  /** Minutes a workout needs to count toward the workouts goal (v2 R24, R32). 0 counts every workout. */
+  minWorkoutMinutes: number
   weekStart: WeekDay
   installTipShown: boolean
   updatedAt: number
@@ -185,6 +202,15 @@ export class YafaDB extends Dexie {
           .modify((w: { id: string; status: string }) => {
             if (!withSets.has(w.id)) w.status = 'draft'
           })
+      })
+    // Version 3 (v2): settings gain the minimum workout time. Nothing else is
+    // opened or rewritten; the other new fields are optional and start absent.
+    this.version(3)
+      .stores(stores)
+      .upgrade(async (tx) => {
+        await tx.table('settings').toCollection().modify((s: Partial<Settings>) => {
+          s.minWorkoutMinutes ??= DEFAULT_MIN_WORKOUT_MINUTES
+        })
       })
   }
 }

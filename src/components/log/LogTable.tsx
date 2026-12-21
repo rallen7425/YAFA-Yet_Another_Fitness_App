@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react'
 import type { Exercise, WorkoutEntry, WorkoutSet } from '../../db/schema'
 import { cardioLabel } from '../../domain/cardio'
 import { groupBySection, loggedOnly } from '../../domain/entries'
-import { cardioLines, formatSetLine, type DisplayUnits } from '../../domain/format'
+import { cardioLines, formatSetLine, treadmillLine, type DisplayUnits } from '../../domain/format'
 import { doneSetCount, groupSets, nextSetMarker } from '../../domain/sets'
 import { SectionHeader } from './SectionHeader'
 
@@ -62,6 +62,7 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
             const prev = last.get(ex.id) ?? []
             const isCardio = ex.type === 'Cardio'
             const cl = isCardio ? cardioLabel(ex.name) : undefined
+            const details = isCardio && saved[0] ? treadmillLine(saved[0], units.distance) : []
             const cardioMarker = saved.length ? null : 'Log'
             // A past workout shows no next-set markers; in Edit an empty exercise shows Log (R20).
             const pastMarker = onOpen && !saved.length ? 'Log' : null
@@ -121,6 +122,17 @@ export function LogTable({ entries, exercises, today, last, units, onOpen, onEdi
                     {marker && <Marker text={marker} />}
                   </span>
                 </span>
+                {details.length > 0 && (
+                  // v2 R11: what the treadmill showed at the end, across the row like a note.
+                  <span data-testid="treadmill-details" className="text-xs leading-[18px] text-muted-text">
+                    {details.map((d, i) => (
+                      <span key={d.label}>
+                        {i > 0 && ' · '}
+                        <span className="font-bold text-ink">{d.label}</span> {d.text}
+                      </span>
+                    ))}
+                  </span>
+                )}
                 {entry.note?.trim() && (
                   // R11: the note on its own line across the row, wrapping. Edited only in the set panel.
                   <span data-testid="exercise-note" className="text-xs leading-[18px] break-words text-muted-text">

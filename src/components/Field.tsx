@@ -75,13 +75,16 @@ export function PrimaryButton({
   )
 }
 
-/** A whole-number field with its unit inside (Watch numbers: Finish pop-up, Past workout). */
-export function NumberField({ id, label, unit, value, placeholder, onChange }: {
+/** A number field with its unit inside. Whole numbers unless `decimal`. */
+export function NumberField({ id, label, unit, value, placeholder, decimal, error, onChange }: {
   id: string
   label: string
-  unit: string
+  unit?: string
   value: string
   placeholder?: string
+  decimal?: boolean
+  /** Shown under the field, which is marked invalid. */
+  error?: string
   onChange: (v: string) => void
 }) {
   return (
@@ -92,14 +95,21 @@ export function NumberField({ id, label, unit, value, placeholder, onChange }: {
       <div className="relative">
         <input
           id={id}
-          inputMode="numeric"
+          inputMode={decimal ? 'decimal' : 'numeric'}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           value={value}
           placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))}
-          className={`${inputClass} pr-12 font-semibold`}
+          onChange={(e) => onChange(e.target.value.replace(decimal ? /[^0-9.]/g : /[^0-9]/g, ''))}
+          className={`${inputClass} font-semibold ${unit && unit.length > 3 ? 'pr-14' : 'pr-12'} ${error ? 'border-danger' : ''}`}
         />
         <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-text">{unit}</span>
       </div>
+      {error && (
+        <span id={`${id}-error`} role="alert" className="text-[13px] text-danger">
+          {error}
+        </span>
+      )}
     </div>
   )
 }

@@ -1,12 +1,13 @@
-import type {
-  BodyPart,
-  Exercise,
-  ExerciseType,
-  Section,
-  Settings,
-  Template,
-  TemplateEntry,
-  YafaDB,
+import {
+  DEFAULT_MIN_WORKOUT_MINUTES,
+  type BodyPart,
+  type Exercise,
+  type ExerciseType,
+  type Section,
+  type Settings,
+  type Template,
+  type TemplateEntry,
+  type YafaDB,
 } from './schema'
 
 // Starter data from design/STARTER-TEMPLATES.md (R9).
@@ -88,6 +89,7 @@ export function defaultSettings(now: number): Settings {
       minutes: { target: 150, enabled: true },
       activeCal: { target: 1500, enabled: true },
     },
+    minWorkoutMinutes: DEFAULT_MIN_WORKOUT_MINUTES,
     weekStart: 0,
     installTipShown: false,
     updatedAt: now,

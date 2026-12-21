@@ -385,7 +385,14 @@ export function SetPanel({ workoutId, entry, exercise, saved, last, units, onAdd
   const bumpSeconds = (dir: 1 | -1) => setDraft((d) => ({ ...d, seconds: String(Math.max(0, (num(d.seconds) ?? 0) + dir * 5)) }))
 
   if (settingsOpen)
-    return <ExerciseSettingsPanel exercise={exercise} typeLocked={saved.length > 0} onClose={() => setSettingsOpen(false)} />
+    return (
+      <ExerciseSettingsPanel
+        workoutId={workoutId}
+        exercise={exercise}
+        typeLocked={saved.length > 0}
+        onClose={() => setSettingsOpen(false)}
+      />
+    )
 
   return (
     <BottomSheet

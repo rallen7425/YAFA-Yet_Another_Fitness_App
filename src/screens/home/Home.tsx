@@ -64,7 +64,7 @@ function ActivityChart({ workouts, settings, now }: { workouts: Workout[]; setti
   const days = dailyActivity(workouts, week, now)
   const values = days.map((d) => (metric === 'time' ? d.minutes : d.activeCal))
   const max = Math.max(metric === 'time' ? 60 : 450, ...values.map((v) => v ?? 0))
-  const totals = weekTotals(workouts, week, settings.weekStart)
+  const totals = weekTotals(workouts, week, settings.weekStart, settings.minWorkoutMinutes)
   const avg = totals.workouts ? (metric === 'time' ? totals.minutes : totals.activeCal) / totals.workouts : 0
   const isThisWeek = week === thisWeek
   const pill = (on: boolean) =>
@@ -162,7 +162,7 @@ export function Home() {
 
   const unit = settings.units.weight
   const stats = weightStats(weights)
-  const goals = goalProgress(weekTotals(workouts, now, settings.weekStart), settings.goals)
+  const goals = goalProgress(weekTotals(workouts, now, settings.weekStart, settings.minWorkoutMinutes), settings.goals)
   const weekFrom = weekStartOf(now, settings.weekStart)
   const first = DAY_NAMES[new Date(weekFrom).getDay()]
   const lastDay = DAY_NAMES[(new Date(weekFrom).getDay() + 6) % 7]

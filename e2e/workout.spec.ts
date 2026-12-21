@@ -101,8 +101,8 @@ test('records a full workout from a template (R10 to R16)', async ({ page }) => 
   const cardio = page.getByRole('dialog', { name: 'Cardio' })
   await expect(cardio).toContainText('Last time: none yet')
   await cardio.getByLabel('Type', { exact: true }).selectOption('Bike')
-  await cardio.getByLabel('Time (min)', { exact: true }).fill('30')
-  await cardio.getByLabel('Distance (mi)', { exact: true }).fill('6.5')
+  await cardio.getByLabel('Time', { exact: true }).fill('30')
+  await cardio.getByLabel('Distance', { exact: true }).fill('6.5')
   await page.screenshot({ path: `${shots}/4-cardio.png` })
   await cardio.getByRole('button', { name: 'Save cardio' }).tap()
   await expect(row(page, 'Bike')).toContainText('30 min')
@@ -146,7 +146,7 @@ test('records a full workout from a template (R10 to R16)', async ({ page }) => 
   await expect(cardio).toContainText('Last time: none yet')
   await cardio.getByLabel('Type', { exact: true }).selectOption('Bike')
   await expect(cardio).toContainText('Last time: 30 min · 6.50 mi')
-  await expect(cardio.getByLabel('Time (min)', { exact: true })).toHaveValue('30')
+  await expect(cardio.getByLabel('Time', { exact: true })).toHaveValue('30')
 })
 
 test('keeps saved sets when the app is closed mid-workout (R17)', async ({ page, context }) => {

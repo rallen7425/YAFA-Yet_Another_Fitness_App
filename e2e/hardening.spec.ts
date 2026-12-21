@@ -49,10 +49,12 @@ async function check(page: Page, where: string) {
     const root = layers[layers.length - 1] ?? document
     for (const el of root.querySelectorAll('button, a[href], select, input:not([type=hidden]), [role=switch], [role=radio]')) {
       if (!visible(el) || el.classList.contains('sr-only')) continue
-      const r = el.getBoundingClientRect()
+      // A checkbox is tapped anywhere on its label.
+      const box = el.matches('input[type=checkbox]')
+      const r = ((box && el.closest('label')) || el).getBoundingClientRect()
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30)
       if (r.height < 43.5) out.push(`${el.tagName.toLowerCase()} "${name}" ${Math.round(r.width)}x${Math.round(r.height)}`)
-      if (el.matches('input, select') && parseFloat(getComputedStyle(el).fontSize) < 16) out.push(`${name} font ${getComputedStyle(el).fontSize}`)
+      if (!box && el.matches('input, select') && parseFloat(getComputedStyle(el).fontSize) < 16) out.push(`${name} font ${getComputedStyle(el).fontSize}`)
     }
     if (document.documentElement.scrollWidth > window.innerWidth) out.push('scrolls sideways')
     return out
@@ -69,8 +71,9 @@ async function switchOneSide(page: Page) {
   await expect(settings).toBeHidden()
 }
 
-test('every screen and panel passes the accessibility checks (R29)', async ({ page }) => {
-  test.setTimeout(120_000)
+// The accessibility sweep (R29), in parts that run side by side.
+
+test('accessibility: every main screen and the menu (R29)', async ({ page }) => {
   await recordOne(page)
   // A weight entry, so the weight row, card, chart and list are checked too.
   await page.goto('/weight')
@@ -89,7 +92,10 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   await page.goto('/')
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Menu' }).tap()
   await check(page, 'Menu')
+})
 
+test('accessibility: past workout (R29)', async ({ page }) => {
+  await recordOne(page)
   await page.goto('/history')
   await page.getByRole('region', { name: 'This week' }).getByRole('link').first().tap()
   await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
@@ -98,7 +104,11 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   await check(page, 'Past workout, Edit')
   await page.getByRole('button', { name: 'Edit Watch numbers' }).tap()
   await check(page, 'Watch numbers')
+})
 
+test('accessibility: workout log and its panels (R29)', async ({ page }) => {
+  test.setTimeout(60_000)
+  await recordOne(page)
   await page.goto('/workout')
   await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
   await check(page, 'Workout log')
@@ -135,7 +145,9 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   // The countdown's Start already started the workout (R10).
   await page.getByRole('button', { name: 'Finish workout' }).tap()
   await check(page, 'Finish pop-up')
+})
 
+test('accessibility: templates (R29)', async ({ page }) => {
   await page.goto('/workouts')
   await page.getByRole('button', { name: 'Delete Upper Body Strength' }).tap()
   await check(page, 'Delete prompt')
@@ -145,6 +157,58 @@ test('every screen and panel passes the accessibility checks (R29)', async ({ pa
   await check(page, 'Template editor')
   await page.getByRole('region', { name: 'Template exercises' }).getByRole('button', { name: /^Bench Press/ }).tap()
   await check(page, 'Template exercise panel')
+})
+
+test('accessibility: v2 panels, pop-ups and their errors (R29, R30, R31)', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.goto('/workout')
+  await page.locator('#template').selectOption({ label: 'Upper Body Strength' })
+
+  const cardio = page.getByRole('dialog', { name: 'Cardio', exact: true })
+  await logRow(page, 'Hill intervals').tap()
+  for (const [label, value] of [['Time', '43'], ['Distance', '2.01'], ['Incline avg', '4.7'], ['Incline max', '1'], ['Elevation gain', '523']] as const)
+    await cardio.getByLabel(label, { exact: true }).fill(value)
+  await expect(cardio.getByRole('alert')).toBeVisible()
+  await check(page, 'Cardio panel, max below average')
+  await cardio.getByLabel('Incline max', { exact: true }).fill('12')
+  await cardio.getByRole('button', { name: 'Save cardio' }).tap()
+  await check(page, 'Workout log with treadmill details')
+
+  const sets = page.getByRole('dialog', { name: 'Sets' })
+  await logRow(page, 'Bench Press').tap()
+  await sets.getByLabel('Weight (lb)', { exact: true }).fill('95')
+  await sets.getByLabel('Reps', { exact: true }).fill('10')
+  await sets.getByRole('button', { name: 'Save set 1' }).tap()
+  await sets.getByRole('button', { name: 'Close' }).tap()
+
+  await page.getByRole('button', { name: 'Edit strength list' }).tap()
+  await page.getByRole('dialog', { name: 'Edit Strength' }).getByRole('button', { name: /^Bench Press/ }).tap()
+  const edit = page.getByRole('dialog', { name: 'Edit exercise' })
+  await edit.getByRole('radio', { name: 'Set weight' }).tap()
+  await edit.getByLabel('Name', { exact: true }).fill('Plank')
+  await edit.getByRole('button', { name: 'Remove from this workout' }).tap()
+  await check(page, 'Edit exercise, name taken, asking to remove')
+  await edit.getByLabel('Name', { exact: true }).fill('Bench Press, wide')
+  await edit.getByLabel('Weight', { exact: true }).fill('100')
+  await edit.getByRole('button', { name: 'Save', exact: true }).tap()
+  await page.getByRole('dialog', { name: 'Edit Strength' }).getByRole('button', { name: 'Done' }).tap()
+
+  await page.getByRole('button', { name: 'Finish workout' }).tap()
+  const finish = page.getByRole('dialog', { name: 'Finish workout' })
+  // An exercise renamed from the workout is a change (plan D2).
+  await finish.getByRole('checkbox').check()
+  await check(page, 'Finish pop-up, changed')
+  await finish.getByRole('button', { name: 'Save workout' }).tap()
+  const save = page.getByRole('dialog', { name: 'Save changes as new workout template' })
+  await check(page, 'Save as template')
+  await save.getByLabel('Template name', { exact: true }).fill('Upper Body Strength')
+  await check(page, 'Save as template, name taken')
+  await save.getByRole('button', { name: 'Cancel' }).tap()
+  await expect(page.getByText('Not counted')).toBeVisible()
+  await check(page, 'History with Not counted')
+  await page.getByRole('region', { name: 'This week' }).getByRole('link').first().tap()
+  await expect(page.getByTestId('treadmill-details')).toBeVisible()
+  await check(page, 'Past workout with treadmill details')
 })
 
 test('works offline once opened: a workout can be recorded with no signal', async ({ page, context }) => {

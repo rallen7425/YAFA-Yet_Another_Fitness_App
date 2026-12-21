@@ -1,14 +1,18 @@
 import Dexie from 'dexie'
 import { cardioExerciseName, type CardioChoice } from '../domain/cardio'
 import { insertEntry, mergeTemplate, moveEntry, reorderEntry } from '../domain/entries'
+import { nameProblem, sameSettings, settingsOf, type ExerciseDetails } from '../domain/exercise'
 import { ownName } from '../domain/history'
+import { templateEntriesFrom, templateNameTaken } from '../domain/saveAsTemplate'
+import type { TreadmillDetails } from '../domain/format'
 import { findLast, type LastOptions } from '../domain/last'
-import { bySetOrder } from '../domain/sets'
+import { bySetOrder, groupSets } from '../domain/sets'
 import {
   YafaDB,
   type Exercise,
   type Settings,
   type SetValues,
+  type StartWith,
   type Template,
   type TemplateEntry,
   type WatchSummary,
@@ -85,11 +89,18 @@ export async function updateTemplate(
   await db.templates.update(id, { ...patch, updatedAt: Date.now() })
 }
 
+/** Stops a save whose name is empty, taken or a cardio type (v2 R1). The panels say so before it gets here. */
+function assertName(name: string, exercises: Exercise[], selfId: string): void {
+  const twin = exercises.some((e) => e.id !== selfId && e.name.toLowerCase() === name.trim().toLowerCase())
+  const problem = twin ? `Two exercises called ${name.trim()}` : nameProblem(name, exercises, selfId)
+  if (problem) throw new Error(problem)
+}
+
 export interface TemplateEdit {
   name: string
   entries: TemplateEntry[]
-  /** Type, body part and One side at a time belong to the exercise (R1), so they change everywhere it is used. */
-  exerciseEdits: Record<string, Partial<Pick<Exercise, 'type' | 'bodyPart' | 'oneSide'>>>
+  /** Name, type, body part and One side at a time belong to the exercise (R1), so they change everywhere it is used. */
+  exerciseEdits: Record<string, Partial<Pick<Exercise, 'name' | 'type' | 'bodyPart' | 'oneSide'>>>
 }
 
 /**
@@ -101,7 +112,12 @@ export async function saveTemplateEdit(id: string | undefined, edit: TemplateEdi
   return db.transaction('rw', db.templates, db.exercises, async () => {
     const now = Date.now()
     for (const [exerciseId, patch] of Object.entries(edit.exerciseEdits)) {
-      await db.exercises.update(exerciseId, { ...patch, updatedAt: now })
+      await db.exercises.update(exerciseId, { ...patch, ...(patch.name !== undefined ? { name: patch.name.trim() } : {}), updatedAt: now })
+    }
+    // Checked with every rename in place, so nothing is saved if two names clash (v2 R1).
+    const all = await db.exercises.toArray()
+    for (const [exerciseId, patch] of Object.entries(edit.exerciseEdits)) {
+      if (patch.name !== undefined) assertName(patch.name, all, exerciseId)
     }
     const name = edit.name.trim()
     if (!id) return createTemplate(name, edit.entries)
@@ -117,6 +133,23 @@ export async function duplicateTemplate(id: string): Promise<Template> {
   const source = await db.templates.get(id)
   if (!source) throw new Error(`Template ${id} not found`)
   return createTemplate(`${source.name} copy`, structuredClone(source.entries))
+}
+
+/**
+ * Save as workout template (v2 R31): a new template from a workout. The workout
+ * and its original template are only read (R8).
+ */
+export async function saveWorkoutAsTemplate(workoutId: string, name: string): Promise<Template> {
+  return db.transaction('rw', db.templates, db.workouts, db.exercises, db.sets, async () => {
+    const workout = await db.workouts.get(workoutId)
+    if (!workout) throw new Error(`Workout ${workoutId} not found`)
+    const names = (await db.templates.toArray()).map((t) => t.name)
+    if (!name.trim()) throw new Error('Enter a name')
+    if (templateNameTaken(name, names)) throw new Error(`Two templates called ${name.trim()}`)
+    const sets = await db.sets.where('workoutId').equals(workoutId).toArray()
+    const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
+    return createTemplate(name, templateEntriesFrom(workout, sets, exercises))
+  })
 }
 
 /** Deletes a template only. Recorded workouts are not touched (R5). */
@@ -301,6 +334,41 @@ async function patchEntry(
   })
 }
 
+/**
+ * Edit exercise from a workout (v2 R30), in one transaction. `details` belong to
+ * the exercise and show everywhere it is used; `today` is this workout's copy and
+ * never reaches the template (R8). Sets already saved keep their numbers, so the
+ * type can't change and the sets can't go below them.
+ */
+export async function saveWorkoutExercise(
+  workoutId: string,
+  exerciseId: string,
+  details: ExerciseDetails,
+  today?: { sets: number; start: StartWith },
+): Promise<void> {
+  await db.transaction('rw', db.workouts, db.exercises, db.sets, async () => {
+    const exercise = await db.exercises.get(exerciseId)
+    if (!exercise) throw new Error(`Exercise ${exerciseId} not found`)
+    const saved = await db.sets.where('workoutId').equals(workoutId).filter((s) => s.exerciseId === exerciseId).toArray()
+    if (saved.length > 0 && details.type !== exercise.type) throw new Error('Type is locked while sets are saved')
+    const name = details.name.trim()
+    const changed = name !== exercise.name || !sameSettings(details, settingsOf(exercise))
+    if (changed) {
+      if (name !== exercise.name) assertName(name, await db.exercises.toArray(), exerciseId)
+      await updateExercise(exerciseId, { ...details, name })
+    }
+    await patchEntry(workoutId, exerciseId, (e) => {
+      const sets = today ? Math.max(today.sets, groupSets(saved).length, 1) : e.sets
+      return {
+        // More sets than before means it is not done yet, as with + Add set (R12).
+        ...(sets > e.sets ? withoutDone(e) : e),
+        ...(today ? { sets, start: today.start } : {}),
+        ...(changed ? { edited: true as const } : {}),
+      }
+    })
+  })
+}
+
 function withoutDone(e: WorkoutEntry): WorkoutEntry {
   const rest = { ...e }
   delete rest.done
@@ -319,11 +387,13 @@ export async function setEntryDone(workoutId: string, exerciseId: string, done: 
 
 /** The exercise note for this workout (R11, R12), saved as typed. Empty removes it. */
 export async function setEntryNote(workoutId: string, exerciseId: string, note: string): Promise<void> {
-  await patchEntry(workoutId, exerciseId, (e) => {
-    const rest = { ...e }
-    delete rest.note
-    return note.trim() ? { ...rest, note } : rest
-  })
+  await patchEntry(workoutId, exerciseId, (e) => withNote(e, note))
+}
+
+function withNote(e: WorkoutEntry, note: string): WorkoutEntry {
+  const rest = { ...e }
+  delete rest.note
+  return note.trim() ? { ...rest, note } : rest
 }
 
 export interface CardioInput {
@@ -331,6 +401,10 @@ export interface CardioInput {
   /** stored miles */
   distance?: number
   seconds?: number
+  /** From the treadmill's end screen (v2 R15). Kept for Treadmill only. */
+  details?: TreadmillDetails
+  /** The exercise note (v2 R15). Left out keeps the row's note; empty removes it. */
+  note?: string
 }
 
 /**
@@ -358,6 +432,10 @@ export async function saveCardio(workoutId: string, input: CardioInput, rowExerc
     } else if (!entries.some((e) => e.exerciseId === exercise.id)) {
       entries = insertEntry(entries, { section: 'Cardio', exerciseId: exercise.id, sets: 1, start: { kind: 'last' } })
     }
+    if (input.note !== undefined) {
+      const note = input.note
+      entries = entries.map((e) => (e.exerciseId === exercise.id ? withNote(e, note) : e))
+    }
     if (entries !== workout.entries) {
       await db.workouts.update(workoutId, { entries, updatedAt: Date.now() })
     }
@@ -376,6 +454,7 @@ export async function saveCardio(workoutId: string, input: CardioInput, rowExerc
       cardioKind: input.choice.kind,
       treadmillWorkout: input.choice.treadmillWorkout,
       cardioName: input.choice.kind === 'Other' ? name : undefined,
+      ...(input.choice.kind === 'Treadmill' ? input.details : {}),
     })
   })
 }
@@ -450,7 +529,8 @@ export async function listFinishedWorkouts(): Promise<Workout[]> {
 
 export type SaveSetInput = SetValues &
   Pick<WorkoutSet, 'workoutId' | 'exerciseId' | 'setNo'> &
-  Partial<Pick<WorkoutSet, 'id' | 'side' | 'cardioKind' | 'treadmillWorkout' | 'cardioName'>>
+  Partial<Pick<WorkoutSet, 'id' | 'side' | 'cardioKind' | 'treadmillWorkout' | 'cardioName'>> &
+  TreadmillDetails
 
 /** Saves one set as soon as it is entered (R17). Pass an id to overwrite a saved set. */
 export async function saveSet(input: SaveSetInput, now = Date.now()): Promise<WorkoutSet> {
@@ -561,7 +641,8 @@ export async function deleteWeight(id: string): Promise<void> {
 // ---------- Settings and goals (R24, R25) ----------
 
 export async function getSettings(): Promise<Settings> {
-  return (await db.settings.get('settings')) ?? defaultSettings(Date.now())
+  // Defaults first, so a record saved before a setting existed still has it.
+  return { ...defaultSettings(Date.now()), ...(await db.settings.get('settings')) }
 }
 
 export async function updateSettings(

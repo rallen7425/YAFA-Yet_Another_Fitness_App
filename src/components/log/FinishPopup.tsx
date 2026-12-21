@@ -13,7 +13,9 @@ interface Props {
   elapsedMinutes: number
   /** Sets saved so far; Discard asks first when there are any. */
   savedCount: number
-  onSave: (watch: WatchSummary, name: string) => void
+  /** Offer to save it as a template (v2 R31): the template it changed from, or a Blank workout. */
+  offer?: { from: string } | 'blank'
+  onSave: (watch: WatchSummary, name: string, asTemplate: boolean) => void
   onKeepGoing: () => void
   onDiscard: () => void
 }
@@ -23,12 +25,13 @@ const link = 'flex min-h-11 items-center text-[15px] font-semibold text-primary'
 const opt = (s: string): number | undefined => (s === '' ? undefined : Number.parseInt(s, 10))
 
 /** Finish pop-up (R16): the workout's name, then Apple Watch summary numbers, all optional. */
-export function FinishPopup({ name: initialName, fallbackName, elapsedMinutes, savedCount, onSave, onKeepGoing, onDiscard }: Props) {
+export function FinishPopup({ name: initialName, fallbackName, elapsedMinutes, savedCount, offer, onSave, onKeepGoing, onDiscard }: Props) {
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [name, setName] = useState(initialName)
   const [minutes, setMinutes] = useState('')
   const [cal, setCal] = useState('')
   const [hr, setHr] = useState('')
+  const [asTemplate, setAsTemplate] = useState(false)
   return (
     <Popup
       title="Finish workout"
@@ -65,7 +68,29 @@ export function FinishPopup({ name: initialName, fallbackName, elapsedMinutes, s
         <NumberField id="finish-cal" label="Active Cal" unit="cal" value={cal} onChange={setCal} />
         <NumberField id="finish-hr" label="Avg heart rate" unit="bpm" value={hr} onChange={setHr} />
       </div>
-      <PrimaryButton onClick={() => onSave({ minutes: opt(minutes), activeCal: opt(cal), avgHr: opt(hr) }, name)}>
+      {offer && (
+        <div className="rounded-[14px] bg-primary-tint px-3.5 pt-3 pb-1.5">
+          <p className="m-0 text-sm text-muted-text">
+            {offer === 'blank' ? (
+              'Save this workout as a template for next time?'
+            ) : (
+              <>
+                This workout changed from <span className="font-bold">{offer.from}</span>.
+              </>
+            )}
+          </p>
+          <label className="flex min-h-11 items-center gap-3 py-1 text-[15px] leading-5 font-semibold">
+            <input
+              type="checkbox"
+              checked={asTemplate}
+              onChange={(e) => setAsTemplate(e.target.checked)}
+              className="h-6 w-6 shrink-0 accent-primary"
+            />
+            Also save changes as new workout template
+          </label>
+        </div>
+      )}
+      <PrimaryButton onClick={() => onSave({ minutes: opt(minutes), activeCal: opt(cal), avgHr: opt(hr) }, name, !!offer && asTemplate)}>
         Save workout
       </PrimaryButton>
       {confirmDiscard ? (

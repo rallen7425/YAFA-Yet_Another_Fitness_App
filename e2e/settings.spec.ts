@@ -67,10 +67,10 @@ test('Weekly goals: targets, on/off and week start drive Home and History (R24, 
   await recordBench(page, '100')
 
   await page.goto('/goals')
-  await page.getByRole('switch', { name: 'Workouts per week' }).tap()
-  await expect(page.getByRole('switch', { name: 'Workouts per week' })).toHaveAttribute('aria-checked', 'false')
-  await page.getByLabel('Minutes per week', { exact: true }).fill('120')
-  await page.getByLabel('Active Calories per week', { exact: true }).fill('2000')
+  await page.getByRole('switch', { name: 'Workouts goal' }).tap()
+  await expect(page.getByRole('switch', { name: 'Workouts goal' })).toHaveAttribute('aria-checked', 'false')
+  await page.getByLabel('Minutes', { exact: true }).fill('120')
+  await page.getByLabel('Active Calories', { exact: true }).fill('2000')
   await page.getByLabel('Week starts on', { exact: true }).selectOption('1')
   await page.screenshot({ path: `${shots}/2-goals.png` })
   await page.getByRole('button', { name: 'Save goals' }).tap()
@@ -89,8 +89,8 @@ test('Weekly goals: targets, on/off and week start drive Home and History (R24, 
 
   // Turned back on, the count returns.
   await page.goto('/goals')
-  await page.getByRole('switch', { name: 'Workouts per week' }).tap()
-  await page.getByLabel('Workouts per week', { exact: true }).fill('4')
+  await page.getByRole('switch', { name: 'Workouts goal' }).tap()
+  await page.getByLabel('Workouts', { exact: true }).fill('4')
   await page.getByRole('button', { name: 'Save goals' }).tap()
   await page.goto('/history')
   await expect(page.getByRole('region', { name: 'This week' })).toContainText('1 of 4 workouts')

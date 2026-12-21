@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration, formatSet, formatSetLine } from './format'
+import { formatDuration, formatPace, formatSet, formatSetLine, treadmillLine } from './format'
 
 describe('formatSet (R11)', () => {
   it('writes each exercise type as the spec shows it', () => {
@@ -51,5 +51,33 @@ describe('formatSetLine (R11, E1)', () => {
   })
   it('converts units on both sides', () => {
     expect(formatSetLine('Weights', both({ weight: 22.0462, reps: 10 }, { weight: 22.0462, reps: 8 }), { weight: 'kg', distance: 'km' })).toBe('10 ×10/8')
+  })
+})
+
+describe('treadmill details (v2 R11, R15)', () => {
+  // intent/v2/evidence/treadmill-summary-43min.jpg
+  const photo = { seconds: 43 * 60, distance: 2.01, inclineAvg: 4.7, inclineMax: 12, speedAvg: 2.8, speedMax: 3, elevationFt: 523 }
+  const line = (s: Parameters<typeof treadmillLine>[0], unit: 'mi' | 'km' = 'mi') =>
+    treadmillLine(s, unit).map((d) => `${d.label} ${d.text}`).join(' · ')
+
+  it('works out pace from time and distance', () => {
+    expect(formatPace(photo, 'mi')).toBe('21:24 /mi')
+    expect(formatPace(photo, 'km')).toBe('13:18 /km')
+    expect(formatPace({ seconds: 600 }, 'mi')).toBeUndefined()
+    expect(formatPace({ seconds: 600, distance: 0 }, 'mi')).toBeUndefined()
+  })
+
+  it('writes the line in order: incline, speed, elevation, pace', () => {
+    expect(line(photo)).toBe('Incline 4.7% avg, 12% max · Speed 2.8 mph avg, 3.0 max · Elevation 523 ft · Pace 21:24 /mi')
+  })
+
+  it('follows the distance unit', () => {
+    expect(line(photo, 'km')).toBe('Incline 4.7% avg, 12% max · Speed 4.5 km/h avg, 4.8 max · Elevation 159 m · Pace 13:18 /km')
+  })
+
+  it('leaves out what was not entered, and says nothing without a treadmill number', () => {
+    expect(line({ seconds: 600, inclineMax: 0 })).toBe('Incline 0% max')
+    expect(line({ speedMax: 3 })).toBe('Speed 3.0 mph max')
+    expect(line({ seconds: 2040, distance: 1.67 })).toBe('')
   })
 })

@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
+import { ChevronLeft, CopyPlus, Pencil, Trash2 } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { NumberField, PrimaryButton } from '../../components/Field'
+import { SaveTemplatePopup } from '../../components/SaveTemplatePopup'
+import { Toast } from '../../components/Toast'
 import { WorkoutNameField } from '../../components/WorkoutNameField'
 import { AddExercisePanel } from '../../components/log/AddExercisePanel'
 import { CardioPanel } from '../../components/log/CardioPanel'
+import { EditExercisePanel } from '../../components/log/EditExercisePanel'
 import { LogTable } from '../../components/log/LogTable'
 import { SectionEditPanel } from '../../components/log/SectionEditPanel'
 import { SetPanel } from '../../components/log/SetPanel'
@@ -29,6 +32,7 @@ import type { Section, WatchSummary, Workout, WorkoutSet } from '../../db/schema
 import { formatCount } from '../../domain/format'
 import { workoutMinutes } from '../../domain/goals'
 import { formatDayDate, formatShortDate, workoutTitle } from '../../domain/history'
+import { entrySummary } from '../../domain/startWith'
 import { paths } from '../../routes'
 
 type Panel =
@@ -37,6 +41,8 @@ type Panel =
   | { kind: 'cardio'; index?: number; returnTo?: Section }
   | { kind: 'add'; returnTo: Section }
   | { kind: 'section'; section: Section }
+  // Edit exercise, over the section editor it was opened from (v2 R30).
+  | { kind: 'edit'; exerciseId: string; section: Section }
   | { kind: 'watch' }
 
 const opt = (s: string): number | undefined => (s === '' ? undefined : Number.parseInt(s, 10))
@@ -88,6 +94,8 @@ export function PastWorkout() {
   const [editing, setEditing] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [savingTemplate, setSavingTemplate] = useState(false)
+  const [toast, setToast] = useState('')
   const navigate = useNavigate()
   const close = () => setPanel(null)
 
@@ -157,6 +165,7 @@ export function PastWorkout() {
         rowExerciseId={ex?.id}
         exerciseName={ex?.name}
         todaySet={ex ? today.get(ex.id)?.[0] : undefined}
+        note={entry?.note}
         units={units}
         before={workout.startedAt}
         onClose={back ? () => setPanel({ kind: 'section', section: back }) : close}
@@ -180,17 +189,23 @@ export function PastWorkout() {
     const items = workout.entries.flatMap((e) => {
       const ex = exercises.get(e.exerciseId)
       return e.section === panel.section && ex
-        ? [{ exerciseId: ex.id, name: ex.name, savedCount: today.get(ex.id)?.length ?? 0 }]
+        ? [{ exerciseId: ex.id, name: ex.name, settings: entrySummary(e, ex.type, units), savedCount: today.get(ex.id)?.length ?? 0 }]
         : []
     })
     sheet = (
       <SectionEditPanel
         section={panel.section}
         items={items}
-        subtitle="Changes apply to this workout only."
         onMove={(exId, dir) => void moveWorkoutEntry(workout.id, exId, dir)}
         onReorder={(from, to) => void reorderWorkoutEntry(workout.id, from, to)}
         onRemove={(exId) => void removeEntry(workout.id, exId)}
+        onEdit={(exerciseId) =>
+          setPanel(
+            exercises.get(exerciseId)?.type === 'Cardio'
+              ? { kind: 'cardio', index: workout.entries.findIndex((e) => e.exerciseId === exerciseId), returnTo: panel.section }
+              : { kind: 'edit', exerciseId, section: panel.section },
+          )
+        }
         onAdd={() =>
           setPanel(
             panel.section === 'Cardio'
@@ -201,6 +216,24 @@ export function PastWorkout() {
         onClose={close}
       />
     )
+  } else if (panel?.kind === 'edit') {
+    const { exerciseId, section } = panel
+    const entry = workout.entries.find((e) => e.exerciseId === exerciseId)
+    const ex = exercises.get(exerciseId)
+    if (entry && ex)
+      sheet = (
+        <EditExercisePanel
+          key={exerciseId}
+          workoutId={workout.id}
+          entry={entry}
+          exercise={ex}
+          exercises={exerciseList}
+          saved={today.get(ex.id) ?? []}
+          units={units}
+          past
+          onClose={() => setPanel({ kind: 'section', section })}
+        />
+      )
   } else if (panel?.kind === 'watch') {
     sheet = <WatchPanel workout={workout} onClose={close} />
   }
@@ -270,7 +303,17 @@ export function PastWorkout() {
           ? 'Tap the name to change it. Tap an exercise to fix or add a set. Changes save as you go and never change the template.'
           : 'Last shows the time before this workout. Exercises you did not log are hidden; tap Edit to see them all.'}
       </p>
-      <div className="mt-4 flex justify-center">
+      <div className="mt-4 flex flex-col items-center gap-1">
+        {!editing && workout.entries.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setSavingTemplate(true)}
+            className="flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-semibold text-primary-hover"
+          >
+            <CopyPlus size={16} aria-hidden />
+            Save as workout template
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
@@ -281,6 +324,17 @@ export function PastWorkout() {
         </button>
       </div>
       {sheet}
+      {savingTemplate && (
+        <SaveTemplatePopup
+          workoutId={workout.id}
+          onClose={() => setSavingTemplate(false)}
+          onSaved={(message) => {
+            setSavingTemplate(false)
+            setToast(message)
+          }}
+        />
+      )}
+      {toast && <Toast message={toast} onDone={() => setToast('')} />}
       {confirmDelete && (
         <ConfirmDialog
           title="Delete this workout?"
