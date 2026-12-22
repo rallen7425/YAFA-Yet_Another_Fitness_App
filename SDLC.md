@@ -1,6 +1,6 @@
 # SDLC.md: YAFA project status
 
-Process: Rocky Coast Labs project playbook, saved in Rick's Claude account as the skill **rcl-sdlc-playbook** (v1.1, 2026-12-12). The playbook lives in the skill; this file holds only YAFA's status. Source: Anthropic, "The AI-native SDLC playbook" (https://claude.com/resources/articles/the-ai-native-sdlc-playbook).
+Process: Rocky Coast Labs project playbook, saved in Rick's Claude account as the skill **rcl-sdlc-playbook** (v1.2, 2026-12-15). The playbook lives in the skill; this file holds only YAFA's status. Source: Anthropic, "The AI-native SDLC playbook" (https://claude.com/resources/articles/the-ai-native-sdlc-playbook).
 
 ## Project status: YAFA (Yet Another Fitness App)
 
