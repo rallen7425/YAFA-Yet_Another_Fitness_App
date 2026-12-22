@@ -1,7 +1,7 @@
 # Plan: YAFA v2 build
 
 - Author: Claude (agentic AI), for Rick Allen
-- Status: Approved 2026-12-21 by Rick Allen
+- Status: Approved 2026-12-21 by Rick Allen. Built and deployed 2026-12-21; accepted by Rick 2026-12-22.
 - Implements: intent/v2/spec.md (accepted 2026-12-21): R1, R7, R11, R13, R15, R16, R19, R20, R24, R25, R28, R30 to R32
 - Screens: design/v2/ 1 to 9. Jira: Epic YAFA-9. Branch: intent/v2, one pull request.
 

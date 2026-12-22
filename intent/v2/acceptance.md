@@ -1,6 +1,6 @@
 # YAFA v2: acceptance checks (M6)
 
-- Status: automated checks pass locally and on production (2026-12-21). Not yet checked on Rick's phone.
+- Status: automated checks pass locally and on production (2026-12-21). Checked on Rick's phone with two recorded workouts and accepted by Rick 2026-12-22.
 - Source: spec.md section 3, plan.md section 5. v1 requirements not listed here are unchanged and still covered by intent/v1/acceptance.md.
 - Run: `npm test` (Vitest, 175 tests) and `npm run test:e2e` (Playwright, WebKit at 390 x 844, 68 tests).
 

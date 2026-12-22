@@ -9,7 +9,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - Builder: Rick Allen, Rocky Coast Labs (solo), working with agentic AI (Claude) as analyst, designer and SDLC coach.
 - Why it exists: after an ankle injury and a period of lower activity, Rick wanted an easy way to track getting back in shape and to give his doctor and nutritionist better answers than memory. Existing apps were paywalled, onboarding-heavy or tied to one fitness philosophy.
 - Method: Anthropic's AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain), adapted for a solo builder.
-- Status: Plan and Design accepted, build plan approved 2026-12-12. All of v1 (M0 to M6) built, deployed to https://yafa-fitness.vercel.app and accepted by Rick 2026-12-14, after two rounds of feedback from his phone testing. Every requirement (R1 to R29) has a passing test. Build closed 2026-12-21, after five real workouts, 13 feedback items and a met success measure. Now in Maintain. The 8-day storage check (F2) was closed untested as an accepted risk, until cloud data replaces on-phone storage.
+- Status: Plan and Design accepted, build plan approved 2026-12-12. All of v1 (M0 to M6) built, deployed to https://yafa-fitness.vercel.app and accepted by Rick 2026-12-14, after two rounds of feedback from his phone testing. Every requirement (R1 to R29) has a passing test. Build closed 2026-12-21, after five real workouts, 13 feedback items and a met success measure. v2 (edit exercise from a workout, treadmill details, minimum workout time, save as template) built, deployed 2026-12-21 and accepted 2026-12-22. Now in Maintain. The 8-day storage check (F2) was closed untested as an accepted risk, until cloud data replaces on-phone storage.
 
 ## Timeline
 
@@ -60,6 +60,7 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 | 2026-12-21 | Design gate (v2) | Spec and nine screens drafted the same afternoon and accepted after two review rounds. Seeing the Edit exercise screen, Rick widened change 1: name, type, body part and one side editable from a workout, and a name field in Workout templates, reversing a Plan decision on purpose. He also set the pop-up and checkbox wording. Checking the mock numbers caught a wrong pace (21:26 copied from the treadmill vs 21:24 worked out). | Screens surfaced a scope change that words in the intent had settled the other way. | intent/v2/spec.md; design/v2/; canvas row "v2 · Changes from using v1" |
 | 2026-12-21 | Build (v2) | All six milestones built the same day the plan was approved. The upgrade of the only copy of Rick's data was proven three ways, ending with the real v1 and v2 builds run in turn on one address. A review of the code found a bug live since v1: opening and saving a cardio entry rounded its distance. | The bug had passed every v1 test because they used 6.5 miles, which has one decimal. Showing pace made a silent rounding visible. | intent/v2/acceptance.md; intent/v2/feedback.md; 175 Vitest and 68 Playwright tests |
 | 2026-12-21 | Deploy (v2) | The first pull request of the project merged and went live the same day, each on its own approval. All 68 browser tests pass on production. | Intent, design, build and release of v2 took one day, with Rick deciding at every gate. | Pull request 1; SDLC.md |
+| 2026-12-22 | Build closed (v2) | Rick recorded two workouts with the new features on his phone and accepted v2. No findings. | The success measure was met on the first try, and the upgrade kept every v1 record on the only copy of the data. | intent/v2/feedback.md item 2 |
 
 ## Key decisions and pivots
 
@@ -108,7 +109,8 @@ How it is kept: Claude adds an entry at each milestone (a stage gate, a pivot, a
 - First version build time: 3 days from plan approval (2026-12-12) to all of M0 to M6 live and accepted (2026-12-14), including two rounds of phone feedback.
 - v1 success measures: 4 consecutive workouts recorded in a week (across body parts and cardio), a workout recorded with template changes, rounds of feedback and updates (target at least 3): met 2026-12-20. Five workouts Dec 14 to 19 across upper body, lower body and cardio, with template changes; four rounds of feedback and updates (7b, 7c, E1/E2 design loop, 7f with its follow-up 7g); 13 feedback items: 12 built (10 fixes and small spec changes, 2 design enhancements, E1 and E2) and 1 deferred to the native app (portrait lock).
 - Build, plan approval to close: 9 days (2026-12-12 to 2026-12-21).
-- Tests at close: 145 Vitest and 53 Playwright.
+- v1 tests at close: 145 Vitest and 53 Playwright.
+- v2, accepted intent to accepted build: 1 day to deploy (2026-12-21), accepted on the phone 2026-12-22. Success measure (2 workout cycles testing the features) met first try. Tests at close: 175 Vitest and 68 Playwright.
 
 ## End-of-project summary outline (1 to 2 pages)
 
